@@ -79,7 +79,7 @@ Lightweight social sharing component for web applications. **Zero dependencies, 
 - 🌐 **Multiple platforms:** WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Email, Pinterest, Discord
 - 📷 QR Code sharing (optional — requires the `social-share-button-qr.js` extension, which loads `qrcode-generator` at runtime)
 - 🎯 **Zero dependencies:** pure vanilla JavaScript
-- ⚛️ **Framework support:** React, Preact, Next.js, Qwik, Vue, Angular, or plain HTML
+- ⚛️ **Framework support:** React, Preact, Next.js, Solid.js, Qwik, Vue, Angular, or plain HTML
 - 🔄 **SPA-aware:** auto-detects the current URL and page title, and follows client-side route changes
 - 📱 **Responsive:** fully responsive and mobile-ready
 - 🎨 **Customizable:** dark/light themes, four button styles, custom colors and classes
@@ -849,6 +849,20 @@ function App() {
   return <SocialShareButton platforms={["twitter", "linkedin"]} />;
 }
 ```
+
+### Solid.js Wrapper Component (Optional)
+
+Load the CSS and core script using the CDN links under [Installation](#-installation). Copy `src/social-share-button-solid.jsx` into your Solid.js or SolidStart app so its JSX is compiled by the app:
+
+```jsx
+import SocialShareButton from "./social-share-button-solid";
+
+export default function App() {
+  return <SocialShareButton url="https://example.com" title="Check this out!" />;
+}
+```
+
+The wrapper initializes in the browser, updates share content when reactive props change, and destroys the instance when it is unmounted.
 
 ### Update URL Dynamically (SPA)
 

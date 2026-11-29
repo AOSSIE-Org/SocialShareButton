@@ -111,6 +111,11 @@
         "container": "कोई मौजूदा कंपोनेंट खोलें जो हर पेज पर दिखता है (जैसे <code>{file}</code>) और उसके JSX में कंटेनर जोड़ें।",
         "init": "बटन को <code>preact/hooks</code> के <code>useEffect</code> में इनिशियलाइज़ करें।"
       },
+      "solid": {
+        "label": "Solid.js",
+        "container": "<code>src/social-share-button-solid.jsx</code> को अपने कंपोनेंट (जैसे <code>{file}</code>) के पास कॉपी करें। रैपर अपना कंटेनर खुद बनाता है।",
+        "init": "रैपर को अपनी स्थानीय कॉपी से इंपोर्ट करें। यह माउंट होने के बाद शुरू होता है। मौजूदा पेज शेयर करने के लिए <code>url</code> और <code>title</code> न दें।"
+      },
       "html": {
         "label": "सादा HTML",
         "container": "<code>{file}</code> में जहां बटन दिखाना हो वहां कंटेनर जोड़ें।",
