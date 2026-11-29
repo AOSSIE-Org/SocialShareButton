@@ -27,11 +27,9 @@ import { onMount, onCleanup, createEffect, createSignal } from "solid-js";
  */
 export default function SocialShareButton(props) {
   let container;
-  const [shareButton, setShareButton] = createSignal(null);
-
-  // Resolve URL and title once, with SSR-safe fallbacks
-  const currentUrl = () => props.url || (typeof window !== "undefined" ? window.location.href : "");
-  const currentTitle = () => props.title || (typeof document !== "undefined" ? document.title : "");
+  let instance;
+  let previousRenderKey;
+  const [libraryReady, setLibraryReady] = createSignal(false);
 
   const defaultPlatforms = ["whatsapp", "facebook", "twitter", "linkedin", "telegram", "reddit"];
 
@@ -41,14 +39,15 @@ export default function SocialShareButton(props) {
    */
   const buildOptions = () => ({
     container,
-    url: currentUrl(),
-    title: currentTitle(),
+    url: props.url ?? "",
+    title: props.title ?? "",
     description: props.description ?? "",
     hashtags: props.hashtags ?? [],
     via: props.via ?? "",
     platforms: props.platforms ?? defaultPlatforms,
     theme: props.theme ?? "dark",
     buttonText: props.buttonText ?? "Share",
+    labels: props.labels,
     customClass: props.customClass ?? "",
     buttonColor: props.buttonColor ?? "",
     buttonHoverColor: props.buttonHoverColor ?? "",
@@ -66,7 +65,7 @@ export default function SocialShareButton(props) {
     if (typeof window === "undefined") return;
 
     if (window.SocialShareButton) {
-      setShareButton(new window.SocialShareButton(buildOptions()));
+      setLibraryReady(true);
       return;
     }
 
@@ -77,7 +76,7 @@ export default function SocialShareButton(props) {
     const intervalId = setInterval(() => {
       if (window.SocialShareButton) {
         clearInterval(intervalId);
-        setShareButton(new window.SocialShareButton(buildOptions()));
+        setLibraryReady(true);
       } else if (retries >= maxRetries) {
         clearInterval(intervalId);
         console.warn("SocialShareButton: Failed to load from CDN after 5 seconds.");
@@ -89,20 +88,41 @@ export default function SocialShareButton(props) {
     onCleanup(() => clearInterval(intervalId));
   });
 
-  // Re-apply options whenever any reactive prop changes.
-  // Mirrors the same defaults used at mount so a first reactive flush
-  // never overwrites initialised values with undefined.
   createEffect(() => {
-    const instance = shareButton();
-    if (instance) {
-      const { container: _, ...updateOpts } = buildOptions();
-      instance.updateOptions(updateOpts);
+    if (!libraryReady()) return;
+
+    const options = buildOptions();
+    const renderKey = JSON.stringify([
+      options.platforms,
+      options.theme,
+      options.buttonText,
+      options.customClass,
+      options.showButton,
+      options.buttonStyle,
+      options.modalPosition,
+      Boolean(options.url),
+      Boolean(options.title),
+      Boolean(options.labels),
+    ]);
+
+    // The core renders its structure on construction. Recreate it also when
+    // a prop switches back to automatic URL/title or default labels.
+    if (!instance || previousRenderKey !== renderKey) {
+      instance?.destroy();
+      instance = new window.SocialShareButton(options);
+      previousRenderKey = renderKey;
+      return;
     }
+
+    const { container: _, url, title, ...updates } = options;
+    if (url) updates.url = url;
+    if (title) updates.title = title;
+    instance.updateOptions(updates);
   });
 
   // Clean up the instance and its DOM nodes on component removal
   onCleanup(() => {
-    shareButton()?.destroy();
+    instance?.destroy();
   });
 
   // The vanilla library mounts inside this <div>
