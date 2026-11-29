@@ -1,4 +1,4 @@
-import { onMount, onCleanup, createEffect } from 'solid-js';
+import { onMount, onCleanup, createEffect, createSignal } from "solid-js";
 
 /**
  * Solid.js wrapper for SocialShareButton.
@@ -27,13 +27,13 @@ import { onMount, onCleanup, createEffect } from 'solid-js';
  */
 export default function SocialShareButton(props) {
   let container;
-  let shareButton;
+  const [shareButton, setShareButton] = createSignal(null);
 
   // Resolve URL and title once, with SSR-safe fallbacks
-  const currentUrl = () => props.url || (typeof window !== 'undefined' ? window.location.href : '');
-  const currentTitle = () => props.title || (typeof document !== 'undefined' ? document.title : '');
+  const currentUrl = () => props.url || (typeof window !== "undefined" ? window.location.href : "");
+  const currentTitle = () => props.title || (typeof document !== "undefined" ? document.title : "");
 
-  const defaultPlatforms = ['whatsapp', 'facebook', 'twitter', 'linkedin', 'telegram', 'reddit'];
+  const defaultPlatforms = ["whatsapp", "facebook", "twitter", "linkedin", "telegram", "reddit"];
 
   /**
    * Builds the options object for SocialShareButton, applying defaults.
@@ -43,30 +43,30 @@ export default function SocialShareButton(props) {
     container,
     url: currentUrl(),
     title: currentTitle(),
-    description: props.description ?? '',
+    description: props.description ?? "",
     hashtags: props.hashtags ?? [],
-    via: props.via ?? '',
+    via: props.via ?? "",
     platforms: props.platforms ?? defaultPlatforms,
-    theme: props.theme ?? 'dark',
-    buttonText: props.buttonText ?? 'Share',
-    customClass: props.customClass ?? '',
-    buttonColor: props.buttonColor ?? '',
-    buttonHoverColor: props.buttonHoverColor ?? '',
+    theme: props.theme ?? "dark",
+    buttonText: props.buttonText ?? "Share",
+    customClass: props.customClass ?? "",
+    buttonColor: props.buttonColor ?? "",
+    buttonHoverColor: props.buttonHoverColor ?? "",
     onShare: props.onShare ?? null,
     onCopy: props.onCopy ?? null,
     showButton: props.showButton ?? true,
-    buttonStyle: props.buttonStyle ?? 'default',
-    modalPosition: props.modalPosition ?? 'center',
+    buttonStyle: props.buttonStyle ?? "default",
+    modalPosition: props.modalPosition ?? "center",
   });
 
   onMount(() => {
     // Guard: only run in the browser (SolidStart SSR safety).
     // If the CDN script has not yet executed, retry on a short interval
     // until window.SocialShareButton becomes available.
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     if (window.SocialShareButton) {
-      shareButton = new window.SocialShareButton(buildOptions());
+      setShareButton(new window.SocialShareButton(buildOptions()));
       return;
     }
 
@@ -77,10 +77,10 @@ export default function SocialShareButton(props) {
     const intervalId = setInterval(() => {
       if (window.SocialShareButton) {
         clearInterval(intervalId);
-        shareButton = new window.SocialShareButton(buildOptions());
+        setShareButton(new window.SocialShareButton(buildOptions()));
       } else if (retries >= maxRetries) {
         clearInterval(intervalId);
-        console.warn('SocialShareButton: Failed to load from CDN after 5 seconds.');
+        console.warn("SocialShareButton: Failed to load from CDN after 5 seconds.");
       }
       retries++;
     }, 50);
@@ -93,18 +93,16 @@ export default function SocialShareButton(props) {
   // Mirrors the same defaults used at mount so a first reactive flush
   // never overwrites initialised values with undefined.
   createEffect(() => {
-    if (shareButton) {
+    const instance = shareButton();
+    if (instance) {
       const { container: _, ...updateOpts } = buildOptions();
-      shareButton.updateOptions(updateOpts);
+      instance.updateOptions(updateOpts);
     }
   });
 
   // Clean up the instance and its DOM nodes on component removal
   onCleanup(() => {
-    if (shareButton) {
-      shareButton.destroy();
-      shareButton = null;
-    }
+    shareButton()?.destroy();
   });
 
   // The vanilla library mounts inside this <div>

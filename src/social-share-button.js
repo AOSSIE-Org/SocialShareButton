@@ -1,18 +1,40 @@
 /**
  * SocialShareButton - A lightweight, customizable social sharing component
- * @version 1.0.3
+ * @version 1.1.0
  * @license GPL-3.0
  */
 
+/** Analytics event schema version. Increment when the payload shape changes. */
+const ANALYTICS_SCHEMA_VERSION = "1.0";
+
+/** Modal positions with matching CSS; anything else falls back to "center". */
+const SAFE_MODAL_POSITIONS = ["center", "bottom"];
+
+/** Built-in UI text. Pass `labels` to translate any of it; missing keys keep these defaults. */
+const DEFAULT_LABELS = {
+  share: "Share",
+  close: "Close",
+  copy: "Copy",
+  copied: "Copied!",
+  copyFailed: "Failed",
+  urlLabel: "URL to share",
+  qrcode: "QR Code",
+  qrScanTitle: "Scan QR Code",
+  qrDownload: "Download QR",
+};
+
 class SocialShareButton {
   constructor(options = {}) {
+    // Resolve container element early to prevent duplicate instances
+    const containerEl = SocialShareButton._resolveContainer(options.container);
+
+    if (containerEl && containerEl._socialShareButtonInstance) {
+      return containerEl._socialShareButtonInstance;
+    }
+
     this.options = {
-      url:
-        options.url ||
-        (typeof window !== "undefined" ? window.location.href : ""),
-      title:
-        options.title ||
-        (typeof document !== "undefined" ? document.title : ""),
+      url: options.url || (typeof window !== "undefined" ? window.location.href : ""),
+      title: options.title || (typeof document !== "undefined" ? document.title : ""),
       description: options.description || "",
       hashtags: options.hashtags || [],
       via: options.via || "",
@@ -23,9 +45,12 @@ class SocialShareButton {
         "linkedin",
         "telegram",
         "reddit",
+        "pinterest",
+        "discord",
       ],
       theme: options.theme || "dark",
       buttonText: options.buttonText || "Share",
+      labels: { ...DEFAULT_LABELS, ...options.labels },
       customClass: options.customClass || "",
       buttonColor: options.buttonColor || "",
       buttonHoverColor: options.buttonHoverColor || "",
@@ -35,6 +60,13 @@ class SocialShareButton {
       showButton: options.showButton !== false,
       buttonStyle: options.buttonStyle || "default",
       modalPosition: options.modalPosition || "center",
+      // Analytics — the library emits events but never collects or sends data itself.
+      // Website owners wire up their own analytics tools via these options.
+      analytics: options.analytics !== false, // set to false to disable all event emission
+      onAnalytics: options.onAnalytics || null, // callback: (payload) => void
+      analyticsPlugins: options.analyticsPlugins || [], // array of { track(payload) } adapters
+      componentId: options.componentId || null, // optional identifier for this instance
+      debug: options.debug || false, // log emitted events to console in development
     };
 
     this.isModalOpen = false;
@@ -42,15 +74,34 @@ class SocialShareButton {
     this.button = null;
     this.customColorMouseEnterHandler = null;
     this.customColorMouseLeaveHandler = null;
+    this.handleKeydown = null;
     this.listeners = []; // Central registry for all event listeners
 
-    this.openTimeout = null;  // Track setTimeout for openModal animation
+    this.openTimeout = null; // Track setTimeout for openModal animation
     this.closeTimeout = null; // Track setTimeout for closeModal animation
     this.feedbackTimeout = null; // Track setTimeout for copy feedback reset
     this.ownsBodyLock = false; // Track if this instance owns the body overflow lock
     this.eventsAttached = false; // Guard against multiple attachEvents() calls
     this.isDestroyed = false; // Track if instance has been destroyed (prevents async callbacks)
 
+    this._dynamicUrl = !options.url; // true when url was not provided; updateCurrentPage() will overwrite on SPA route changes
+    this._dynamicTitle = !options.title; // true when title was not provided; updateCurrentPage() will overwrite on SPA route changes
+
+    this._containerEl = containerEl; // Cache resolved element so cleanup still finds it after removal
+
+    // If a container was specified but could not be resolved (e.g. SSR or missing DOM node),
+    // abort registration and initialization to prevent orphan instances and DOM errors.
+    if (this.options.container && !this._containerEl) {
+      return;
+    }
+
+    if (containerEl) {
+      containerEl._socialShareButtonInstance = this;
+    }
+
+    if (typeof window !== "undefined" && SocialShareButton.instances) {
+      SocialShareButton.instances.add(this);
+    }
 
     if (this.options.container) {
       this.init();
@@ -69,36 +120,35 @@ class SocialShareButton {
   createButton() {
     const button = document.createElement("button");
     button.className = `social-share-btn ${this.options.buttonStyle} ${this.options.customClass}`;
-    button.setAttribute("aria-label", "Share");
+    button.setAttribute("aria-label", this.options.labels.share);
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="share-icon">
         <path d="M18 16.08C17.24 16.08 16.56 16.38 16.04 16.85L8.91 12.7C8.96 12.47 9 12.24 9 12C9 11.76 8.96 11.53 8.91 11.3L15.96 7.19C16.5 7.69 17.21 8 18 8C19.66 8 21 6.66 21 5C21 3.34 19.66 2 18 2C16.34 2 15 3.34 15 5C15 5.24 15.04 5.47 15.09 5.7L8.04 9.81C7.5 9.31 6.79 9 6 9C4.34 9 3 10.34 3 12C3 13.66 4.34 15 6 15C6.79 15 7.5 14.69 8.04 14.19L15.16 18.35C15.11 18.56 15.08 18.78 15.08 19C15.08 20.61 16.39 21.92 18 21.92C19.61 21.92 20.92 20.61 20.92 19C20.92 17.39 19.61 16.08 18 16.08Z" fill="currentColor"/>
       </svg>
-      <span>${this.options.buttonText}</span>
     `;
+    // buttonText can come from data-button-text or user content, so it is set as text, never parsed as HTML
+    const label = document.createElement("span");
+    label.textContent = this.options.buttonText;
+    button.appendChild(label);
 
     this.button = button;
-    if (this.options.container) {
-      const container =
-        typeof this.options.container === "string"
-          ? document.querySelector(this.options.container)
-          : this.options.container;
-
-      if (container) {
-        container.appendChild(button);
-      }
+    if (this._containerEl) {
+      this._containerEl.appendChild(button);
     }
   }
-
   createModal() {
     const modal = document.createElement("div");
     modal.className = `social-share-modal-overlay ${this.options.theme}`;
     modal.style.display = "none";
+    // modalPosition is interpolated into markup, so only known positions are accepted
+    const modalPosition = SAFE_MODAL_POSITIONS.includes(this.options.modalPosition)
+      ? this.options.modalPosition
+      : "center";
     modal.innerHTML = `
-      <div class="social-share-modal-content ${this.options.modalPosition}">
+      <div class="social-share-modal-content ${modalPosition}">
         <div class="social-share-modal-header">
-          <h3>Share</h3>
-          <button class="social-share-modal-close" aria-label="Close">✕</button>
+          <h3></h3>
+          <button class="social-share-modal-close">✕</button>
         </div>
         <div class="social-share-platforms">
           ${this.getPlatformsHTML()}
@@ -106,7 +156,7 @@ class SocialShareButton {
         <div class="social-share-link-container">
           <div class="social-share-link-input">
           </div>
-          <button class="social-share-copy-btn">Copy</button>
+          <button class="social-share-copy-btn"></button>
         </div>
       </div>
     `;
@@ -116,10 +166,10 @@ class SocialShareButton {
     urlInput.type = "text";
     urlInput.value = this.options.url;
     urlInput.readOnly = true;
-    urlInput.setAttribute("aria-label", "URL to share");
     urlInputContainer.appendChild(urlInput);
 
     this.modal = modal;
+    this._applyLabels();
     document.body.appendChild(modal);
   }
 
@@ -160,6 +210,21 @@ class SocialShareButton {
         color: "#7f7f7f",
         icon: '<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>',
       },
+      pinterest: {
+        name: "Pinterest",
+        color: "#E60023",
+        icon: '<path d="M12 0C5.372 0 0 5.373 0 12c0 4.99 3.052 9.267 7.386 11.059-.102-.94-.194-2.385.04-3.413.211-.904 1.356-5.752 1.356-5.752s-.346-.693-.346-1.717c0-1.608.932-2.808 2.093-2.808.987 0 1.463.741 1.463 1.63 0 .993-.632 2.476-.958 3.853-.273 1.155.58 2.098 1.718 2.098 2.062 0 3.646-2.174 3.646-5.31 0-2.778-1.997-4.722-4.847-4.722-3.304 0-5.242 2.478-5.242 5.039 0 .997.384 2.066.865 2.647.095.115.109.215.08.331-.088.365-.282 1.155-.321 1.316-.05.212-.165.257-.381.155-1.418-.66-2.305-2.733-2.305-4.397 0-3.579 2.601-6.867 7.497-6.867 3.936 0 6.998 2.805 6.998 6.557 0 3.91-2.466 7.058-5.892 7.058-1.15 0-2.232-.597-2.6-1.302l-.707 2.692c-.255.983-.946 2.215-1.408 2.966A12.002 12.002 0 0024 12C24 5.373 18.627 0 12 0z"/>',
+      },
+      discord: {
+        name: "Discord",
+        color: "#5865F2",
+        icon: '<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 11.756 11.756 0 0 0-.617-1.25.077.077 0 0 0-.079-.037 19.736 19.736 0 0 0-4.885 1.515.069.069 0 0 0-.032.027C.533 9.048-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.419-2.157 2.419z"/>',
+      },
+      qrcode: {
+        name: "QR Code",
+        color: "#000000",
+        icon: '<path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h-3v2h3v-2zm-3 2v2h-2v-2h2zm0 2h3v2h-3v-2zm-2 2v2h-2v-2h2zm4 0h3v2h-3v-2zm-2-4h2v2h-2v-2z"/>',
+      },
     };
 
     return this.options.platforms
@@ -182,7 +247,7 @@ class SocialShareButton {
     const { url, title, description, hashtags, via } = this.options;
     const encodedUrl = encodeURIComponent(url);
     const encodedTitle = encodeURIComponent(title);
-    const encodedDesc = encodeURIComponent(description);
+    // const encodedDesc = encodeURIComponent(description);
     const hashtagString = hashtags.length ? "#" + hashtags.join(" #") : "";
 
     // Build platform-specific messages with customizable parameters
@@ -191,7 +256,8 @@ class SocialShareButton {
       twitterMessage,
       telegramMessage,
       redditTitle,
-      emailBody;
+      emailBody,
+      pinterestText;
 
     // WhatsApp: Casual with emoji
     whatsappMessage = `\u{1F680} ${title}${description ? "\n\n" + description : ""}${hashtagString ? "\n\n" + hashtagString : ""}\n\nLive on the site \u{1F440}\nClean UI, smooth flow \u{2014} worth peeking\n\u{1F447}`;
@@ -211,12 +277,16 @@ class SocialShareButton {
     // Email: Friendly greeting
     emailBody = `Hey \u{1F44B}\n\nSharing a clean project I came across:\n${title}${description ? "\n\n" + description : ""}\n\nLive, simple, and usable \u{2014} take a look \u{1F447}`;
 
+    // Pinterest: Title + Description
+    pinterestText = `${title || ""}${description ? " - " + description : ""}`;
+
     const encodedWhatsapp = encodeURIComponent(whatsappMessage);
     const encodedFacebook = encodeURIComponent(facebookMessage);
     const encodedTwitter = encodeURIComponent(twitterMessage);
     const encodedTelegram = encodeURIComponent(telegramMessage);
     const encodedReddit = encodeURIComponent(redditTitle);
     const encodedEmail = encodeURIComponent(emailBody);
+    const encodedPinterest = encodeURIComponent(pinterestText);
 
     const urls = {
       whatsapp: `https://wa.me/?text=${encodedWhatsapp}%20${encodedUrl}`,
@@ -226,6 +296,8 @@ class SocialShareButton {
       telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTelegram}`,
       reddit: `https://reddit.com/submit?url=${encodedUrl}&title=${encodedReddit}`,
       email: `mailto:?subject=${encodedTitle}&body=${encodedEmail}%20${encodedUrl}`,
+      pinterest: `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodedPinterest}`,
+      discord: "https://discord.com/channels/@me",
     };
 
     return urls[platform] || "";
@@ -271,9 +343,7 @@ class SocialShareButton {
     this.addEventListener(closeBtn, "click", closeBtnHandler);
 
     // Platform buttons
-    const platformBtns = this.modal.querySelectorAll(
-      ".social-share-platform-btn",
-    );
+    const platformBtns = this.modal.querySelectorAll(".social-share-platform-btn");
     platformBtns.forEach((btn) => {
       const platformHandler = () => {
         const platform = btn.dataset.platform;
@@ -292,23 +362,25 @@ class SocialShareButton {
     const inputSelectHandler = (e) => e.target.select();
     this.addEventListener(input, "click", inputSelectHandler);
 
-    // ESC key to close (document-level listener - critical for memory leak prevention)
-    const escapeHandler = (e) => {
+    // ESC key to close
+    this.handleKeydown = (e) => {
       if (e.key === "Escape" && this.isModalOpen) {
         this.closeModal();
       }
     };
-    this.addEventListener(document, "keydown", escapeHandler);
+    if (typeof document !== "undefined") {
+      document.addEventListener("keydown", this.handleKeydown);
+    }
 
     this.eventsAttached = true; // Mark as attached
   }
-
   openModal() {
     // Safety check: prevent errors if modal was destroyed
     if (!this.modal) return;
-    
+
     this.isModalOpen = true;
     this.modal.style.display = "flex";
+    this._emit("social_share_popup_open", "popup_open");
 
     // Shared body overflow management: only increment counter if this instance doesn't already own the lock
     if (typeof document !== "undefined" && document.body) {
@@ -336,7 +408,8 @@ class SocialShareButton {
 
     // Animate in
     this.openTimeout = setTimeout(() => {
-      if (this.modal) { // Safety check in case destroy() was called
+      if (this.modal) {
+        // Safety check in case destroy() was called
         this.modal.classList.add("active");
       }
       this.openTimeout = null;
@@ -345,8 +418,9 @@ class SocialShareButton {
 
   closeModal() {
     if (!this.modal) return; // Safety check
-    
+
     this.modal.classList.remove("active");
+    this._emit("social_share_popup_close", "popup_close");
 
     // Clear any pending animations (both open and close to prevent race conditions)
     if (this.openTimeout) {
@@ -359,7 +433,8 @@ class SocialShareButton {
     }
 
     this.closeTimeout = setTimeout(() => {
-      if (this.modal) { // Safety check in case destroy() was called
+      if (this.modal) {
+        // Safety check in case destroy() was called
         this.isModalOpen = false;
         this.modal.style.display = "none";
 
@@ -370,7 +445,7 @@ class SocialShareButton {
             SocialShareButton.openModalCount--;
           }
           this.ownsBodyLock = false; // Release the lock
-          
+
           // Restore original overflow only when all modals are closed
           if (SocialShareButton.openModalCount === 0) {
             document.body.style.overflow = SocialShareButton.originalBodyOverflow || "";
@@ -386,19 +461,32 @@ class SocialShareButton {
     const shareUrl = this.getShareURL(platform);
 
     if (shareUrl) {
-      if (platform === "email") {
+      this._emit("social_share_click", "share", { platform });
+
+      // Platform-specific sharing trigger logic:
+      // Discord does not provide a native web-share intent; therefore, the most reliable
+      // fallback is to copy the share URL to the clipboard and then navigate the user
+      // towards Discord's direct messaging area.
+      if (platform === "discord") {
+        this.copyLink();
+        window.open(shareUrl, "_blank", "noopener,noreferrer");
+      } else if (platform === "email") {
         window.location.href = shareUrl;
       } else {
-        window.open(
-          shareUrl,
-          "_blank",
-          "noopener,noreferrer,width=600,height=600",
-        );
+        // Default behavior: open platform's share intent in a specialized popup window
+        window.open(shareUrl, "_blank", "noopener,noreferrer,width=600,height=600");
       }
+
+      this._emit("social_share_success", "share", { platform });
 
       if (this.options.onShare) {
         this.options.onShare(platform, this.options.url);
       }
+    } else {
+      this._emit("social_share_error", "error", {
+        platform,
+        errorMessage: `No share URL configured for platform: ${platform}`,
+      });
     }
   }
 
@@ -414,8 +502,9 @@ class SocialShareButton {
           // Guard against async callback after destroy
           if (this.isDestroyed) return;
 
-          copyBtn.textContent = "Copied!";
+          copyBtn.textContent = this.options.labels.copied;
           copyBtn.classList.add("copied");
+          this._emit("social_share_copy", "copy");
 
           if (this.options.onCopy) {
             this.options.onCopy(this.options.url);
@@ -429,16 +518,12 @@ class SocialShareButton {
           // Track feedback timeout to prevent callback after destroy
           this.feedbackTimeout = setTimeout(() => {
             if (this.isDestroyed || !copyBtn) return; // Safety check
-            copyBtn.textContent = "Copy";
+            copyBtn.textContent = this.options.labels.copy;
             copyBtn.classList.remove("copied");
             this.feedbackTimeout = null;
           }, 2000);
         })
-        .catch((err) => {
-          // Guard against async callback after destroy
-          if (this.isDestroyed) return;
-
-          console.error("Failed to copy:", err);
+        .catch(() => {
           // Fallback to manual selection
           this.fallbackCopy(input, copyBtn);
         });
@@ -457,8 +542,9 @@ class SocialShareButton {
       input.setSelectionRange(0, 99999); // For mobile devices
       document.execCommand("copy");
 
-      copyBtn.textContent = "Copied!";
+      copyBtn.textContent = this.options.labels.copied;
       copyBtn.classList.add("copied");
+      this._emit("social_share_copy", "copy");
 
       if (this.options.onCopy) {
         this.options.onCopy(this.options.url);
@@ -472,14 +558,13 @@ class SocialShareButton {
       // Track feedback timeout to prevent callback after destroy
       this.feedbackTimeout = setTimeout(() => {
         if (this.isDestroyed || !copyBtn) return; // Safety check
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = this.options.labels.copy;
         copyBtn.classList.remove("copied");
         this.feedbackTimeout = null;
       }, 2000);
-    } catch (err) {
-      console.error("Fallback copy failed:", err);
-      copyBtn.textContent = "Failed";
-      
+    } catch (_err) {
+      copyBtn.textContent = this.options.labels.copyFailed;
+
       // Clear any existing feedback timeout
       if (this.feedbackTimeout) {
         clearTimeout(this.feedbackTimeout);
@@ -488,13 +573,19 @@ class SocialShareButton {
       // Track feedback timeout to prevent callback after destroy
       this.feedbackTimeout = setTimeout(() => {
         if (this.isDestroyed || !copyBtn) return; // Safety check
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = this.options.labels.copy;
         this.feedbackTimeout = null;
       }, 2000);
     }
   }
 
   destroy() {
+    if (this.handleKeydown) {
+      if (typeof document !== "undefined") {
+        document.removeEventListener("keydown", this.handleKeydown);
+      }
+      this.handleKeydown = null;
+    }
     // Mark as destroyed to prevent async callbacks
     this.isDestroyed = true;
 
@@ -517,17 +608,11 @@ class SocialShareButton {
 
     // Remove custom color handlers
     if (this.button && this.customColorMouseEnterHandler) {
-      this.button.removeEventListener(
-        "mouseenter",
-        this.customColorMouseEnterHandler,
-      );
+      this.button.removeEventListener("mouseenter", this.customColorMouseEnterHandler);
       this.customColorMouseEnterHandler = null;
     }
     if (this.button && this.customColorMouseLeaveHandler) {
-      this.button.removeEventListener(
-        "mouseleave",
-        this.customColorMouseLeaveHandler,
-      );
+      this.button.removeEventListener("mouseleave", this.customColorMouseLeaveHandler);
       this.customColorMouseLeaveHandler = null;
     }
 
@@ -546,12 +631,22 @@ class SocialShareButton {
         SocialShareButton.openModalCount--;
       }
       this.ownsBodyLock = false; // Release the lock
-      
+
       // Restore original overflow only when all modals are closed
       if (SocialShareButton.openModalCount === 0) {
         document.body.style.overflow = SocialShareButton.originalBodyOverflow || "";
         SocialShareButton.originalBodyOverflow = null;
       }
+    }
+
+    // Remove from active instances registry
+    if (typeof window !== "undefined" && SocialShareButton.instances) {
+      SocialShareButton.instances.delete(this);
+    }
+
+    const containerEl = this._getContainer();
+    if (containerEl && containerEl._socialShareButtonInstance === this) {
+      delete containerEl._socialShareButtonInstance;
     }
 
     // Clear references (makes destroy idempotent)
@@ -561,8 +656,23 @@ class SocialShareButton {
     this.eventsAttached = false; // Reset re-entrancy guard
   }
 
-  updateOptions(options) {
-    this.options = { ...this.options, ...options };
+  updateOptions(options, isInternalRefresh = false) {
+    // External updates recompute dynamic flags, while internal SPA refreshes
+    // preserve caller-supplied values to maintain the auto-update contract.
+    if (!isInternalRefresh) {
+      if (options.url !== undefined) {
+        this._dynamicUrl = !options.url;
+      }
+      if (options.title !== undefined) {
+        this._dynamicTitle = !options.title;
+      }
+    }
+
+    const labels = options.labels
+      ? { ...this.options.labels, ...options.labels }
+      : this.options.labels;
+    this.options = { ...this.options, ...options, labels };
+    if (options.labels) this._applyLabels();
 
     // Update URL in modal if it exists
     if (this.modal) {
@@ -578,6 +688,25 @@ class SocialShareButton {
     }
   }
 
+  /** Puts the (possibly translated) labels on the button and modal. Text is never parsed as HTML. */
+  _applyLabels() {
+    const { labels } = this.options;
+    if (this.button) this.button.setAttribute("aria-label", labels.share);
+    if (!this.modal) return;
+    this.modal.querySelector(".social-share-modal-header h3").textContent = labels.share;
+    this.modal.querySelector(".social-share-modal-close").setAttribute("aria-label", labels.close);
+    this.modal.querySelector(".social-share-copy-btn").textContent = labels.copy;
+    this.modal
+      .querySelector(".social-share-link-input input")
+      .setAttribute("aria-label", labels.urlLabel);
+    const qrSpan = this.modal.querySelector(
+      '.social-share-platform-btn[data-platform="qrcode"] span'
+    );
+    if (qrSpan) {
+      qrSpan.textContent = labels.qrcode || "QR Code";
+    }
+  }
+
   applyCustomColors() {
     if (!this.button) return;
 
@@ -588,17 +717,11 @@ class SocialShareButton {
     }
 
     if (this.customColorMouseEnterHandler) {
-      this.button.removeEventListener(
-        "mouseenter",
-        this.customColorMouseEnterHandler,
-      );
+      this.button.removeEventListener("mouseenter", this.customColorMouseEnterHandler);
       this.customColorMouseEnterHandler = null;
     }
     if (this.customColorMouseLeaveHandler) {
-      this.button.removeEventListener(
-        "mouseleave",
-        this.customColorMouseLeaveHandler,
-      );
+      this.button.removeEventListener("mouseleave", this.customColorMouseLeaveHandler);
       this.customColorMouseLeaveHandler = null;
     }
 
@@ -639,20 +762,331 @@ class SocialShareButton {
 
     // Note: Custom color handlers are managed separately (not in listeners)
     // because they need to be removed/reapplied when colors change
-    this.button.addEventListener(
-      "mouseenter",
-      this.customColorMouseEnterHandler,
-    );
-    this.button.addEventListener(
-      "mouseleave",
-      this.customColorMouseLeaveHandler,
-    );
+    this.button.addEventListener("mouseenter", this.customColorMouseEnterHandler);
+    this.button.addEventListener("mouseleave", this.customColorMouseLeaveHandler);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Analytics event system
+  //
+  // The library is privacy-by-design: it never collects, stores, or transmits
+  // user data. _emit() only dispatches interaction events locally so that the
+  // host website can forward them to whichever analytics tool they choose.
+  //
+  // Three delivery paths run in parallel for maximum flexibility:
+  //   1. DOM CustomEvent  — works with CDN drops, vanilla JS, and any framework.
+  //                         Multiple independent listeners can subscribe with
+  //                         document.addEventListener('social-share', handler).
+  //   2. onAnalytics hook — single direct callback, useful for inline setups.
+  //   3. analyticsPlugins — adapter registry; each adapter's track() method is
+  //                         called in turn, allowing GA4 + Mixpanel + custom
+  //                         systems to all receive the same event simultaneously.
+  // ---------------------------------------------------------------------------
+
+  // Resolves a raw container value (string or Element) to a DOM Element, or null if absent/SSR.
+  static _resolveContainer(raw) {
+    if (!raw) return null;
+    if (typeof document === "undefined") return null;
+    return typeof raw === "string" ? document.querySelector(raw) : raw;
+  }
+
+  // Returns the cached host container element, or null.
+  _getContainer() {
+    return this._containerEl || null;
+  }
+
+  /**
+   * Logs analytics warnings only when debug mode is enabled.
+   * @param {string} message - Description of the failed analytics path.
+   * @param {Error} err - The caught error instance.
+   */
+  _debugWarn(message, err) {
+    // _debugWarn: emit analytics warnings only in debug mode for visibility.
+    if (!this.options.debug) return;
+    // eslint-disable-next-line no-console
+    console.warn("[SocialShareButton Analytics]", message, err);
+  }
+
+  /**
+   * Emits an analytics event through all configured delivery paths.
+   *
+   * Standard payload schema
+   * ─────────────────────────────────────────────────────────────────────────
+   * {
+   *   eventName      : string   — e.g. 'social_share_click'
+   *   interactionType: string   — 'share' | 'copy' | 'popup_open' |
+   *                               'popup_close' | 'error'
+   *   platform       : string|null — 'twitter', 'facebook', etc.
+   *   url            : string   — URL being shared
+   *   title          : string   — page title
+   *   timestamp      : number   — Unix ms (Date.now())
+   *   componentId    : string|null — value of the componentId option
+   *   errorMessage   : string   — only present on social_share_error events
+   * }
+   *
+   * @param {string} eventName       - snake_case event identifier
+   * @param {string} interactionType - broad interaction category
+   * @param {Object} [extra]         - optional extra fields (platform, errorMessage)
+   */
+  _emit(eventName, interactionType, extra = {}) {
+    if (this.options.analytics === false) return;
+
+    const payload = {
+      version: ANALYTICS_SCHEMA_VERSION,
+      source: "social-share-button",
+      eventName,
+      interactionType,
+      platform: extra.platform || null,
+      url: this.options.url,
+      title: this.options.title,
+      timestamp: Date.now(),
+      componentId: this.options.componentId,
+    };
+
+    if (extra.errorMessage) {
+      payload.errorMessage = extra.errorMessage;
+    }
+
+    // Optional console output for development / debugging
+    if (this.options.debug) {
+      // eslint-disable-next-line no-console
+      console.log("[SocialShareButton Analytics]", payload);
+    }
+
+    // Path 1 — DOM CustomEvent (framework-agnostic, CDN-friendly)
+    // Bubbles from the container element so delegated listeners work naturally.
+    if (typeof window !== "undefined" && typeof CustomEvent !== "undefined") {
+      try {
+        const domEvent = new CustomEvent("social-share", {
+          bubbles: true,
+          cancelable: false,
+          composed: true, // crosses shadow-DOM boundaries; safe to set in all envs
+          detail: payload,
+        });
+        const el = this._getContainer();
+        (el || document).dispatchEvent(domEvent);
+      } catch (err) {
+        this._debugWarn("DOM event dispatch failed", err);
+      }
+    }
+
+    // Path 2 — onAnalytics callback (direct, single-consumer hook)
+    if (typeof this.options.onAnalytics === "function") {
+      try {
+        this.options.onAnalytics(payload);
+      } catch (err) {
+        this._debugWarn("onAnalytics callback failed", err);
+      }
+    }
+
+    // Path 3 — plugin / adapter registry (supports multiple simultaneous consumers)
+    if (Array.isArray(this.options.analyticsPlugins)) {
+      for (const plugin of this.options.analyticsPlugins) {
+        if (plugin && typeof plugin.track === "function") {
+          try {
+            plugin.track(payload);
+          } catch (err) {
+            this._debugWarn("plugin.track() failed", err);
+          }
+        }
+      }
+    }
+  }
+
+  static updateCurrentPage() {
+    if (typeof window === "undefined" || !SocialShareButton.instances) return;
+    SocialShareButton.instances.forEach((instance) => {
+      // Only refresh fields that were auto-defaulted from the page;
+      // caller-supplied url/title values must remain unchanged.
+      const updates = {};
+      if (instance._dynamicUrl) {
+        updates.url = window.location.href;
+      }
+      if (instance._dynamicTitle) {
+        updates.title = document.title;
+      }
+      if (Object.keys(updates).length > 0) {
+        instance.updateOptions(updates, true);
+      }
+    });
   }
 }
 
 // Static properties for shared body overflow management across all instances
 SocialShareButton.openModalCount = 0;
 SocialShareButton.originalBodyOverflow = null;
+SocialShareButton.instances = new Set();
+
+(function () {
+  // Helper for dynamic route changes in SPAs
+  function handleRouteChange() {
+    setTimeout(() => {
+      SocialShareButton.updateCurrentPage();
+    }, 50);
+  }
+
+  // Patch pushState and replaceState to track SPA routing dynamically
+  let isHistoryPatched = false;
+  function patchHistory() {
+    if (typeof window === "undefined" || !window.history || isHistoryPatched) return;
+    isHistoryPatched = true;
+
+    const wrap = (type) => {
+      const orig = window.history[type];
+      return function (...args) {
+        const result = orig.apply(this, args);
+        try {
+          const event = new CustomEvent("pushstate-or-replacestate", { detail: { type } });
+          window.dispatchEvent(event);
+        } catch (_e) {
+          // Ignore error
+        }
+        return result;
+      };
+    };
+
+    window.history.pushState = wrap("pushState");
+    window.history.replaceState = wrap("replaceState");
+  }
+
+  // Auto-initialize elements with `data-social-share` attribute
+  function autoInitElement(element) {
+    if (element._socialShareButtonInstance) return;
+
+    const options = { container: element };
+    const attrs = {
+      url: "data-url",
+      title: "data-title",
+      description: "data-description",
+      via: "data-via",
+      theme: "data-theme",
+      buttonText: "data-button-text",
+      customClass: "data-custom-class",
+      buttonColor: "data-button-color",
+      buttonHoverColor: "data-button-hover-color",
+      buttonStyle: "data-button-style",
+      modalPosition: "data-modal-position",
+    };
+
+    for (const [key, attr] of Object.entries(attrs)) {
+      const val = element.getAttribute(attr);
+      if (val !== null) {
+        options[key] = val;
+      }
+    }
+
+    if (element.hasAttribute("data-hashtags")) {
+      options.hashtags = element
+        .getAttribute("data-hashtags")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    if (element.hasAttribute("data-platforms")) {
+      options.platforms = element
+        .getAttribute("data-platforms")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    if (element.hasAttribute("data-show-button")) {
+      options.showButton = element.getAttribute("data-show-button") !== "false";
+    }
+
+    new SocialShareButton(options);
+  }
+
+  function autoInit(root = document) {
+    if (typeof document === "undefined") return;
+
+    // Fast short-circuit: skip nodes appended by the library itself to avoid redundant scans
+    if (
+      root !== document &&
+      root.classList &&
+      (root.classList.contains("social-share-btn") ||
+        root.classList.contains("social-share-modal-overlay"))
+    ) {
+      return;
+    }
+
+    if (root !== document && root.hasAttribute && root.hasAttribute("data-social-share")) {
+      autoInitElement(root);
+    }
+    const elements = root.querySelectorAll ? root.querySelectorAll("[data-social-share]") : [];
+    elements.forEach((element) => autoInitElement(element));
+  }
+
+  // Setup MutationObserver to watch for added/removed sharing components
+  let globalObserver = null;
+  let initTimeout = null;
+  function setupMutationObserver() {
+    if (typeof document === "undefined" || globalObserver) return;
+    globalObserver = new MutationObserver((mutations) => {
+      let needsInit = false;
+
+      mutations.forEach((mutation) => {
+        // Auto-cleanup on removal
+        // Fast-path: Skip costly removal traversal if we have no active tracked instances
+        if (
+          mutation.removedNodes.length > 0 &&
+          SocialShareButton.instances &&
+          SocialShareButton.instances.size > 0
+        ) {
+          mutation.removedNodes.forEach((node) => {
+            if (node.nodeType !== 1) return;
+            SocialShareButton.instances.forEach((instance) => {
+              const containerEl = instance._getContainer();
+              if (containerEl && (node === containerEl || node.contains(containerEl))) {
+                instance.destroy();
+              }
+            });
+          });
+        }
+
+        // Track if there are any element additions to trigger a batched scan
+        if (!needsInit && mutation.addedNodes.length > 0) {
+          for (let i = 0; i < mutation.addedNodes.length; i++) {
+            if (mutation.addedNodes[i].nodeType === 1) {
+              needsInit = true;
+              break;
+            }
+          }
+        }
+      });
+
+      // Batch auto-init to avoid costly scans on every single added node.
+      // If a timeout is already pending, we let it run (throttle vs debounce)
+      // so continuous DOM mutations don't indefinitely delay initialization.
+      if (needsInit && !initTimeout) {
+        initTimeout = setTimeout(() => {
+          initTimeout = null;
+          autoInit(document); // Single global scan is highly optimized natively
+        }, 10);
+      }
+    });
+    globalObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  // Initialize on browser load
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    patchHistory();
+    window.addEventListener("popstate", handleRouteChange);
+    window.addEventListener("hashchange", handleRouteChange);
+    window.addEventListener("pushstate-or-replacestate", handleRouteChange);
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        autoInit();
+        setupMutationObserver();
+      });
+    } else {
+      autoInit();
+      setupMutationObserver();
+    }
+  }
+})();
 
 // Export for different module systems
 if (typeof module !== "undefined" && module.exports) {
