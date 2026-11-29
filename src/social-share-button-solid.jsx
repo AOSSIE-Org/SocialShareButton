@@ -102,7 +102,7 @@ export default function SocialShareButton(props) {
       options.modalPosition,
       Boolean(options.url),
       Boolean(options.title),
-      Boolean(options.labels),
+      options.labels ?? null,
     ]);
 
     // The core renders its structure on construction. Recreate it also when
