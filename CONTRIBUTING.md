@@ -1,225 +1,538 @@
-# Contributing to SocialShareButton
+# Contributing to TODO: Project Name
 
-Thank you for your interest in contributing to **SocialShareButton**! 🚀
-We welcome contributions from everyone.
+⭐ First off, thank you for considering contributing to this project! ⭐
 
-This document provides guidelines to help you contribute effectively and keep the project clean and maintainable.
+We welcome contributions from everyone. By participating in this project, you agree to abide by our Code of Conduct.
 
----
+## � IMPORTANT: Discord Communication is Mandatory
 
-## 🚨 Important: Discord Communication
+**All project communication MUST happen on Discord. We do not pay attention to GitHub notifications.**
 
-- Join our [Discord server](https://discord.gg/hjUhu33uAn) before starting any work, then use the [#social-share-button](https://discord.com/channels/1022871757289422898/1479012884209078365) channel (the channel link only opens for members)
-- All project communication must happen on Discord.
-- Please post PR/issue updates in the relevant Discord channel.
-- PRs without Discord updates may face delays.
+- Join our [Discord server](https://discord.gg/hjUhu33uAn) before starting any work.
+- Post your PR/issue updates in the relevant Discord channel (**MANDATORY**).
+- All discussions, questions, and updates should be on Discord.
+- GitHub is for code only - Discord is for communication.
+- We use our own Gitcord bot to integrate Github and Discord. Please follow the steps in Discord to link your Github account with your Discord account.
 
-## 📋 Table of Contents
+**PRs without Discord updates will not be reviewed or may face delays.**
 
-- [Ways to Contribute](#-ways-to-contribute)
-- [Getting Started](#-getting-started)
-- [Pull Request Guidelines](#-pull-request-guidelines)
-- [Community Guidelines](#-community-guidelines)
-- [Getting Help](#-getting-help)
-- [Issue Assignment](#-issue-assignment)
+## �📋 Table of Contents
 
-## 📌 Ways to Contribute
+- [How Can I Contribute?](#how-can-i-contribute)
+- [Coding with AI](#coding-with-ai)
+- [Getting Started](#getting-started)
+- [Development Workflow](#development-workflow)
+- [Pull Request Guidelines](#pull-request-guidelines)
+- [Code Style Guidelines](#code-style-guidelines)
+- [Debugging Pre-commit Hooks](#debugging-pre-commit-hooks)
+- [Community Guidelines](#community-guidelines)
 
-You can contribute in many ways:
+## 🤝 How Can I Contribute?
 
-- 🐛 Fixing bugs
-- ✨ Adding new features
-- 📚 Improving documentation
-- 🎨 Enhancing UI/UX
-- ⚡ Optimizing performance
-- 🧪 Improving testing or code quality
+### Submit Issues
 
----
+- Use the repo's issue tracker to submit bug reports or feature requests.
+- See the issues that already exist and do not submit duplicate issues.
+- When submitting a new issue, select the issue type (_bug report_ or _feature request_) and fill the template appropriately.
 
-### 📌 Before Starting Work
+### Contribute Code
 
-- Please create or comment on an issue first.
-- Wait for assignment before starting (preferable).
-- Unrelated PRs may be closed.
+For changes that require a significant amount of code, follow the steps below:
+
+1. **Submit an Issue**: Describe the bug that you would like to fix or the feature that you would like to implement as an issue in our issue tracker.
+2. **Get Assigned**: Preferably, wait to be assigned before starting. If there is no assignment and no active PRs for an issue for 2+ days, mention your intent under the issue and start working on the issue even without assignment.
+3. **Submit Your PR**: Once assigned, create a PR addressing the issue.
+
+For simple changes that require only a small amount of code, steps 1 and 2 may be skipped. Submit the PR directly.
+
+Pull requests unrelated to issues may be closed or take longer to review.
+
+
+### Triage Issues and PRs
+
+If you see poor-quality issues and PRs that should be closed, please inform the maintainers in the Discord channel.
+
+If you see good-quality stale PRs that could be merged, please inform the maintainers in the Discord channel.
+
+
+### Spam Prevention
+
+Do not submit spam issues or PRs. Make sure your contributions are valuable.
+
+Various tools, bots, limit configurations and workflows are in use to automatically prevent the submission of spam issues and PRs or to automatically close them. If you believe any of these methods has incorrectly prevented your contributions, please notify the maintainers in Discord.
+
+
+## 🤖 Coding with AI
+
+We accept the use of AI-powered tools (GitHub Copilot, ChatGPT, Claude, Cursor, etc.) for contributions, whether for code, tests, or documentation.
+
+⚠️ However, transparency is required: if you use AI assistance, please mention it in your PR description. This helps maintainers during code review and ensure the quality of contributions.
+
+What we expect:
+- **Disclose AI usage**: A simple note like "Used GitHub Copilot for autocompletion" or "Generated initial test structure with ChatGPT" is sufficient.
+- **Specify the scope**: Indicate which parts of your contribution involved AI assistance.
+- **Review AI-generated content**: Ensure you understand and have verified any AI-generated code before submitting.
 
 ## 🚀 Getting Started
 
-### 1️⃣ Fork the Repository
+### Prerequisites
 
-Click the **Fork** button on the top-right of the repository page.
+TODO: List prerequisites specific to your project
 
-Then clone your fork locally:
+### Setup
 
-```bash
-git clone https://github.com/YOUR_USERNAME/SocialShareButton.git
-```
+1. **Fork the Repository**
+   ```bash
+   # Click the 'Fork' button at the top right of this page
+   ```
 
-- Add upstream remote:
+2. **Clone Your Fork**
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/TODO.git
+   cd TODO
+   ```
 
-```bash
-git remote add upstream https://github.com/AOSSIE-Org/SocialShareButton.git
-```
+3. **Add Upstream Remote**
+   ```bash
+   git remote add upstream https://github.com/AOSSIE-Org/TODO.git
+   ```
 
-### 2️⃣ Create a New Branch
+4. **Install Dependencies**
+   ```bash
+   npm install
+   # or yarn install
+   # or pnpm install
+   ```
 
-Always create a new branch for your changes:
+5. **Run the Project**
+   ```bash
+   npm run dev
+   ```
+
+## 🔄 Development Workflow
+
+### 1. Create a Feature Branch
+
+Always work on a new branch, never on `main` or `dev`:
 
 ```bash
 git checkout -b feature/your-feature-name
+# or
+git checkout -b fix/your-bug-fix
 ```
 
-**Examples:**
+### 2. Make Your Changes
 
-- `feature/add-linkedin-support`
-- `fix/button-alignment-issue`
-- `docs/update-readme`
+- Write clean, readable code
+- Follow the project's code style
+- Add comments where necessary
+- Update documentation if needed
 
-### 3️⃣ Follow Project Standards
+### 3. Test Your Changes
 
-- Keep the project lightweight and dependency-free.
+TODO: Add project-specific testing instructions
 
-- Follow the existing code style.
-
-- Avoid unnecessary libraries.
-
-- Write clean, readable, and modular code.
-
-- Do not break existing functionality.
-
-### 4️⃣ Test Your Changes
-
-- Before submitting a Pull Request:
-
-- Open index.html in your browser.
-
-- Test all social share buttons.
-
-- Ensure no console errors appear.
-
-- Check responsiveness on different screen sizes.
-
-### 5️⃣ Commit Your Changes
-
-- Use clear and meaningful commit messages.
-
-**Format:**
-
-```
-type: short description
+```bash
+npm test
+# or
+npm run lint
 ```
 
-**Examples:**
+### 4. Commit Your Changes
 
+Write clear, concise commit messages:
+
+```bash
+git add .
+git commit -m "feat: add user authentication"
+# or
+git commit -m "fix: resolve navigation bug"
 ```
-feat: add Twitter share support
-fix: resolve mobile button spacing issue
-docs: improve README installation section
-```
 
-### 6️⃣ Push and Open a Pull Request
+**Commit Message Format:**
+- `feat:` for new features
+- `fix:` for bug fixes
+- `docs:` for documentation changes
+- `style:` for formatting changes
+- `refactor:` for code refactoring
+- `test:` for adding tests
+- `chore:` for maintenance tasks
 
-Before pushing, sync with upstream:
+### 5. Keep Your Branch Updated
 
 ```bash
 git fetch upstream
-```
-
-```bash
 git rebase upstream/main
+# or upstream/dev depending on the project
 ```
 
-Push your branch:
+### 6. Push Your Changes
 
 ```bash
- git push origin feature/your-feature-name
+git push origin feature/your-feature-name
 ```
 
-## 🛠️ Development Workflow
+## 📤 Pull Request Guidelines
 
-### Local Development
+### Before Submitting
 
-1. Install dependencies: `npm install`
-2. Open `index.html` in your browser to see the local demo.
-3. Make changes to files in the `src/` directory.
-4. Refresh the browser to see your changes (no build step is required for the core library).
+- [ ] Your code follows the project's style guidelines
+- [ ] You've tested your changes thoroughly
+- [ ] You've updated relevant documentation
+- [ ] Your commits are clean and well-organized
+- [ ] You've rebased with the latest upstream changes
+- [ ] You've thought from the reviewer's perspective and made your PR easy to review
 
-### Code Quality Tools
+### Submitting a Pull Request
 
-We use Prettier for the library and ESLint for the website. Please run these before submitting a PR:
+1. Go to the original repository on GitHub
+2. Click "New Pull Request"
+3. Select your fork and branch
+4. Fill out the PR template with:
+   - Clear description of changes
+   - Link to related issue(s)
+   - Screenshots (if UI changes)
+   - Testing steps
 
-- `npm run format` — Automatically format your code to project standards (repository root).
-- `npm run format:check` — Verify that files are correctly formatted (repository root).
-- `npm test` / `npm run test:coverage` — Run the library's Vitest unit and property tests in `tests/` (repository root). CI fails below 90% coverage of `src/social-share-button.js` and `src/social-share-analytics.js`.
-- `npm test` / `npm run test:coverage` — Run the website's Vitest unit and property tests in `landing-page/tests/` (inside `landing-page/`). CI fails below 90% coverage of all website source (`landing-page/src/**/*.{ts,tsx}`; only declaration files are excluded, see [`landing-page/vitest.config.mts`](landing-page/vitest.config.mts)).
-- `npm run lint` and `npm run build` — Lint and build the website (inside `landing-page/`).
+### PR Description Template
 
-### Testing Policy
+```markdown
+## Description
+Brief description of what this PR does
 
-All new functionality, in **both** the library and the website, must include tests in the automated test suite.
+## Related Issue
+Closes #issue_number
 
-- **Library:** new behaviour (options, platforms, events, lifecycle) needs tests in [`tests/`](tests/). Run them with `npm run test:coverage` at the repository root. Releases run the same suite before publishing to npm.
-- **Website:** new pages, components, hooks and logic need tests in [`landing-page/tests/`](landing-page/tests/). Run them with `npm run test:coverage` inside `landing-page/`. Coverage is measured on the whole website source (`landing-page/src/**/*.{ts,tsx}`); the only exclusion (type declaration files) is listed with its reason in [`landing-page/vitest.config.mts`](landing-page/vitest.config.mts), so don't add exclusions to reach the number. Render components with React Testing Library in jsdom inside `NextIntlClientProvider` with the real catalogs, and assert behaviour (text, links, ARIA state, interactions) in both locales rather than snapshots. The message-catalog tests check that `en.json` and `hi.json` keep the same keys, ICU arguments and tags.
-- Use [fast-check](https://fast-check.dev) property tests where the input space is large (URLs, titles, option combinations, Markdown).
 
-[CI](.github/workflows/ci.yml) runs both suites on every pull request and fails if a test fails or coverage drops below 90%. Visual layout and styling (CSS) are not unit-tested; they are checked by `npm run lint`, `npm run build` and review.
+## Screenshots/Video (if applicable)
+Add screenshots here
 
-### Working on the Website
+## Testing(if applicable)
+Steps to test the changes
 
-The website in [`landing-page/`](landing-page/) is a Next.js 16 static site with Tailwind CSS v4, `next-intl` (English and Hindi) and `next-themes`:
-
-1. `cd landing-page && npm install`
-2. `npm run dev` and open http://localhost:3000 — the library in `../src` is copied in once when the dev server starts. If you edit the library while `npm run dev` is running, run `npm run sync-library` to update the site's copy.
-3. Put every user-visible string in **both** `src/messages/en.json` and `src/messages/hi.json`.
-4. Use the semantic theme tokens (`bg-background-primary`, `text-foreground-secondary`, …) instead of `dark:` utilities. See [`landing-page/public/brand/Brand.md`](landing-page/public/brand/Brand.md).
-
-AI coding agents should read [`AGENTS.md`](AGENTS.md) first.
-
-### Developer Certificate of Origin
-
-Contributions are made under the [Developer Certificate of Origin](DCO.md). You can certify it explicitly by signing off your commits with `git commit -s`.
-
-- Then open a Pull Request including:
-
-- What changes were made
-
-- Why the change is needed
-
-- Screenshots (if UI changes)
-
-- Any relevant issue reference
-
-## 📋 Pull Request Guidelines
-
-### ✅ Before Submitting
-
-- [ ] Code tested (`npm run test:coverage` passes at the repo root and, for website changes, inside `landing-page/`)
+## Checklist
+- [ ] Code follows style guidelines
+- [ ] Self-review completed
 - [ ] Documentation updated
-- [ ] Linked related issue
-- [ ] Branch rebased with upstream
-- [ ] Keep PRs small and focused.
-- [ ] One feature or fix per PR.
-- [ ] Avoid large unrelated changes.
-- [ ] Ensure documentation is updated if needed.
-- [ ] Be responsive to review feedback.
+- [ ] Tests added/updated
+```
+
+### After Submission
+
+- Post your PR in the project's Discord channel for visibility(**IMPORTANT**)
+- Respond to review comments promptly
+- Make requested changes in new commits
+- Be patient - maintainers will review when available
+- Use `[WIP]` in your PR title for incomplete PRs. Don't use this as a way to gatekeep; focus on one change until it gets merged.
+
+### Reviewing PRs
+
+- Instead of opening duplicate PRs, help review and improve existing ones.
+- When reviewing, assess whether the change is actually necessary before diving into implementation details and functionality testing.
+
+## 📝 Code Style Guidelines
+
+TODO: Add project-specific code style guidelines
+
+### General Guidelines
+
+- Use meaningful variable and function names
+- Keep functions small and focused
+- Add comments for complex logic
+- Remove console.logs before committing
+- Avoid code duplication
+- Avoid unnecessary complexity and minor over-optimization
+
+### JavaScript/TypeScript
+- Use ES6+ syntax
+- Prefer `const` over `let`, avoid `var`
+- Use arrow functions where appropriate
+- Follow ESLint rules
+
+### Python
+- Follow PEP 8 style guide
+- Use type hints where applicable
+- Write docstrings for functions/classes
+
+## 🔧 Debugging Pre-commit Hooks
+
+Pre-commit hooks help maintain code quality by running automated checks before each commit. This section helps you troubleshoot common issues.
+
+### Initial Setup
+
+If pre-commit is configured in this project, install it first:
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+### Common Errors and Solutions
+
+#### 1. **Pre-commit Hook Failed: Trailing Whitespace**
+
+**Error:**
+```text
+Trim Trailing Whitespace.................................................Failed
+- hook id: trailing-whitespace
+- exit code: 1
+- files were modified by this hook
+```
+
+**Solution:**
+```bash
+# Pre-commit automatically fixes this. Just re-stage and commit:
+git add .
+git commit -m "your message"
+```
+
+#### 2. **Pre-commit Hook Failed: End of File Fixer**
+
+**Error:**
+```text
+Fix End of Files.........................................................Failed
+- hook id: end-of-file-fixer
+- exit code: 1
+- files were modified by this hook
+```
+
+**Solution:**
+```bash
+# Files are automatically fixed. Re-add and commit:
+git add .
+git commit -m "your message"
+```
+
+#### 3. **Pre-commit Hook Failed: Check YAML/JSON/TOML**
+
+**Error:**
+```text
+Check Yaml..........................................Failed
+- hook id: check-yaml
+- exit code: 1
+
+File .github/workflows/test.yml: mapping values are not allowed here
+```
+
+**Solution:**
+```bash
+# Fix the syntax error in the file (check line number in error)
+# Common issues:
+# - Incorrect indentation
+# - Missing colons
+# - Invalid characters
+# Then commit again
+```
+
+#### 4. **Pre-commit Hook Failed: Detect Secrets**
+
+**Error:**
+```text
+detect-secrets...........................................................Failed
+- hook id: detect-secrets
+- exit code: 1
+
+Potential secrets about to be added to git repo:
+
+  Secret Type: AWS Access Key
+  Location:    config/settings.py:42
+```
+
+**Solution:**
+```bash
+# Option 1: Remove the secret and use environment variables
+# Replace hardcoded secrets with:
+# API_KEY = os.getenv('API_KEY')
+
+# Option 2: If it's a false positive, update baseline:
+# detect-secrets scan > .secrets.baseline
+# git add .secrets.baseline
+```
+
+#### 5. **Pre-commit Hook Failed: Mixed Line Endings**
+
+**Error:**
+```text
+Mixed line ending........................................................Failed
+- hook id: mixed-line-ending
+- exit code: 1
+- files were modified by this hook
+```
+
+**Solution:**
+```bash
+# Automatically fixed to LF. Re-add and commit:
+git add .
+git commit -m "your message"
+```
+
+#### 6. **Pre-commit Hook Failed: Large Files**
+
+**Error:**
+```text
+Check for added large files..............................................Failed
+- hook id: check-added-large-files
+- exit code: 1
+
+large.zip (5.2 MB) exceeds 500 KB
+```
+
+**Solution:**
+```bash
+# Option 1: Remove large files
+git rm --cached large.zip
+
+# Option 2: Use Git LFS for large files
+git lfs install
+git lfs track "*.zip"
+git add .gitattributes
+
+# Option 3: Increase limit (not recommended)
+# Edit .pre-commit-config.yaml:
+# args: ['--maxkb=10000']  # 10MB
+```
+
+#### 7. **Pre-commit Hook Failed: Merge Conflict Markers**
+
+**Error:**
+```text
+Check for merge conflicts................................................Failed
+- hook id: check-merge-conflict
+- exit code: 1
+
+Merge conflict markers found in:
+  src/main.js:45
+```
+
+**Solution:**
+```bash
+# Open the file and remove conflict markers:
+# <<<<<<< HEAD
+# =======
+# >>>>>>> branch-name
+
+# Then commit again
+```
+
+#### 8. **Pre-commit Not Running**
+
+**Problem:** Commits go through without pre-commit checks
+
+**Solution:**
+```bash
+# Reinstall pre-commit hooks
+pre-commit uninstall
+pre-commit install
+
+# Verify installation
+pre-commit run --all-files
+```
+
+#### 9. **Pre-commit Takes Too Long**
+
+**Problem:** Pre-commit is slow on every commit
+
+**Solution:**
+```bash
+# Run only on changed files (default behavior)
+git commit -m "message"
+
+# Skip pre-commit for quick commits (use sparingly!)
+git commit --no-verify -m "message"
+
+# Update pre-commit hooks
+pre-commit autoupdate
+```
+
+#### 10. **Hook Installation Failed**
+
+**Error:**
+```text
+An error has occurred: InvalidManifestError:
+=====> /path/to/.pre-commit-config.yaml does not exist
+```
+
+**Solution:**
+```bash
+# Ensure you're in the project root directory
+cd /path/to/project/root
+
+# Verify config file exists
+ls -la .pre-commit-config.yaml
+
+# Reinstall
+pre-commit install
+```
+
+### Bypassing Pre-commit (Emergency Only)
+
+**⚠️ Use only when absolutely necessary:**
+
+```bash
+# Skip pre-commit hooks for a single commit
+git commit --no-verify -m "emergency fix"
+
+# Or use the short flag
+git commit -n -m "emergency fix"
+```
+
+**Note:** This should be rare. If you need to bypass frequently, discuss with maintainers.
+
+### Running Pre-commit Manually
+
+```bash
+# Run all hooks on all files
+pre-commit run --all-files
+
+# Run a specific hook
+pre-commit run trailing-whitespace --all-files
+
+# Run on specific files
+pre-commit run --files src/main.js src/utils.js
+```
+
+### Updating Pre-commit Hooks
+
+```bash
+# Update to latest versions
+pre-commit autoupdate
+
+# Clean and reinstall
+pre-commit clean
+pre-commit install
+```
+
+### Getting Help
+
+If you encounter issues not covered here:
+
+1. Check [pre-commit documentation](https://pre-commit.com/)
+2. Review the error message carefully (it usually tells you what's wrong)
+3. Ask in the project's Discord channel
+4. Search for similar issues in the repository
+
+**Remember:** Pre-commit hooks are there to help you maintain code quality. Don't fight them - fix the issues they find!
 
 ## 🌟 Community Guidelines
 
-- Be respectful and constructive.
-- Communicate progress on Discord.
-- Inactive issues may be reassigned.
+### Communication
 
-## 🙋 Getting Help
+- Be respectful and inclusive
+- Provide constructive feedback
+- Help others when you can
+- Ask questions - no question is too small!
 
-- Review the README and existing documentation first.
-- Search open and closed issues before creating a new one.
-- Ask questions in the project's Discord server.
-- If your PR is not reviewed for 1–2 weeks, politely follow up on Discord.
+### Progress Updates
 
-## 🎯 Issue Assignment
+- If your work is taking longer than expected, comment on the discord with updates
+- Issues should be completed within 5-30 days depending on complexity
+- If you can no longer work on an issue, let maintainers know on discord
 
-- One contributor per issue (unless stated otherwise).
-- Please wait for assignment before starting work (preferred).
-- If inactive for an extended period, the issue may be reassigned.
-- Check for existing PRs before starting to avoid duplication.
+### Getting Help
 
-### Thank you for helping improve SocialShareButton! 🎉
+- Check existing documentation first
+- Search closed issues for similar problems
+- Ask in Discord 
+- Tag maintainers if your PR is unattended for 1-2 weeks on discord
+
+Thank you for contributing to TODO! Your efforts help make this project better for everyone. 🚀
