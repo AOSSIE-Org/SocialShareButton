@@ -60,6 +60,8 @@ afterEach(() => {
   document.body.innerHTML = "";
   document.body.style.overflow = "";
   SocialShareButton.openModalCount = 0;
+  SocialShareButton._scrollToTopOwner = null;
+  document.documentElement.scrollTop = 0;
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -819,5 +821,336 @@ describe("edge cases", () => {
     wrapper.remove();
     await vi.advanceTimersByTimeAsync(20);
     expect(SocialShareButton.instances.has(instance)).toBe(false);
+  });
+});
+
+describe("scrollToTop", () => {
+  function setScrollY(y) {
+    Object.defineProperty(window, "scrollY", { value: y, configurable: true, writable: true });
+    Object.defineProperty(window, "pageYOffset", { value: y, configurable: true, writable: true });
+    document.documentElement.scrollTop = y;
+    window.dispatchEvent(new Event("scroll"));
+  }
+
+  afterEach(() => {
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true, writable: true });
+    Object.defineProperty(window, "pageYOffset", { value: 0, configurable: true, writable: true });
+    document.documentElement.scrollTop = 0;
+  });
+
+  it("is disabled by default and when enabled is false", () => {
+    create();
+    expect(document.querySelector(".social-share-scroll-top")).toBeNull();
+
+    const otherContainer = document.createElement("div");
+    document.body.appendChild(otherContainer);
+    new SocialShareButton({
+      container: otherContainer,
+      url: "https://example.org",
+      scrollToTop: { enabled: false },
+    });
+    expect(document.querySelector(".social-share-scroll-top")).toBeNull();
+  });
+
+  it("creates an accessible native button initially hidden and shows after scrolling beyond 300px", () => {
+    create({ scrollToTop: { enabled: true } });
+    const btn = document.querySelector(".social-share-scroll-top");
+    expect(btn).not.toBeNull();
+    expect(btn.tagName).toBe("BUTTON");
+    expect(btn.type).toBe("button");
+    expect(btn.getAttribute("aria-label")).toBe("Scroll to top");
+    expect(btn.getAttribute("aria-hidden")).toBe("true");
+    expect(btn.tabIndex).toBe(-1);
+    expect(btn.classList.contains("bottom-right")).toBe(true);
+    expect(btn.classList.contains("visible")).toBe(false);
+    expect(btn.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+
+    // Remains hidden at or below the default 300px threshold
+    setScrollY(200);
+    expect(btn.classList.contains("visible")).toBe(false);
+    setScrollY(300);
+    expect(btn.classList.contains("visible")).toBe(false);
+
+    // Appears beyond 300px and becomes keyboard-focusable
+    setScrollY(301);
+    expect(btn.classList.contains("visible")).toBe(true);
+    expect(btn.getAttribute("aria-hidden")).toBeNull();
+    expect(btn.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("disappears and blurs when scrolling back above the threshold", () => {
+    create({ scrollToTop: { enabled: true } });
+    const btn = document.querySelector(".social-share-scroll-top");
+
+    setScrollY(450);
+    expect(btn.classList.contains("visible")).toBe(true);
+
+    btn.focus();
+    expect(document.activeElement).toBe(btn);
+
+    setScrollY(150);
+    expect(btn.classList.contains("visible")).toBe(false);
+    expect(btn.getAttribute("aria-hidden")).toBe("true");
+    expect(btn.tabIndex).toBe(-1);
+    expect(document.activeElement).not.toBe(btn);
+  });
+
+  it("supports a custom showAfter threshold including 0", () => {
+    create({ scrollToTop: { enabled: true, showAfter: 120 } });
+    const btn = document.querySelector(".social-share-scroll-top");
+
+    setScrollY(120);
+    expect(btn.classList.contains("visible")).toBe(false);
+    setScrollY(121);
+    expect(btn.classList.contains("visible")).toBe(true);
+
+    const zeroContainer = document.createElement("div");
+    document.body.appendChild(zeroContainer);
+    document.querySelector(".social-share-scroll-top")?.remove();
+    SocialShareButton._scrollToTopOwner = null;
+    new SocialShareButton({
+      container: zeroContainer,
+      url: "https://example.org",
+      scrollToTop: { enabled: true, showAfter: 0 },
+    });
+    const zeroBtn = document.querySelector(".social-share-scroll-top");
+    setScrollY(0);
+    expect(zeroBtn.classList.contains("visible")).toBe(false);
+    setScrollY(1);
+    expect(zeroBtn.classList.contains("visible")).toBe(true);
+  });
+
+  it("smoothly scrolls to top on click and respects prefers-reduced-motion", () => {
+    const scrollToSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query) => ({
+        matches: false,
+        media: query,
+      }))
+    );
+
+    create({ scrollToTop: { enabled: true } });
+    const btn = document.querySelector(".social-share-scroll-top");
+    setScrollY(500);
+    btn.click();
+
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+
+    // When prefers-reduced-motion: reduce is active, use auto scroll behavior
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+      }))
+    );
+    btn.click();
+    expect(scrollToSpy).toHaveBeenLastCalledWith({ top: 0, behavior: "auto" });
+  });
+
+  it("applies custom button colors via CSS custom properties and falls back safely", () => {
+    const instance = create({
+      scrollToTop: {
+        enabled: true,
+        buttonColor: "#10b981",
+        buttonHoverColor: "#059669",
+      },
+    });
+    const btn = document.querySelector(".social-share-scroll-top");
+    expect(btn.style.getPropertyValue("--ssb-scroll-top-bg")).toBe("#10b981");
+    expect(btn.style.getPropertyValue("--ssb-scroll-top-hover-bg")).toBe("#059669");
+
+    // Resetting back to defaults removes the custom property overrides
+    instance.updateOptions({
+      scrollToTop: { buttonColor: "#667eea", buttonHoverColor: "#764ba2" },
+    });
+    expect(btn.style.getPropertyValue("--ssb-scroll-top-bg")).toBe("");
+    expect(btn.style.getPropertyValue("--ssb-scroll-top-hover-bg")).toBe("");
+
+    // Setting only buttonColor inherits it as buttonHoverColor
+    instance.destroy();
+    new SocialShareButton({
+      container,
+      url: "https://example.org",
+      scrollToTop: { enabled: true, buttonColor: "#ef4444" },
+    });
+    const nextBtn = document.querySelector(".social-share-scroll-top");
+    expect(nextBtn.style.getPropertyValue("--ssb-scroll-top-bg")).toBe("#ef4444");
+    expect(nextBtn.style.getPropertyValue("--ssb-scroll-top-hover-bg")).toBe("#ef4444");
+  });
+
+  it("supports custom positions and falls back to bottom-right for unsafe positions", () => {
+    for (const pos of ["bottom-right", "bottom-left", "top-right", "top-left"]) {
+      const el = document.createElement("div");
+      document.body.appendChild(el);
+      const inst = new SocialShareButton({
+        container: el,
+        url: "https://example.org",
+        scrollToTop: { enabled: true, position: pos },
+      });
+      const btn = document.querySelector(".social-share-scroll-top");
+      expect(btn.classList.contains(pos)).toBe(true);
+      inst.destroy();
+    }
+
+    const xssInst = create({
+      scrollToTop: { enabled: true, position: 'top-left"><img src=x>' },
+    });
+    const xssBtn = document.querySelector(".social-share-scroll-top");
+    expect(xssBtn.classList.contains("bottom-right")).toBe(true);
+    expect(xssBtn.querySelector("img")).toBeNull();
+    xssInst.destroy();
+  });
+
+  it("handles invalid configuration safely without throwing", () => {
+    const invalidConfigs = [
+      null,
+      true,
+      false,
+      123,
+      "enabled",
+      [],
+      { enabled: "true" },
+      { enabled: true, showAfter: -100, position: 42, buttonColor: 99, buttonHoverColor: "" },
+      {
+        enabled: true,
+        showAfter: Number.NaN,
+        position: "middle",
+        buttonColor: "not-a-color; background: url(x)",
+        buttonHoverColor: "invalid-color",
+      },
+      { enabled: true, showAfter: Infinity },
+    ];
+
+    for (const cfg of invalidConfigs) {
+      const el = document.createElement("div");
+      document.body.appendChild(el);
+      let inst;
+      expect(() => {
+        inst = new SocialShareButton({
+          container: el,
+          url: "https://example.org",
+          scrollToTop: cfg,
+        });
+      }).not.toThrow();
+
+      if (cfg && typeof cfg === "object" && !Array.isArray(cfg) && cfg.enabled === true) {
+        expect(inst.options.scrollToTop).toEqual({
+          enabled: true,
+          position: "bottom-right",
+          showAfter: 300,
+          buttonColor: "#667eea",
+          buttonHoverColor: "#764ba2",
+        });
+      } else {
+        expect(inst.options.scrollToTop.enabled).toBe(false);
+        expect(document.querySelector(".social-share-scroll-top")).toBeNull();
+      }
+      inst.destroy();
+    }
+  });
+
+  it("property: arbitrary invalid scrollToTop inputs never throw and preserve safe defaults", () => {
+    fc.assert(
+      fc.property(fc.anything(), (raw) => {
+        const normalized = SocialShareButton._normalizeScrollToTop(raw);
+        expect(typeof normalized.enabled).toBe("boolean");
+        expect(["bottom-right", "bottom-left", "top-right", "top-left"]).toContain(
+          normalized.position
+        );
+        expect(Number.isFinite(normalized.showAfter) && normalized.showAfter >= 0).toBe(true);
+        expect(typeof normalized.buttonColor).toBe("string");
+        expect(typeof normalized.buttonHoverColor).toBe("string");
+      }),
+      { numRuns: 100 }
+    );
+  });
+
+  it("prevents duplicate buttons on repeated initialization or multiple instances and transfers ownership on destroy", () => {
+    const first = create({ scrollToTop: { enabled: true } });
+    // Calling constructor again on same container returns existing instance
+    const again = create({ scrollToTop: { enabled: true } });
+    expect(again).toBe(first);
+    // Calling init() or initScrollToTop() repeatedly does not duplicate
+    first.init();
+    first.initScrollToTop();
+    expect(document.querySelectorAll(".social-share-scroll-top")).toHaveLength(1);
+
+    // Second distinct instance on the same page also does not create a duplicate button
+    const secondContainer = document.createElement("div");
+    document.body.appendChild(secondContainer);
+    const second = new SocialShareButton({
+      container: secondContainer,
+      url: "https://second.example.org",
+      scrollToTop: { enabled: true, position: "bottom-left" },
+    });
+    expect(document.querySelectorAll(".social-share-scroll-top")).toHaveLength(1);
+
+    // Destroying the first transfers ownership to the remaining enabled instance
+    first.destroy();
+    const transferred = document.querySelector(".social-share-scroll-top");
+    expect(transferred).not.toBeNull();
+    expect(transferred.classList.contains("bottom-left")).toBe(true);
+
+    // Destroying the last instance removes the button completely
+    second.destroy();
+    expect(document.querySelectorAll(".social-share-scroll-top")).toHaveLength(0);
+  });
+
+  it("works standalone without a container when scrollToTop.enabled is true", () => {
+    const inst = new SocialShareButton({ scrollToTop: { enabled: true } });
+    expect(document.querySelectorAll(".social-share-scroll-top")).toHaveLength(1);
+    setScrollY(400);
+    expect(document.querySelector(".social-share-scroll-top").classList.contains("visible")).toBe(
+      true
+    );
+    inst.destroy();
+    expect(document.querySelectorAll(".social-share-scroll-top")).toHaveLength(0);
+  });
+
+  it("cleans up scroll and click event listeners on destroy and supports toggling via updateOptions", () => {
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const removeSpy = vi.spyOn(window, "removeEventListener");
+
+    const inst = create({ scrollToTop: { enabled: true } });
+    expect(addSpy).toHaveBeenCalledWith("scroll", expect.any(Function), { passive: true });
+    const scrollHandler = inst.scrollToTopScrollHandler;
+
+    inst.destroy();
+    expect(removeSpy).toHaveBeenCalledWith("scroll", scrollHandler, { passive: true });
+    expect(inst.scrollToTopButton).toBeNull();
+    expect(() => setScrollY(500)).not.toThrow();
+
+    // Toggling via updateOptions enables, updates, and disables cleanly
+    const c2 = document.createElement("div");
+    document.body.appendChild(c2);
+    const inst2 = new SocialShareButton({ container: c2, url: "https://example.org" });
+    expect(document.querySelector(".social-share-scroll-top")).toBeNull();
+
+    inst2.updateOptions({
+      scrollToTop: { enabled: true, position: "top-right", showAfter: 200 },
+      labels: { scrollToTop: "Back to top" },
+    });
+    const btn2 = document.querySelector(".social-share-scroll-top");
+    expect(btn2).not.toBeNull();
+    expect(btn2.classList.contains("top-right")).toBe(true);
+    expect(btn2.getAttribute("aria-label")).toBe("Back to top");
+
+    inst2.updateOptions({ scrollToTop: { position: "top-left" } });
+    expect(btn2.classList.contains("top-left")).toBe(true);
+    expect(btn2.classList.contains("top-right")).toBe(false);
+
+    inst2.updateOptions({ scrollToTop: { enabled: false } });
+    expect(document.querySelector(".social-share-scroll-top")).toBeNull();
+  });
+
+  it("does not interfere with social sharing functionality when enabled", () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    const btn = create({ scrollToTop: { enabled: true } });
+    btn.button.click();
+    expect(btn.isModalOpen).toBe(true);
+    btn.modal.querySelector('[data-platform="twitter"]').click();
+    expect(open).toHaveBeenCalled();
   });
 });

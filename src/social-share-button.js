@@ -10,6 +10,21 @@ const ANALYTICS_SCHEMA_VERSION = "1.0";
 /** Modal positions with matching CSS; anything else falls back to "center". */
 const SAFE_MODAL_POSITIONS = ["center", "bottom"];
 
+/** Scroll-to-top FAB positions with matching CSS; anything else falls back to "bottom-right". */
+const SAFE_SCROLL_TO_TOP_POSITIONS = ["bottom-right", "bottom-left", "top-right", "top-left"];
+
+/** Default configuration for the optional scroll-to-top Floating Action Button. */
+const DEFAULT_SCROLL_TO_TOP = {
+  enabled: false,
+  position: "bottom-right",
+  showAfter: 300,
+  buttonColor: "#667eea",
+  buttonHoverColor: "#764ba2",
+};
+
+/** Passive options object shared between addEventListener and removeEventListener. */
+const SCROLL_LISTENER_OPTIONS = { passive: true };
+
 /** Built-in UI text. Pass `labels` to translate any of it; missing keys keep these defaults. */
 const DEFAULT_LABELS = {
   share: "Share",
@@ -21,6 +36,7 @@ const DEFAULT_LABELS = {
   qrcode: "QR Code",
   qrScanTitle: "Scan QR Code",
   qrDownload: "Download QR",
+  scrollToTop: "Scroll to top",
 };
 
 class SocialShareButton {
@@ -67,11 +83,16 @@ class SocialShareButton {
       analyticsPlugins: options.analyticsPlugins || [], // array of { track(payload) } adapters
       componentId: options.componentId || null, // optional identifier for this instance
       debug: options.debug || false, // log emitted events to console in development
+      scrollToTop: SocialShareButton._normalizeScrollToTop(options.scrollToTop),
     };
 
     this.isModalOpen = false;
     this.modal = null;
     this.button = null;
+    this.scrollToTopButton = null;
+    this.scrollToTopScrollHandler = null;
+    this.scrollToTopClickHandler = null;
+    this._isScrollToTopVisible = false;
     this.customColorMouseEnterHandler = null;
     this.customColorMouseLeaveHandler = null;
     this.handleKeydown = null;
@@ -105,6 +126,8 @@ class SocialShareButton {
 
     if (this.options.container) {
       this.init();
+    } else if (this.options.scrollToTop.enabled) {
+      this.initScrollToTop();
     }
   }
 
@@ -115,6 +138,9 @@ class SocialShareButton {
     this.createModal();
     this.attachEvents();
     this.applyCustomColors();
+    if (this.options.scrollToTop.enabled) {
+      this.initScrollToTop();
+    }
   }
 
   createButton() {
@@ -589,6 +615,9 @@ class SocialShareButton {
     // Mark as destroyed to prevent async callbacks
     this.isDestroyed = true;
 
+    // Clean up scroll-to-top button and listeners (and transfer ownership if another instance needs it)
+    this.destroyScrollToTop();
+
     // Remove all tracked event listeners (prevents memory leaks)
     this.removeAllListeners();
 
@@ -671,7 +700,11 @@ class SocialShareButton {
     const labels = options.labels
       ? { ...this.options.labels, ...options.labels }
       : this.options.labels;
-    this.options = { ...this.options, ...options, labels };
+    const scrollToTop =
+      "scrollToTop" in options
+        ? SocialShareButton._normalizeScrollToTop(options.scrollToTop, this.options.scrollToTop)
+        : this.options.scrollToTop;
+    this.options = { ...this.options, ...options, labels, scrollToTop };
     if (options.labels) this._applyLabels();
 
     // Update URL in modal if it exists
@@ -686,12 +719,34 @@ class SocialShareButton {
     if ("buttonColor" in options || "buttonHoverColor" in options) {
       this.applyCustomColors();
     }
+
+    // Synchronize scroll-to-top state if scrollToTop option changed
+    if ("scrollToTop" in options && !this.isDestroyed) {
+      if (this.options.scrollToTop.enabled) {
+        if (this.scrollToTopButton) {
+          this.scrollToTopButton.classList.remove(...SAFE_SCROLL_TO_TOP_POSITIONS);
+          this.scrollToTopButton.classList.add(this.options.scrollToTop.position);
+          this._applyScrollToTopColors();
+          this._updateScrollToTopVisibility();
+        } else {
+          this.initScrollToTop();
+        }
+      } else {
+        this.destroyScrollToTop();
+      }
+    }
   }
 
   /** Puts the (possibly translated) labels on the button and modal. Text is never parsed as HTML. */
   _applyLabels() {
     const { labels } = this.options;
     if (this.button) this.button.setAttribute("aria-label", labels.share);
+    if (this.scrollToTopButton) {
+      this.scrollToTopButton.setAttribute(
+        "aria-label",
+        labels.scrollToTop || DEFAULT_LABELS.scrollToTop
+      );
+    }
     if (!this.modal) return;
     this.modal.querySelector(".social-share-modal-header h3").textContent = labels.share;
     this.modal.querySelector(".social-share-modal-close").setAttribute("aria-label", labels.close);
@@ -764,6 +819,216 @@ class SocialShareButton {
     // because they need to be removed/reapplied when colors change
     this.button.addEventListener("mouseenter", this.customColorMouseEnterHandler);
     this.button.addEventListener("mouseleave", this.customColorMouseLeaveHandler);
+  }
+
+  /**
+   * Validates and normalizes `scrollToTop` configuration with safe defaults.
+   * Invalid or missing options never throw and fall back to safe defaults.
+   */
+  static _normalizeScrollToTop(raw, base = DEFAULT_SCROLL_TO_TOP) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return { ...DEFAULT_SCROLL_TO_TOP };
+    }
+
+    const merged = { ...base, ...raw };
+    const enabled = merged.enabled === true;
+    const position =
+      typeof merged.position === "string" && SAFE_SCROLL_TO_TOP_POSITIONS.includes(merged.position)
+        ? merged.position
+        : DEFAULT_SCROLL_TO_TOP.position;
+    const showAfter =
+      typeof merged.showAfter === "number" &&
+      Number.isFinite(merged.showAfter) &&
+      merged.showAfter >= 0
+        ? merged.showAfter
+        : DEFAULT_SCROLL_TO_TOP.showAfter;
+
+    const buttonColor = SocialShareButton._sanitizeColor(
+      merged.buttonColor,
+      DEFAULT_SCROLL_TO_TOP.buttonColor
+    );
+    const rawHasValidBase =
+      raw.buttonColor !== undefined &&
+      SocialShareButton._sanitizeColor(raw.buttonColor, null) !== null;
+    const rawHoverSource =
+      raw.buttonHoverColor !== undefined
+        ? raw.buttonHoverColor
+        : rawHasValidBase
+          ? buttonColor
+          : base.buttonHoverColor;
+    const buttonHoverColor = SocialShareButton._sanitizeColor(
+      rawHoverSource,
+      rawHasValidBase ? buttonColor : DEFAULT_SCROLL_TO_TOP.buttonHoverColor
+    );
+
+    return {
+      enabled,
+      position,
+      showAfter,
+      buttonColor,
+      buttonHoverColor,
+    };
+  }
+
+  /** Validates a CSS color string using a detached element style probe. */
+  static _sanitizeColor(value, fallback) {
+    if (typeof value !== "string") return fallback;
+    const trimmed = value.trim();
+    if (!trimmed) return fallback;
+    if (typeof document === "undefined") return fallback;
+    const probe = document.createElement("span").style;
+    probe.color = "";
+    probe.color = trimmed;
+    return probe.color !== "" ? trimmed : fallback;
+  }
+
+  /** Initializes the optional Scroll-to-Top Floating Action Button without creating duplicates. */
+  initScrollToTop() {
+    if (this.isDestroyed || !this.options.scrollToTop.enabled || this.scrollToTopButton) return;
+    if (typeof document === "undefined" || !document.body) return;
+
+    // Prevent duplicate floating buttons across multiple instances on the same page
+    if (
+      SocialShareButton._scrollToTopOwner &&
+      SocialShareButton._scrollToTopOwner !== this &&
+      !SocialShareButton._scrollToTopOwner.isDestroyed
+    ) {
+      return;
+    }
+    if (document.querySelector(".social-share-scroll-top")) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `social-share-scroll-top ${this.options.scrollToTop.position}`;
+    button.setAttribute(
+      "aria-label",
+      this.options.labels.scrollToTop || DEFAULT_LABELS.scrollToTop
+    );
+    button.setAttribute("aria-hidden", "true");
+    button.tabIndex = -1;
+    button.innerHTML =
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
+
+    this.scrollToTopButton = button;
+    this._isScrollToTopVisible = false;
+    this._applyScrollToTopColors();
+    document.body.appendChild(button);
+    SocialShareButton._scrollToTopOwner = this;
+
+    this.scrollToTopClickHandler = () => this.scrollToTop();
+    this.addEventListener(button, "click", this.scrollToTopClickHandler);
+
+    if (typeof window !== "undefined") {
+      this.scrollToTopScrollHandler = () => this._updateScrollToTopVisibility();
+      this.addEventListener(
+        window,
+        "scroll",
+        this.scrollToTopScrollHandler,
+        SCROLL_LISTENER_OPTIONS
+      );
+    }
+
+    this._updateScrollToTopVisibility();
+  }
+
+  /** Applies custom CSS color properties for the scroll-to-top button. */
+  _applyScrollToTopColors() {
+    if (!this.scrollToTopButton) return;
+    const { buttonColor, buttonHoverColor } = this.options.scrollToTop;
+    if (buttonColor !== DEFAULT_SCROLL_TO_TOP.buttonColor) {
+      this.scrollToTopButton.style.setProperty("--ssb-scroll-top-bg", buttonColor);
+    } else {
+      this.scrollToTopButton.style.removeProperty("--ssb-scroll-top-bg");
+    }
+    if (buttonHoverColor !== DEFAULT_SCROLL_TO_TOP.buttonHoverColor) {
+      this.scrollToTopButton.style.setProperty("--ssb-scroll-top-hover-bg", buttonHoverColor);
+    } else {
+      this.scrollToTopButton.style.removeProperty("--ssb-scroll-top-hover-bg");
+    }
+  }
+
+  /** Shows or hides the scroll-to-top button based on current scroll offset and `showAfter`. */
+  _updateScrollToTopVisibility() {
+    if (!this.scrollToTopButton || this.isDestroyed || typeof window === "undefined") return;
+
+    const scrollY =
+      window.scrollY ||
+      window.pageYOffset ||
+      (typeof document !== "undefined" && document.documentElement
+        ? document.documentElement.scrollTop
+        : 0) ||
+      0;
+    const shouldShow = scrollY > this.options.scrollToTop.showAfter;
+
+    if (shouldShow === this._isScrollToTopVisible) return;
+    this._isScrollToTopVisible = shouldShow;
+
+    if (shouldShow) {
+      this.scrollToTopButton.classList.add("visible");
+      this.scrollToTopButton.removeAttribute("aria-hidden");
+      this.scrollToTopButton.removeAttribute("tabindex");
+    } else {
+      // Avoid leaving focus on an element that is about to become aria-hidden
+      if (typeof document !== "undefined" && document.activeElement === this.scrollToTopButton) {
+        this.scrollToTopButton.blur();
+      }
+      this.scrollToTopButton.classList.remove("visible");
+      this.scrollToTopButton.setAttribute("aria-hidden", "true");
+      this.scrollToTopButton.tabIndex = -1;
+    }
+  }
+
+  /** Smoothly scrolls the viewport to the top while respecting `prefers-reduced-motion`. */
+  scrollToTop() {
+    if (this.isDestroyed || typeof window === "undefined") return;
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof window.scrollTo === "function") {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  }
+
+  /** Removes the scroll-to-top button and its event listeners, handing over ownership if needed. */
+  destroyScrollToTop() {
+    if (this.scrollToTopScrollHandler && typeof window !== "undefined") {
+      window.removeEventListener("scroll", this.scrollToTopScrollHandler, SCROLL_LISTENER_OPTIONS);
+      this.listeners = this.listeners.filter(
+        (entry) => entry.handler !== this.scrollToTopScrollHandler
+      );
+      this.scrollToTopScrollHandler = null;
+    }
+
+    if (this.scrollToTopButton) {
+      if (this.scrollToTopClickHandler) {
+        this.scrollToTopButton.removeEventListener("click", this.scrollToTopClickHandler);
+        this.listeners = this.listeners.filter(
+          (entry) => entry.handler !== this.scrollToTopClickHandler
+        );
+        this.scrollToTopClickHandler = null;
+      }
+      if (this.scrollToTopButton.parentNode) {
+        this.scrollToTopButton.parentNode.removeChild(this.scrollToTopButton);
+      }
+      this.scrollToTopButton = null;
+    }
+
+    this._isScrollToTopVisible = false;
+
+    if (SocialShareButton._scrollToTopOwner === this) {
+      SocialShareButton._scrollToTopOwner = null;
+      if (typeof window !== "undefined" && SocialShareButton.instances) {
+        for (const instance of SocialShareButton.instances) {
+          if (instance !== this && !instance.isDestroyed && instance.options.scrollToTop.enabled) {
+            instance.initScrollToTop();
+            break;
+          }
+        }
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -912,10 +1177,11 @@ class SocialShareButton {
   }
 }
 
-// Static properties for shared body overflow management across all instances
+// Static properties for shared body overflow management and singleton scroll-to-top ownership across all instances
 SocialShareButton.openModalCount = 0;
 SocialShareButton.originalBodyOverflow = null;
 SocialShareButton.instances = new Set();
+SocialShareButton._scrollToTopOwner = null;
 
 (function () {
   // Helper for dynamic route changes in SPAs
@@ -1006,7 +1272,8 @@ SocialShareButton.instances = new Set();
       root !== document &&
       root.classList &&
       (root.classList.contains("social-share-btn") ||
-        root.classList.contains("social-share-modal-overlay"))
+        root.classList.contains("social-share-modal-overlay") ||
+        root.classList.contains("social-share-scroll-top"))
     ) {
       return;
     }

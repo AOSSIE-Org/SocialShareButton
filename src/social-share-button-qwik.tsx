@@ -10,10 +10,19 @@ interface Props {
   theme?: 'dark' | 'light';
   buttonText?: string;
   /** Translated UI text; missing keys keep the English defaults. */
-  labels?: Partial<Record<'share' | 'close' | 'copy' | 'copied' | 'copyFailed' | 'urlLabel', string>>;
+  labels?: Partial<
+    Record<'share' | 'close' | 'copy' | 'copied' | 'copyFailed' | 'urlLabel' | 'scrollToTop', string>
+  >;
   customClass?: string;
   buttonStyle?: 'default' | 'primary' | 'compact' | 'icon-only';
   modalPosition?: 'center' | 'top' | 'bottom';
+  scrollToTop?: {
+    enabled?: boolean;
+    position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+    showAfter?: number;
+    buttonColor?: string;
+    buttonHoverColor?: string;
+  };
   onShare?: QRL<(platform: string, url: string) => void>;
   onCopy?: QRL<(url: string) => void>;
 }
@@ -40,6 +49,7 @@ export const SocialShareButton = component$<Props>((props) => {
         customClass: props.customClass || '',
         buttonStyle: props.buttonStyle || 'default',
         modalPosition: props.modalPosition || 'center',
+        scrollToTop: props.scrollToTop,
         onShare: props.onShare,
         onCopy: props.onCopy,
       });

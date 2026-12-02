@@ -40,6 +40,7 @@ export const SocialShareButton = ({
   analyticsPlugins = [], // Event adapters (see social-share-analytics.js)
   componentId = null, // Instance identifier
   debug = false, // Log events to console during development
+  scrollToTop = undefined, // Optional scroll-to-top FAB config
 }) => {
   // DOM reference for the injection target
   const containerRef = useRef(null);
@@ -83,6 +84,7 @@ export const SocialShareButton = ({
           analyticsPlugins,
           componentId,
           debug,
+          scrollToTop,
         });
       }
     }
@@ -127,6 +129,7 @@ export const SocialShareButton = ({
         analyticsPlugins,
         componentId,
         debug,
+        scrollToTop,
       });
     }
   }, [
@@ -151,6 +154,7 @@ export const SocialShareButton = ({
     analyticsPlugins,
     componentId,
     debug,
+    scrollToTop,
   ]);
   // Provide the mount point for the vanilla JS logic
   return <div ref={containerRef}></div>;
