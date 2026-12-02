@@ -453,7 +453,8 @@
 .social-share-btn:focus-visible,
 .social-share-modal-close:focus-visible,
 .social-share-platform-btn:focus-visible,
-.social-share-copy-btn:focus-visible {
+.social-share-copy-btn:focus-visible,
+.social-share-scroll-top:focus-visible {
   outline: 2px solid #3ea6ff;
   outline-offset: 2px;
 }
@@ -461,7 +462,8 @@
 /* Print Styles */
 @media print {
   .social-share-btn,
-  .social-share-modal-overlay {
+  .social-share-modal-overlay,
+  .social-share-scroll-top {
     display: none !important;
   }
 }
@@ -486,7 +488,8 @@
   color: #fff;
   font-size: 14px;
   font-weight: 500;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
 .social-share-modal-overlay.light .social-share-qr-panel h4 {
@@ -514,7 +517,8 @@
   font-size: 13px;
   cursor: pointer;
   transition: background 0.2s ease;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
 .social-share-qr-download:hover {
@@ -529,4 +533,121 @@
 
 .social-share-modal-overlay.light .social-share-qr-download:hover {
   background: #e4e4e4;
+}
+
+/* -----------------------------------------------------------------------------
+   SCROLL-TO-TOP FLOATING ACTION BUTTON
+   ----------------------------------------------------------------------------- */
+
+.social-share-scroll-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ssb-scroll-top-bg, #667eea);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  z-index: 99990;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    visibility 0.25s ease;
+  outline: none;
+}
+
+.social-share-scroll-top.bottom-right {
+  bottom: 30px;
+  right: 30px;
+  top: auto;
+  left: auto;
+}
+
+.social-share-scroll-top.bottom-left {
+  bottom: 30px;
+  left: 30px;
+  top: auto;
+  right: auto;
+}
+
+.social-share-scroll-top.top-right {
+  top: 30px;
+  right: 30px;
+  bottom: auto;
+  left: auto;
+}
+
+.social-share-scroll-top.top-left {
+  top: 30px;
+  left: 30px;
+  bottom: auto;
+  right: auto;
+}
+
+.social-share-scroll-top.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.social-share-scroll-top:hover {
+  background-color: var(--ssb-scroll-top-hover-bg, #764ba2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+.social-share-scroll-top:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .social-share-scroll-top {
+    width: 44px;
+    height: 44px;
+  }
+
+  .social-share-scroll-top.bottom-right,
+  .social-share-scroll-top.bottom-left {
+    bottom: 20px;
+  }
+
+  .social-share-scroll-top.top-right,
+  .social-share-scroll-top.top-left {
+    top: 20px;
+  }
+
+  .social-share-scroll-top.bottom-right,
+  .social-share-scroll-top.top-right {
+    right: 20px;
+  }
+
+  .social-share-scroll-top.bottom-left,
+  .social-share-scroll-top.top-left {
+    left: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-share-scroll-top {
+    transition: none;
+    transform: none;
+  }
+
+  .social-share-scroll-top:hover {
+    transform: none;
+  }
 }

@@ -17,6 +17,13 @@ export interface SocialShareButtonOptions {
   buttonColor?: string;
   buttonHoverColor?: string;
   showButton?: boolean;
+  scrollToTop?: {
+    enabled?: boolean;
+    position?: "bottom-right" | "bottom-left" | "top-right" | "top-left";
+    showAfter?: number;
+    buttonColor?: string;
+    buttonHoverColor?: string;
+  };
 }
 
 export interface SocialShareButtonInstance {
@@ -63,9 +70,7 @@ export function useLibraryReady() {
  * destroy + recreate cycle is the reliable way to reflect every option.
  * `options` must be referentially stable (memoize it) to avoid needless rebuilds.
  */
-export function useSocialShareButton(
-  options: Omit<SocialShareButtonOptions, "container"> | null
-) {
+export function useSocialShareButton(options: Omit<SocialShareButtonOptions, "container"> | null) {
   const containerRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<SocialShareButtonInstance | null>(null);
   const ready = useLibraryReady();

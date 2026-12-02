@@ -46,12 +46,13 @@ In React, Next.js, Preact, Vue or Angular: add the container to an existing layo
 | `via` | string | `""` | X/Twitter handle without `@`. |
 | `platforms` | string[] | all | `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit`, `email`, `pinterest`, `discord`, `qrcode` (requires `social-share-button-qr.js` extension) |
 | `buttonText` | string | `"Share"` | |
-| `labels` | object | English | Translated UI text: `share`, `close`, `copy`, `copied`, `copyFailed`, `urlLabel`, `qrcode`, `qrScanTitle`, `qrDownload`. Missing keys keep the English defaults. |
+| `labels` | object | English | Translated UI text: `share`, `close`, `copy`, `copied`, `copyFailed`, `urlLabel`, `qrcode`, `qrScanTitle`, `qrDownload`, `scrollToTop`. Missing keys keep the English defaults. |
 | `buttonStyle` | string | `"default"` | `default`, `primary`, `compact`, `icon-only` |
 | `buttonColor` / `buttonHoverColor` | string | `""` | Any CSS color. |
 | `customClass` | string | `""` | Extra class on the button. |
 | `theme` | string | `"dark"` | `dark` or `light` |
 | `showButton` | boolean | `true` | `false` renders no button; call `openModal()` yourself. |
+| `scrollToTop` | object | `{ enabled: false }` | Optional Scroll-to-Top FAB (`enabled`, `position`, `showAfter`, `buttonColor`, `buttonHoverColor`). |
 | `onShare` / `onCopy` | function | `null` | `(platform, url)` / `(url)` |
 | `analytics`, `onAnalytics`, `analyticsPlugins` | | | Privacy-first events; the library never sends data itself. |
 

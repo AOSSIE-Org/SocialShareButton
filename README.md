@@ -83,6 +83,7 @@ Lightweight social sharing component for web applications. **Zero dependencies, 
 - 🔄 **SPA-aware:** auto-detects the current URL and page title, and follows client-side route changes
 - 📱 **Responsive:** fully responsive and mobile-ready
 - 🎨 **Customizable:** dark/light themes, four button styles, custom colors and classes
+- ⬆️ **Scroll-to-Top FAB:** optional floating action button with smooth scrolling, custom threshold, positioning, and colors
 - 📊 **Privacy-first analytics:** emits events only — adapters for Google Analytics 4, Mixpanel, Segment, Plausible and PostHog
 - ⚡ **Lightweight:** ≈15 KB gzipped for the JS + CSS (unminified; the website computes the exact figure at build time)
 
@@ -628,6 +629,7 @@ new SocialShareButton({
 | `theme`            | string         | `'dark'`               | `dark` or `light`                                  |
 | `modalPosition`    | string         | `'center'`             | Modal position on screen                           |
 | `showButton`       | boolean        | `true`                 | Show/hide the share button                         |
+| `scrollToTop`      | object         | `{ enabled: false }`   | Optional Scroll-to-Top Floating Action Button      |
 | `onShare`          | function       | `null`                 | Callback when user shares: `(platform, url) => {}` |
 | `onCopy`           | function       | `null`                 | Callback when user copies link: `(url) => {}`      |
 
@@ -651,6 +653,7 @@ new SocialShareButton({
     qrcode: "क्यूआर कोड", // QR platform button label (default "QR Code")
     qrScanTitle: "क्यूआर कोड स्कैन करें", // QR panel title (default "Scan QR Code")
     qrDownload: "क्यूआर डाउनलोड करें", // QR download button (default "Download QR")
+    scrollToTop: "ऊपर जाएं", // scroll-to-top button aria-label (default "Scroll to top")
   },
 });
 ```
@@ -781,6 +784,53 @@ new SocialShareButton({
   },
 });
 ```
+
+### Scroll-to-Top Floating Action Button
+
+Enable an optional circular Scroll-to-Top Floating Action Button (FAB) that stays hidden until the visitor scrolls past a configurable offset, then fades in and smoothly returns the viewport to the top on click. It is **disabled by default** (`enabled: false`), never creates duplicate buttons across repeated initializations or multiple instances, and cleans up its DOM node and passive scroll listener on `destroy()`.
+
+#### Usage Example
+
+```javascript
+const socialShare = new SocialShareButton({
+  container: "#share-button",
+  scrollToTop: {
+    enabled: true,
+    position: "bottom-right",
+    showAfter: 300,
+    buttonColor: "#667eea",
+    buttonHoverColor: "#764ba2",
+  },
+});
+```
+
+You can also initialize `SocialShareButton` standalone with `{ scrollToTop: { enabled: true } }` (without a share container) or toggle/update it later via `updateOptions({ scrollToTop: { ... } })`.
+
+#### `scrollToTop` Configuration Options
+
+| Option             | Type    | Default          | Description                                                                                    |
+| ------------------ | ------- | ---------------- | ---------------------------------------------------------------------------------------------- |
+| `enabled`          | boolean | `false`          | Set to `true` to enable the Scroll-to-Top button                                               |
+| `position`         | string  | `'bottom-right'` | Corner placement: `'bottom-right'`, `'bottom-left'`, `'top-right'`, or `'top-left'`            |
+| `showAfter`        | number  | `300`            | Vertical scroll threshold in pixels (`scrollY > showAfter`) before the button becomes visible  |
+| `buttonColor`      | string  | `'#667eea'`      | Background color (any valid CSS color)                                                         |
+| `buttonHoverColor` | string  | `'#764ba2'`      | Hover background color (inherits valid `buttonColor` when omitted, or defaults to `'#764ba2'`) |
+
+Invalid option values (such as negative `showAfter`, unknown `position`, or invalid CSS colors) safely fall back to their defaults without throwing.
+
+#### Accessibility & Motion
+
+- **Native `<button type="button">`:** supports keyboard activation (`Enter` / `Space`) and sets `aria-label="Scroll to top"` (customizable via `labels.scrollToTop`).
+- **Hidden state exclusion:** while hidden (`scrollY <= showAfter`), the button has `aria-hidden="true"`, `tabindex="-1"`, `visibility: hidden`, and `pointer-events: none` so keyboard and screen-reader users never land on an invisible control. Focus is blurred automatically if the button hides while focused.
+- **Visible focus indicator:** displays a clear `:focus-visible` outline (`2px solid #3ea6ff`).
+- **Reduced motion:** respects `prefers-reduced-motion: reduce` in both CSS (disables fade/translate transitions) and JavaScript (switches `window.scrollTo` from `smooth` to `auto`).
+- **Print-friendly:** automatically hidden in `@media print`.
+
+#### Mobile & Tablet Compatibility
+
+- Uses a `50px × 50px` circular target at `30px` edge spacing on desktop and tablet viewports.
+- Adapts on mobile (`<= 600px`) to `44px × 44px` with `20px` edge spacing (meeting the 44px touch-target guideline).
+- Uses a `{ passive: true }` window scroll listener so scrolling remains smooth on touch devices.
 
 ---
 

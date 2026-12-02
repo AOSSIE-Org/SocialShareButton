@@ -34,6 +34,7 @@ export default function SocialShareButton({
   analyticsPlugins = [], // Array of adapter instances
   componentId = null, // Unique ID for this instance
   debug = false, // Log events to console in dev
+  scrollToTop = undefined, // Optional scroll-to-top FAB config
 }) {
   // DOM reference to the container where the button will be injected
   const containerRef = useRef(null);
@@ -72,6 +73,7 @@ export default function SocialShareButton({
     analyticsPlugins,
     componentId,
     debug,
+    scrollToTop,
   };
 
   /**
@@ -142,6 +144,7 @@ export default function SocialShareButton({
   // parent components pass fresh array literals on every render.
   const hashtagsDep = JSON.stringify(hashtags);
   const platformsDep = JSON.stringify(platforms);
+  const scrollToTopDep = JSON.stringify(scrollToTop);
 
   useEffect(() => {
     if (shareButtonRef.current) {
@@ -169,6 +172,7 @@ export default function SocialShareButton({
         analyticsPlugins,
         componentId,
         debug,
+        scrollToTop,
       });
     }
   }, [
@@ -194,6 +198,7 @@ export default function SocialShareButton({
     analyticsPlugins,
     componentId,
     debug,
+    scrollToTopDep,
   ]);
 
   // The wrapper simply provides a mount point for the library
