@@ -1,0 +1,309 @@
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
+
+/** @type {any} */
+let SocialShareButton;
+
+beforeAll(async () => {
+  await import("../src/social-share-button.js");
+  await import("../src/social-share-button-qr.js");
+  SocialShareButton = window.SocialShareButton;
+  document.dispatchEvent(new Event("DOMContentLoaded"));
+});
+
+let container;
+let encodedUrls;
+let failQrMake;
+let returnNullContext;
+let origGetContext;
+let origToDataURL;
+
+function installFakeQrcode() {
+  window.qrcode = vi.fn(() => {
+    let data = "";
+    return {
+      addData(value) {
+        data = value;
+        encodedUrls.push(value);
+      },
+      make() {
+        if (failQrMake || data.length > 100) {
+          throw new Error("code length overflow");
+        }
+      },
+      getModuleCount() {
+        return 21;
+      },
+      isDark(r, c) {
+        return (r + c) % 2 === 0;
+      },
+    };
+  });
+}
+
+function create(options = {}) {
+  return new SocialShareButton({
+    container,
+    url: "https://example.org/page-a",
+    title: "Page A",
+    platforms: ["qrcode", "twitter"],
+    ...options,
+  });
+}
+
+async function flushPromises() {
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+beforeEach(() => {
+  encodedUrls = [];
+  failQrMake = false;
+  returnNullContext = false;
+
+  origGetContext = HTMLCanvasElement.prototype.getContext;
+  origToDataURL = HTMLCanvasElement.prototype.toDataURL;
+
+  HTMLCanvasElement.prototype.getContext = vi.fn(function (type) {
+    if (type !== "2d" || returnNullContext) return null;
+    return {
+      fillStyle: "",
+      fillRect: vi.fn(),
+    };
+  });
+  HTMLCanvasElement.prototype.toDataURL = vi.fn(() => "data:image/png;base64,ZmFrZQ==");
+
+  container = document.createElement("div");
+  document.body.appendChild(container);
+});
+
+afterEach(() => {
+  for (const instance of [...SocialShareButton.instances]) instance.destroy();
+  delete window.qrcode;
+  HTMLCanvasElement.prototype.getContext = origGetContext;
+  HTMLCanvasElement.prototype.toDataURL = origToDataURL;
+  document.head.querySelectorAll("script").forEach((s) => s.remove());
+  document.body.innerHTML = "";
+  document.body.style.overflow = "";
+  SocialShareButton.openModalCount = 0;
+  vi.restoreAllMocks();
+});
+
+describe("SocialShareButton QR extension", () => {
+  it("re-renders QR panel when updateOptions changes the URL and cleans up old listeners", async () => {
+    installFakeQrcode();
+    const events = [];
+    const onShare = vi.fn();
+    const btn = create({ onAnalytics: (e) => events.push(e), onShare });
+    btn.openModal();
+
+    btn.share("qrcode");
+    await flushPromises();
+
+    expect(encodedUrls).toEqual(["https://example.org/page-a"]);
+    expect(btn.modal.querySelectorAll(".social-share-qr-panel")).toHaveLength(1);
+    const listenersAfterFirst = btn.listeners.length;
+
+    // Update URL while QR panel is visible: QR must immediately re-encode the new URL
+    btn.updateOptions({ url: "https://example.org/page-b" });
+    expect(encodedUrls).toEqual(["https://example.org/page-a", "https://example.org/page-b"]);
+    expect(btn.modal.querySelectorAll(".social-share-qr-panel")).toHaveLength(1);
+    expect(btn.listeners.length).toBe(listenersAfterFirst);
+
+    // Updating QR labels while open updates panel text without re-encoding
+    btn.updateOptions({
+      labels: { qrScanTitle: "Scan this code", qrDownload: "Save PNG" },
+    });
+    expect(encodedUrls).toHaveLength(2);
+    expect(btn.modal.querySelector(".social-share-qr-panel h4").textContent).toBe("Scan this code");
+    expect(btn.modal.querySelector(".social-share-qr-download").textContent).toBe("Save PNG");
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(1);
+    expect(onShare).toHaveBeenCalledWith("qrcode", "https://example.org/page-a");
+  });
+
+  it("emits social_share_error and logs warning when qr.make throws or 2D canvas context is null", async () => {
+    installFakeQrcode();
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const events = [];
+    const onShare = vi.fn();
+    const btn = create({
+      url: "https://example.org/" + "x".repeat(200),
+      onAnalytics: (e) => events.push(e),
+      onShare,
+    });
+    btn.openModal();
+
+    // 1. qr.make() overflow
+    btn.share("qrcode");
+    await flushPromises();
+
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(0);
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(1);
+    expect(onShare).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("code length overflow"));
+
+    // 2. Null 2D canvas context
+    events.length = 0;
+    returnNullContext = true;
+    btn.updateOptions({ url: "https://example.org/ok" });
+    btn.share("qrcode");
+    await flushPromises();
+
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(0);
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(1);
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("Canvas 2D context"));
+  });
+
+  it("removes failed or non-defining CDN script tags, emits social_share_error, and allows clean retry", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e) });
+    btn.openModal();
+
+    // First attempt: script.onerror fires
+    btn.share("qrcode");
+    let scripts = document.head.querySelectorAll("script");
+    expect(scripts).toHaveLength(1);
+    scripts[0].onerror();
+    await flushPromises();
+
+    expect(document.head.querySelectorAll("script")).toHaveLength(0);
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(1);
+    expect(btn.modal.querySelector('[data-platform="qrcode"]').disabled).toBe(false);
+
+    // Second attempt: script.onload fires WITHOUT defining window.qrcode
+    events.length = 0;
+    btn.share("qrcode");
+    scripts = document.head.querySelectorAll("script");
+    expect(scripts).toHaveLength(1);
+    scripts[0].onload();
+    await flushPromises();
+
+    expect(document.head.querySelectorAll("script")).toHaveLength(0);
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(1);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("window.qrcode is unavailable"));
+
+    // Third attempt: CDN succeeds and defines window.qrcode
+    events.length = 0;
+    btn.share("qrcode");
+    scripts = document.head.querySelectorAll("script");
+    expect(scripts).toHaveLength(1);
+    installFakeQrcode();
+    scripts[0].onload();
+    await flushPromises();
+
+    expect(btn.modal.querySelector(".social-share-qr-panel")).not.toBeNull();
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(1);
+  });
+
+  it("aborts in-flight QR load cleanly and clears QR references when destroy() is called", async () => {
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e) });
+    btn.openModal();
+
+    const qrBtn = btn.modal.querySelector('[data-platform="qrcode"]');
+    btn.share("qrcode");
+    expect(qrBtn.disabled).toBe(true);
+
+    const script = document.head.querySelector("script");
+    expect(script).not.toBeNull();
+
+    // Destroy while CDN script is still in flight
+    btn.destroy();
+    installFakeQrcode();
+    script.onload();
+    await flushPromises();
+
+    // Must not emit success/error or mutate the detached QR button after destroy
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(0);
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(0);
+    expect(qrBtn.disabled).toBe(true);
+    expect(btn._qrDownloadBtn).toBeNull();
+    expect(btn._qrDownloadHandler).toBeNull();
+    expect(btn._qrRenderedUrl).toBeNull();
+  });
+
+  it("registers the QR download click handler once and removes it on closeModal", async () => {
+    installFakeQrcode();
+    const btn = create();
+    btn.openModal();
+
+    const beforeCount = btn.listeners.length;
+    btn.share("qrcode");
+    await flushPromises();
+
+    expect(btn.listeners.length).toBe(beforeCount + 1);
+    const downloadBtn = btn.modal.querySelector(".social-share-qr-download");
+    expect(downloadBtn.type).toBe("button");
+
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    downloadBtn.click();
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+
+    btn.closeModal();
+    expect(btn.listeners.length).toBe(beforeCount);
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+  });
+
+  it("removes stale QR panel on empty URL update and cleans up references when destroyed while open", async () => {
+    installFakeQrcode();
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e) });
+    btn.openModal();
+
+    btn.share("qrcode");
+    await flushPromises();
+    expect(btn.modal.querySelector(".social-share-qr-panel")).not.toBeNull();
+
+    // Updating to whitespace-only URL must remove the stale panel rather than leaving an outdated QR
+    btn.updateOptions({ url: "   " });
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+    expect(btn._qrRenderedUrl).toBeNull();
+
+    // Sharing QR with empty URL emits social_share_error
+    events.length = 0;
+    btn.share("qrcode");
+    await flushPromises();
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(1);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("Share URL is empty"));
+
+    // Re-render with valid URL, then destroy while panel is open
+    btn.updateOptions({ url: "https://example.org/final" });
+    btn.share("qrcode");
+    await flushPromises();
+    expect(btn._qrDownloadBtn).not.toBeNull();
+
+    btn.destroy();
+    expect(btn._qrDownloadBtn).toBeNull();
+    expect(btn._qrDownloadHandler).toBeNull();
+    expect(btn._qrRenderedUrl).toBeNull();
+  });
+
+  it("resets QR button disabled/aria-busy state if modal closes while CDN script is still loading", async () => {
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e) });
+    btn.openModal();
+
+    const qrBtn = btn.modal.querySelector('[data-platform="qrcode"]');
+    btn.share("qrcode");
+    expect(qrBtn.disabled).toBe(true);
+    expect(qrBtn.getAttribute("aria-busy")).toBe("true");
+
+    const script = document.head.querySelector("script");
+    expect(script).not.toBeNull();
+
+    // Closing modal mid-load must immediately re-enable the QR button for the next open
+    btn.closeModal();
+    expect(qrBtn.disabled).toBe(false);
+    expect(qrBtn.hasAttribute("aria-busy")).toBe(false);
+
+    // Late resolution of the cancelled request must not render or emit success
+    installFakeQrcode();
+    script.onload();
+    await flushPromises();
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(0);
+  });
+});
