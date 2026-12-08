@@ -306,4 +306,73 @@ describe("SocialShareButton QR extension", () => {
     expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
     expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(0);
   });
+
+  it("aborts safely when onAnalytics destroys the instance during social_share_click", async () => {
+    let btn;
+    btn = create({
+      onAnalytics: (e) => {
+        if (e.eventName === "social_share_click") {
+          btn.destroy();
+        }
+      },
+    });
+    btn.openModal();
+
+    expect(() => btn.share("qrcode")).not.toThrow();
+    await flushPromises();
+    expect(document.head.querySelectorAll("script")).toHaveLength(0);
+  });
+
+  it("does not emit social_share_error when consumer onShare throws after a successful render", async () => {
+    installFakeQrcode();
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const events = [];
+    const btn = create({
+      onAnalytics: (e) => events.push(e),
+      onShare: () => {
+        throw new Error("consumer callback boom");
+      },
+    });
+    btn.openModal();
+
+    const qrBtn = btn.modal.querySelector('[data-platform="qrcode"]');
+    btn.share("qrcode");
+    await flushPromises();
+
+    expect(btn.modal.querySelector(".social-share-qr-panel")).not.toBeNull();
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(1);
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(0);
+    expect(qrBtn.disabled).toBe(false);
+    expect(qrBtn.hasAttribute("aria-busy")).toBe(false);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("consumer callback boom"));
+  });
+
+  it("emits social_share_error when updateOptions triggers a failed QR refresh, without emitting on empty URL", async () => {
+    installFakeQrcode();
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e) });
+    btn.openModal();
+
+    btn.share("qrcode");
+    await flushPromises();
+    events.length = 0;
+
+    // Empty URL intentionally removes the panel without emitting social_share_error
+    btn.updateOptions({ url: "" });
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(0);
+
+    // Re-open with a valid URL, then refresh to an oversized URL that fails qr.make()
+    btn.updateOptions({ url: "https://example.org/valid" });
+    btn.share("qrcode");
+    await flushPromises();
+    events.length = 0;
+
+    btn.updateOptions({ url: "https://example.org/" + "x".repeat(200) });
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+    expect(events.filter((e) => e.eventName === "social_share_success")).toHaveLength(0);
+    expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(1);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("code length overflow"));
+  });
 });

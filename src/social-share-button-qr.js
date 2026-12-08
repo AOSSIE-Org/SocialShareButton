@@ -130,6 +130,11 @@
 
         this._emit("social_share_click", "share", { platform: platform });
 
+        // _emit runs onAnalytics synchronously; abort if a listener destroyed or closed the modal
+        if (this.isDestroyed || this._qrRenderRequestId !== requestToken || !this.modal) {
+          return;
+        }
+
         // Show a pending/disabled state on the QR button while the library loads
         var qrBtn = this.modal.querySelector('[data-platform="qrcode"]');
         if (qrBtn) {
@@ -138,34 +143,43 @@
         }
 
         getQRCodeGenerator()
-          .then(function () {
-            // Abort if the instance was destroyed, modal closed, or a newer click started
-            if (self.isDestroyed || self._qrRenderRequestId !== requestToken || !self.modal) {
-              return;
-            }
-
-            var rendered = self.renderQRPanel();
-            if (rendered === true) {
-              self._emit("social_share_success", "share", { platform: platform });
-              if (self.options.onShare) {
-                self.options.onShare(platform, self.options.url);
+          .then(
+            function () {
+              // Abort if the instance was destroyed, modal closed, or a newer click started
+              if (self.isDestroyed || self._qrRenderRequestId !== requestToken || !self.modal) {
+                return;
               }
-            } else {
+
+              var rendered = self.renderQRPanel();
+              if (rendered === true) {
+                self._emit("social_share_success", "share", { platform: platform });
+                if (typeof self.options.onShare === "function") {
+                  try {
+                    self.options.onShare(platform, self.options.url);
+                  } catch (callbackErr) {
+                    _qrWarn(
+                      "onShare callback threw an error: " +
+                        ((callbackErr && callbackErr.message) || String(callbackErr))
+                    );
+                  }
+                }
+              } else {
+                self._emit("social_share_error", "error", {
+                  platform: platform,
+                  errorMessage: "Failed to render QR code",
+                });
+              }
+            },
+            function (err) {
+              if (self.isDestroyed || self._qrRenderRequestId !== requestToken || !self.modal) {
+                return;
+              }
               self._emit("social_share_error", "error", {
                 platform: platform,
-                errorMessage: "Failed to render QR code",
+                errorMessage: (err && err.message) || "Failed to load qrcode-generator",
               });
             }
-          })
-          .catch(function (err) {
-            if (self.isDestroyed || self._qrRenderRequestId !== requestToken || !self.modal) {
-              return;
-            }
-            self._emit("social_share_error", "error", {
-              platform: platform,
-              errorMessage: (err && err.message) || "Failed to load qrcode-generator",
-            });
-          })
+          )
           .then(function () {
             // Restore button only if this instance is still alive and this is the active request
             if (!self.isDestroyed && self._qrRenderRequestId === requestToken && qrBtn) {
@@ -303,9 +317,17 @@
         var qrPanel = this.modal.querySelector(".social-share-qr-panel");
         if (qrPanel) {
           var nextUrl = typeof this.options.url === "string" ? this.options.url.trim() : "";
-          if (nextUrl !== this._qrRenderedUrl) {
+          if (!nextUrl) {
+            this._removeQRPanel();
+          } else if (nextUrl !== this._qrRenderedUrl) {
             if (typeof window.qrcode === "function") {
-              this.renderQRPanel();
+              var refreshed = this.renderQRPanel();
+              if (refreshed !== true && !this.isDestroyed) {
+                this._emit("social_share_error", "error", {
+                  platform: "qrcode",
+                  errorMessage: "Failed to render QR code",
+                });
+              }
             } else {
               this._removeQRPanel();
             }
