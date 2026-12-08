@@ -14,34 +14,55 @@
     /* eslint-enable no-console */
   }
 
-  // Cached Promise for the qrcode-generator CDN load.
-  // Guarantees only one <script> tag is ever injected.
+  // Cached in-flight Promise for the qrcode-generator CDN load.
+  // Guarantees only one <script> tag is injected at a time.
   var _generatorPromise = null;
 
-  // Returns a Promise that resolves once window.qrcode is available.
-  // Resolves immediately if self-hosted. Subsequent calls return the same cached Promise.
+  // Returns a Promise that resolves once window.qrcode is available as a function.
+  // Resolves immediately if self-hosted. Concurrent calls share the same in-flight Promise.
   function getQRCodeGenerator() {
-    if (_generatorPromise) return _generatorPromise;
-
-    if (typeof window.qrcode !== "undefined") {
-      _generatorPromise = Promise.resolve();
-      return _generatorPromise;
+    if (typeof window.qrcode === "function") {
+      _generatorPromise = null;
+      return Promise.resolve();
     }
+
+    if (_generatorPromise) return _generatorPromise;
 
     _generatorPromise = new Promise(function (resolve, reject) {
       var script = document.createElement("script");
       script.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
-      script.onload = resolve;
-      script.onerror = function () {
-        // Reset so a retry (e.g. after fixing CSP) can attempt the load again
+
+      var handleLoadFailure = function (reason, warningMessage) {
+        // Reset and remove failed tag so subsequent retries can load cleanly
         _generatorPromise = null;
-        _qrWarn(
-          "Failed to load qrcode-generator from CDN (https://cdn.jsdelivr.net). " +
-          "Check your network connection or Content Security Policy. " +
-          "To self-host, load qrcode.min.js before social-share-button-qr.js."
-        );
-        reject(new Error("qrcode-generator CDN load failed"));
+        if (script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+        _qrWarn(warningMessage);
+        reject(new Error(reason));
       };
+
+      script.onload = function () {
+        if (typeof window.qrcode !== "function") {
+          handleLoadFailure(
+            "qrcode-generator script loaded without defining window.qrcode",
+            "qrcode-generator script loaded from CDN, but window.qrcode is unavailable."
+          );
+          return;
+        }
+        _generatorPromise = null;
+        resolve();
+      };
+
+      script.onerror = function () {
+        handleLoadFailure(
+          "qrcode-generator CDN load failed",
+          "Failed to load qrcode-generator from CDN (https://cdn.jsdelivr.net). " +
+            "Check your network connection or Content Security Policy. " +
+            "To self-host, load qrcode.min.js before social-share-button-qr.js."
+        );
+      };
+
       document.head.appendChild(script);
     });
 
@@ -60,46 +81,108 @@
 
     var originalShare = window.SocialShareButton.prototype.share;
     var originalCloseModal = window.SocialShareButton.prototype.closeModal;
+    var originalUpdateOptions = window.SocialShareButton.prototype.updateOptions;
+    var originalDestroy = window.SocialShareButton.prototype.destroy;
+
+    window.SocialShareButton.prototype._removeQRPanel = function () {
+      if (this._qrDownloadBtn && this._qrDownloadHandler) {
+        this._qrDownloadBtn.removeEventListener("click", this._qrDownloadHandler);
+        if (Array.isArray(this.listeners)) {
+          this.listeners = this.listeners.filter(function (l) {
+            return l.handler !== this._qrDownloadHandler;
+          }, this);
+        }
+      }
+      this._qrDownloadBtn = null;
+      this._qrDownloadHandler = null;
+
+      if (this.modal) {
+        var qrPanel = this.modal.querySelector(".social-share-qr-panel");
+        if (qrPanel) {
+          qrPanel.remove();
+        }
+      }
+
+      this._qrRenderedUrl = null;
+    };
+
+    window.SocialShareButton.prototype._syncQRPanelLabels = function (qrPanel) {
+      if (!qrPanel) return;
+      var titleEl = qrPanel.querySelector("h4");
+      if (titleEl) {
+        titleEl.textContent =
+          (this.options.labels && this.options.labels.qrScanTitle) || "Scan QR Code";
+      }
+      var downloadEl = qrPanel.querySelector(".social-share-qr-download");
+      if (downloadEl) {
+        downloadEl.textContent =
+          (this.options.labels && this.options.labels.qrDownload) || "Download QR";
+      }
+    };
 
     window.SocialShareButton.prototype.share = function (platform) {
       if (platform === "qrcode") {
+        if (this.isDestroyed || !this.modal) return;
+
         var self = this;
         this._qrRenderRequestId = (this._qrRenderRequestId || 0) + 1;
         var requestToken = this._qrRenderRequestId;
 
         this._emit("social_share_click", "share", { platform: platform });
 
+        // _emit runs onAnalytics synchronously; abort if a listener destroyed or closed the modal
+        if (this.isDestroyed || this._qrRenderRequestId !== requestToken || !this.modal) {
+          return;
+        }
+
         // Show a pending/disabled state on the QR button while the library loads
-        var qrBtn = this.modal
-          ? this.modal.querySelector('[data-platform="qrcode"]')
-          : null;
+        var qrBtn = this.modal.querySelector('[data-platform="qrcode"]');
         if (qrBtn) {
           qrBtn.disabled = true;
           qrBtn.setAttribute("aria-busy", "true");
         }
 
         getQRCodeGenerator()
-          .then(function () {
-            // Abort if the user closed the modal or clicked again while loading
-            if (self._qrRenderRequestId !== requestToken || !self.modal) {
-              return;
-            }
-
-            var rendered = self.renderQRPanel();
-            // Only emit success and invoke callback after rendering succeeds
-            if (rendered !== false) {
-              self._emit("social_share_success", "share", { platform: platform });
-              if (self.options.onShare) {
-                self.options.onShare(platform, self.options.url);
+          .then(
+            function () {
+              // Abort if the instance was destroyed, modal closed, or a newer click started
+              if (self.isDestroyed || self._qrRenderRequestId !== requestToken || !self.modal) {
+                return;
               }
+
+              var rendered = self.renderQRPanel();
+              if (rendered === true) {
+                self._emit("social_share_success", "share", { platform: platform });
+                if (typeof self.options.onShare === "function") {
+                  try {
+                    self.options.onShare(platform, self.options.url);
+                  } catch (callbackErr) {
+                    _qrWarn(
+                      "onShare callback threw an error: " +
+                        ((callbackErr && callbackErr.message) || String(callbackErr))
+                    );
+                  }
+                }
+              } else {
+                self._emit("social_share_error", "error", {
+                  platform: platform,
+                  errorMessage: "Failed to render QR code",
+                });
+              }
+            },
+            function (err) {
+              if (self.isDestroyed || self._qrRenderRequestId !== requestToken || !self.modal) {
+                return;
+              }
+              self._emit("social_share_error", "error", {
+                platform: platform,
+                errorMessage: (err && err.message) || "Failed to load qrcode-generator",
+              });
             }
-          })
-          .catch(function () {
-            // CDN failed — warning already logged inside getQRCodeGenerator
-          })
+          )
           .then(function () {
-            // Restore button only if this is still the active request
-            if (self._qrRenderRequestId === requestToken && qrBtn) {
+            // Restore button only if this instance is still alive and this is the active request
+            if (!self.isDestroyed && self._qrRenderRequestId === requestToken && qrBtn) {
               qrBtn.disabled = false;
               qrBtn.removeAttribute("aria-busy");
             }
@@ -113,12 +196,26 @@
     };
 
     window.SocialShareButton.prototype.renderQRPanel = function () {
-      if (!this.modal) return false;
+      if (this.isDestroyed || !this.modal) return false;
 
-      // Do not render twice
-      if (this.modal.querySelector(".social-share-qr-panel")) return;
+      var shareUrl = typeof this.options.url === "string" ? this.options.url.trim() : "";
+      if (!shareUrl) {
+        this._removeQRPanel();
+        _qrWarn("Share URL is empty. The QR panel cannot be rendered.");
+        return false;
+      }
 
-      if (typeof window.qrcode === "undefined") {
+      var existingPanel = this.modal.querySelector(".social-share-qr-panel");
+      if (existingPanel) {
+        if (this._qrRenderedUrl === shareUrl) {
+          this._syncQRPanelLabels(existingPanel);
+          return true;
+        }
+        // URL changed since last render — tear down stale QR panel and listener first
+        this._removeQRPanel();
+      }
+
+      if (typeof window.qrcode !== "function") {
         _qrWarn("qrcode-generator is not available. The QR panel cannot be rendered.");
         return false;
       }
@@ -126,9 +223,15 @@
       // --- Generate QR data ---
       var typeNumber = 0; // 0 = auto-detect
       var errorCorrectionLevel = "M";
-      var qr = window.qrcode(typeNumber, errorCorrectionLevel);
-      qr.addData(this.options.url);
-      qr.make();
+      var qr;
+      try {
+        qr = window.qrcode(typeNumber, errorCorrectionLevel);
+        qr.addData(shareUrl);
+        qr.make();
+      } catch (err) {
+        _qrWarn("Failed to generate QR code: " + ((err && err.message) || String(err)));
+        return false;
+      }
 
       var moduleCount = qr.getModuleCount();
       var cellSize = Math.max(3, Math.floor(180 / moduleCount));
@@ -149,6 +252,10 @@
       canvas.height = size;
 
       var ctx = canvas.getContext("2d");
+      if (!ctx) {
+        _qrWarn("Canvas 2D context is unavailable. The QR panel cannot be rendered.");
+        return false;
+      }
 
       // White background
       ctx.fillStyle = "#ffffff";
@@ -159,22 +266,17 @@
       for (var row = 0; row < moduleCount; row++) {
         for (var col = 0; col < moduleCount; col++) {
           if (qr.isDark(row, col)) {
-            ctx.fillRect(
-              (col + margin) * cellSize,
-              (row + margin) * cellSize,
-              cellSize,
-              cellSize
-            );
+            ctx.fillRect((col + margin) * cellSize, (row + margin) * cellSize, cellSize, cellSize);
           }
         }
       }
 
       var downloadBtn = document.createElement("button");
+      downloadBtn.type = "button";
       downloadBtn.className = "social-share-qr-download";
       var downloadText = (this.options.labels && this.options.labels.qrDownload) || "Download QR";
       downloadBtn.textContent = downloadText;
 
-      var self = this;
       var downloadHandler = function () {
         var dataUrl = canvas.toDataURL("image/png");
         var a = document.createElement("a");
@@ -185,12 +287,12 @@
         document.body.removeChild(a);
       };
 
-      downloadBtn.addEventListener("click", downloadHandler);
-      // Register in central listener list so destroy() cleans it up
+      // Register once in central listener list (addEventListener attaches to the DOM too)
       this.addEventListener(downloadBtn, "click", downloadHandler);
 
       this._qrDownloadHandler = downloadHandler;
       this._qrDownloadBtn = downloadBtn;
+      this._qrRenderedUrl = shareUrl;
 
       qrPanel.appendChild(title);
       qrPanel.appendChild(canvas);
@@ -204,29 +306,59 @@
         var content = this.modal.querySelector(".social-share-modal-content");
         if (content) content.appendChild(qrPanel);
       }
+
+      return true;
+    };
+
+    window.SocialShareButton.prototype.updateOptions = function (options, isInternalRefresh) {
+      var result = originalUpdateOptions.call(this, options, isInternalRefresh);
+
+      if (!this.isDestroyed && this.modal) {
+        var qrPanel = this.modal.querySelector(".social-share-qr-panel");
+        if (qrPanel) {
+          var nextUrl = typeof this.options.url === "string" ? this.options.url.trim() : "";
+          if (!nextUrl) {
+            this._removeQRPanel();
+          } else if (nextUrl !== this._qrRenderedUrl) {
+            if (typeof window.qrcode === "function") {
+              var refreshed = this.renderQRPanel();
+              if (refreshed !== true && !this.isDestroyed) {
+                this._emit("social_share_error", "error", {
+                  platform: "qrcode",
+                  errorMessage: "Failed to render QR code",
+                });
+              }
+            } else {
+              this._removeQRPanel();
+            }
+          } else if (options && options.labels) {
+            this._syncQRPanelLabels(qrPanel);
+          }
+        }
+      }
+
+      return result;
     };
 
     window.SocialShareButton.prototype.closeModal = function () {
-      // Invalidate any pending QR renders
+      // Invalidate any pending QR renders and clear loading state on the QR button
       this._qrRenderRequestId = (this._qrRenderRequestId || 0) + 1;
-
       if (this.modal) {
-        var qrPanel = this.modal.querySelector(".social-share-qr-panel");
-        if (qrPanel) {
-          if (this._qrDownloadBtn && this._qrDownloadHandler) {
-            this._qrDownloadBtn.removeEventListener("click", this._qrDownloadHandler);
-            // Purge from central registry
-            this.listeners = this.listeners.filter(
-              function (l) { return l.handler !== this._qrDownloadHandler; },
-              this
-            );
-            this._qrDownloadBtn = null;
-            this._qrDownloadHandler = null;
-          }
-          qrPanel.remove();
+        var qrBtn = this.modal.querySelector('[data-platform="qrcode"]');
+        if (qrBtn) {
+          qrBtn.disabled = false;
+          qrBtn.removeAttribute("aria-busy");
         }
       }
+      this._removeQRPanel();
       return originalCloseModal.call(this);
+    };
+
+    window.SocialShareButton.prototype.destroy = function () {
+      // Invalidate any pending QR renders and clear QR panel references
+      this._qrRenderRequestId = (this._qrRenderRequestId || 0) + 1;
+      this._removeQRPanel();
+      return originalDestroy.call(this);
     };
   } // end applyQRPatch
 
