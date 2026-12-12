@@ -610,13 +610,18 @@
         const demoDescription =
           "A lightweight, customizable social sharing component for modern web applications";
 
-        // Default
+        // Default (with optional Scroll-to-Top FAB enabled for the demo page)
         new SocialShareButton({
           container: "#demo-default",
           url: demoUrl,
           title: demoTitle,
           description: demoDescription,
           buttonText: "Share",
+          scrollToTop: {
+            enabled: true,
+            position: "bottom-right",
+            showAfter: 300,
+          },
         });
 
         // Primary
