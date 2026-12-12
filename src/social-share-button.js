@@ -484,6 +484,7 @@ class SocialShareButton {
   }
 
   share(platform) {
+    if (this.isDestroyed) return;
     const shareUrl = this.getShareURL(platform);
 
     if (shareUrl) {
@@ -685,7 +686,8 @@ class SocialShareButton {
     this.eventsAttached = false; // Reset re-entrancy guard
   }
 
-  updateOptions(options, isInternalRefresh = false) {
+  updateOptions(options = {}, isInternalRefresh = false) {
+    if (this.isDestroyed) return;
     // External updates recompute dynamic flags, while internal SPA refreshes
     // preserve caller-supplied values to maintain the auto-update contract.
     if (!isInternalRefresh) {
@@ -758,7 +760,15 @@ class SocialShareButton {
       '.social-share-platform-btn[data-platform="qrcode"] span'
     );
     if (qrSpan) {
-      qrSpan.textContent = labels.qrcode || "QR Code";
+      qrSpan.textContent = labels.qrcode || DEFAULT_LABELS.qrcode;
+    }
+    const qrTitle = this.modal.querySelector(".social-share-qr-panel h4");
+    if (qrTitle) {
+      qrTitle.textContent = labels.qrScanTitle || DEFAULT_LABELS.qrScanTitle;
+    }
+    const qrDownload = this.modal.querySelector(".social-share-qr-download");
+    if (qrDownload) {
+      qrDownload.textContent = labels.qrDownload || DEFAULT_LABELS.qrDownload;
     }
   }
 
@@ -1094,7 +1104,7 @@ class SocialShareButton {
    * @param {Object} [extra]         - optional extra fields (platform, errorMessage)
    */
   _emit(eventName, interactionType, extra = {}) {
-    if (this.options.analytics === false) return;
+    if (this.isDestroyed || this.options.analytics === false) return;
 
     const payload = {
       version: ANALYTICS_SCHEMA_VERSION,
