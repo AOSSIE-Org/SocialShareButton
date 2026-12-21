@@ -976,6 +976,47 @@ Tutorial: https://youtu.be/cLJaT-8rEvQ?si=CLipA0Db4WL0EqKM
 
 ---
 
+## 🛠️ Development
+
+AI coding agents should read [`AGENTS.md`](AGENTS.md) first.
+
+### Library
+
+1. Install dependencies: `npm install`
+2. Open `index.html` in your browser to see the local demo.
+3. Make changes to files in the `src/` directory.
+4. Refresh the browser to see your changes (no build step is required for the core library).
+
+Project standards:
+
+- Keep the project lightweight and dependency-free; avoid unnecessary libraries.
+- Follow the existing code style.
+- Do not break existing functionality.
+
+Before submitting a pull request, open `index.html` in your browser, test all social share buttons, make sure no console errors appear, and check responsiveness on different screen sizes.
+
+### Code Quality Tools
+
+We use Prettier for the library and ESLint for the website. Run these before submitting a PR:
+
+- `npm run format` — Automatically format your code to project standards (repository root).
+- `npm run format:check` — Verify that files are correctly formatted (repository root).
+- `npm test` / `npm run test:coverage` — Run the library's Vitest unit and property tests in `tests/` (repository root). CI fails below 90% coverage of `src/social-share-button.js` and `src/social-share-analytics.js`.
+- `npm test` / `npm run test:coverage` — Run the website's Vitest unit and property tests in `landing-page/tests/` (inside `landing-page/`). CI fails below 90% coverage of all website source (`landing-page/src/**/*.{ts,tsx}`; only declaration files are excluded, see [`landing-page/vitest.config.mts`](landing-page/vitest.config.mts)).
+- `npm run lint` and `npm run build` — Lint and build the website (inside `landing-page/`).
+
+### Testing Policy
+
+All new functionality, in **both** the library and the website, must include tests in the automated test suite.
+
+- **Library:** new behaviour (options, platforms, events, lifecycle) needs tests in [`tests/`](tests/). Run them with `npm run test:coverage` at the repository root. Releases run the same suite before publishing to npm.
+- **Website:** new pages, components, hooks and logic need tests in [`landing-page/tests/`](landing-page/tests/). Run them with `npm run test:coverage` inside `landing-page/`. Coverage is measured on the whole website source (`landing-page/src/**/*.{ts,tsx}`); the only exclusion (type declaration files) is listed with its reason in [`landing-page/vitest.config.mts`](landing-page/vitest.config.mts), so don't add exclusions to reach the number. Render components with React Testing Library in jsdom inside `NextIntlClientProvider` with the real catalogs, and assert behaviour (text, links, ARIA state, interactions) in both locales rather than snapshots. The message-catalog tests check that `en.json` and `hi.json` keep the same keys, ICU arguments and tags.
+- Use [fast-check](https://fast-check.dev) property tests where the input space is large (URLs, titles, option combinations, Markdown).
+
+[CI](.github/workflows/ci.yml) runs both suites on every pull request and fails if a test fails or coverage drops below 90%. Visual layout and styling (CSS) are not unit-tested; they are checked by `npm run lint`, `npm run build` and review.
+
+---
+
 ## 🌐 Website Development and Deployment
 
 ```bash
@@ -986,23 +1027,24 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). `npm run dev` and `npm run build` first copy the library from `../src`, so the site always showcases your local changes. `npm run build` produces a static export in `landing-page/out`, deployed to GitHub Pages by [`.github/workflows/nextjs.yml`](.github/workflows/nextjs.yml). See [`landing-page/README.md`](landing-page/README.md) for adding languages, translating text and theming.
 
+The website in [`landing-page/`](landing-page/) is a Next.js 16 static site with Tailwind CSS v4, `next-intl` (English and Hindi) and `next-themes`:
+
+- The library in `../src` is copied in once when the dev server starts. If you edit the library while `npm run dev` is running, run `npm run sync-library` to update the site's copy.
+- Put every user-visible string in **both** `src/messages/en.json` and `src/messages/hi.json`.
+- Use the semantic theme tokens (`bg-background-primary`, `text-foreground-secondary`, …) instead of `dark:` utilities. See [`landing-page/public/brand/Brand.md`](landing-page/public/brand/Brand.md).
+
 ---
 
 ## 🤝 Contributing
 
-We welcome contributions of all kinds! To contribute:
+We welcome contributions of all kinds! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. Project-specific rules:
 
-1. Fork the repository and create your feature branch (`git checkout -b feature/AmazingFeature`).
-2. Run code quality checks:
-   - `npm run test:coverage` — library unit and property tests, 90% coverage gate (repository root)
-   - `npm run format:check` / `npm run format` — library formatting (repository root)
-   - `npm run lint` and `npm run build` — website (inside `landing-page/`)
-3. Try your changes by opening `index.html` in your browser, or run the website locally.
-4. Commit your changes with a sign-off (`git commit -s -m 'Add some AmazingFeature'`).
-5. Push your branch (`git push origin feature/AmazingFeature`).
-6. Open a Pull Request for review.
-
-Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`DCO.md`](DCO.md) first. If you encounter bugs, need help, or have feature requests, please open an issue with detailed information, logs or screenshots.
+- Discuss the project in the [#social-share-button](https://discord.com/channels/1022871757289422898/1479012884209078365) Discord channel (the channel link only opens for members of the [AOSSIE Discord server](https://discord.gg/hjUhu33uAn)).
+- Create or comment on an issue first and wait for assignment before starting (preferred). Unrelated PRs may be closed.
+- One contributor per issue (unless stated otherwise). Inactive issues may be reassigned.
+- Before submitting, run the code quality checks from Development above (`npm run test:coverage` passes at the repo root and, for website changes, inside `landing-page/`) and update the documentation if needed.
+- Contributions are made under the [Developer Certificate of Origin](DCO.md). You can certify it explicitly by signing off your commits with `git commit -s`.
+- If your PR is not reviewed for 1–2 weeks, politely follow up on Discord.
 
 This project is licensed under the GNU General Public License v3.0. See the [LICENSE](LICENSE) file and [COPYRIGHT.md](COPYRIGHT.md) for details.
 
