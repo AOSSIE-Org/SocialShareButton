@@ -32,7 +32,7 @@ Target the frontend app directory (`./`, `apps/*`, `packages/*`). Ignore backend
 - Scan for existing layout/components (`Navbar`, `Header`, `Footer`, `Hero`, `Layout`, `App.tsx`, `index.html`, etc.).
 - Proactively recommend target placement, recommend **CDN Method** by default, and prompt for:
   - Placement location
-  - Button style (`default` | `round` | `square`)
+  - Button style (`default` | `primary` | `compact` | `icon-only`)
   - Integration method (CDN vs Package Manager)
 
 ---
@@ -57,8 +57,8 @@ Target the frontend app directory (`./`, `apps/*`, `packages/*`). Ignore backend
 
 - **Install Package**: Run `npm i` | `pnpm add` | `yarn add` | `bun add` `@aossie-org/social-share-button`.
 - **Target Component**:
-  - Import implementation: `@aossie-org/social-share-button/src/social-share-button.js` (resolve via `const SocialShareButton = SocialShareButtonModule?.default || SocialShareButtonModule;`).
-  - Import styles: `@aossie-org/social-share-button/src/social-share-button.css`.
+  - Import implementation: `@aossie-org/social-share-button` (default export, version 1.2.0 or later).
+  - Import styles: `@aossie-org/social-share-button/css`. In Angular, import them in the global stylesheet, because component styles do not reach the button.
   - Inject framework lifecycle hooks directly into existing target components.
 - 🛑 **Prohibitions**:
   - ❌ DO NOT add CDN `<link>` or `<script>` tags to root layouts or HTML.
@@ -144,10 +144,8 @@ _(For plain React/Vite SPA, place CDN `<link>` and `<script>` directly in `index
 ```jsx
 "use client";
 import { useEffect, useRef } from "react";
-import SocialShareButtonModule from "@aossie-org/social-share-button/src/social-share-button.js";
-import "@aossie-org/social-share-button/src/social-share-button.css";
-
-const SocialShareButton = SocialShareButtonModule?.default || SocialShareButtonModule;
+import SocialShareButton from "@aossie-org/social-share-button";
+import "@aossie-org/social-share-button/css";
 
 export default function Header({ style = "default" }) {
   const containerRef = useRef(null);
@@ -186,10 +184,8 @@ export default function Footer({ style = "default" }) {
 
 ```jsx
 import { useEffect, useRef } from "preact/hooks";
-import SocialShareButtonModule from "@aossie-org/social-share-button/src/social-share-button.js";
-import "@aossie-org/social-share-button/src/social-share-button.css";
-
-const SocialShareButton = SocialShareButtonModule?.default || SocialShareButtonModule;
+import SocialShareButton from "@aossie-org/social-share-button";
+import "@aossie-org/social-share-button/css";
 
 export default function Footer({ style = "default" }) {
   const containerRef = useRef(null);
@@ -224,7 +220,7 @@ Add CDN `<link>` and `<script>` to `index.html`. Target component:
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from "vue";
 
-const props = defineProps({ style: { type: String, default: "default" } });
+const props = defineProps({ buttonStyle: { type: String, default: "default" } });
 const containerRef = ref(null);
 let instance = null;
 
@@ -233,13 +229,13 @@ function initButton() {
   if (containerRef.value && typeof window !== "undefined" && window.SocialShareButton) {
     instance = new window.SocialShareButton({
       container: containerRef.value,
-      buttonStyle: props.style,
+      buttonStyle: props.buttonStyle,
     });
   }
 }
 
 onMounted(initButton);
-watch(() => props.style, initButton);
+watch(() => props.buttonStyle, initButton);
 onUnmounted(() => instance?.destroy?.());
 </script>
 ```
@@ -253,23 +249,25 @@ onUnmounted(() => instance?.destroy?.());
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from "vue";
-import SocialShareButtonModule from "@aossie-org/social-share-button/src/social-share-button.js";
-import "@aossie-org/social-share-button/src/social-share-button.css";
+import SocialShareButton from "@aossie-org/social-share-button";
+import "@aossie-org/social-share-button/css";
 
-const SocialShareButton = SocialShareButtonModule?.default || SocialShareButtonModule;
-const props = defineProps({ style: { type: String, default: "default" } });
+const props = defineProps({ buttonStyle: { type: String, default: "default" } });
 const containerRef = ref(null);
 let instance = null;
 
 function initButton() {
   instance?.destroy?.();
   if (containerRef.value) {
-    instance = new SocialShareButton({ container: containerRef.value, buttonStyle: props.style });
+    instance = new SocialShareButton({
+      container: containerRef.value,
+      buttonStyle: props.buttonStyle,
+    });
   }
 }
 
 onMounted(initButton);
-watch(() => props.style, initButton);
+watch(() => props.buttonStyle, initButton);
 onUnmounted(() => instance?.destroy?.());
 </script>
 ```
@@ -285,14 +283,22 @@ import { Component, Input } from "@angular/core";
 
 @Component({
   selector: "app-header",
-  template: `<header><div data-social-share [attr.data-button-style]="style"></div></header>`,
+  template: `<header><div data-social-share [attr.data-button-style]="buttonStyle"></div></header>`,
 })
 export class HeaderComponent {
-  @Input() style: string = "default";
+  @Input() buttonStyle: string = "default";
 }
 ```
 
 #### Package Manager Method
+
+##### 1. Global Stylesheet (`src/styles.css`)
+
+```css
+@import "@aossie-org/social-share-button/css";
+```
+
+##### 2. Target Component
 
 ```typescript
 import {
@@ -306,18 +312,15 @@ import {
   Input,
 } from "@angular/core";
 // @ts-ignore
-import SocialShareButtonModule from "@aossie-org/social-share-button/src/social-share-button.js";
-
-const SocialShareButton = (SocialShareButtonModule as any)?.default || SocialShareButtonModule;
+import SocialShareButton from "@aossie-org/social-share-button";
 
 @Component({
   selector: "app-header",
   template: `<header><div #container class="social-share-wrapper"></div></header>`,
-  styleUrls: ["../../node_modules/@aossie-org/social-share-button/src/social-share-button.css"],
 })
 export class HeaderComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild("container") container!: ElementRef;
-  @Input() style: string = "default";
+  @Input() buttonStyle: string = "default";
   private instance: any;
 
   ngAfterViewInit(): void {
@@ -325,7 +328,7 @@ export class HeaderComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes["style"] && !changes["style"].isFirstChange()) this.initButton();
+    if (changes["buttonStyle"] && !changes["buttonStyle"].isFirstChange()) this.initButton();
   }
 
   private initButton(): void {
@@ -333,7 +336,7 @@ export class HeaderComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.container?.nativeElement) {
       this.instance = new SocialShareButton({
         container: this.container.nativeElement,
-        buttonStyle: this.style,
+        buttonStyle: this.buttonStyle,
       });
     }
   }
@@ -371,13 +374,11 @@ export class HeaderComponent implements AfterViewInit, OnChanges, OnDestroy {
 ##### 2. Bundler Entry Module (`src/main.js`)
 
 ```javascript
-import SocialShareButtonModule from "@aossie-org/social-share-button/src/social-share-button.js";
-import "@aossie-org/social-share-button/src/social-share-button.css";
-
-const SocialShareButton = SocialShareButtonModule?.default || SocialShareButtonModule;
+import SocialShareButton from "@aossie-org/social-share-button";
+import "@aossie-org/social-share-button/css";
 
 new SocialShareButton({
   container: "#share-button",
-  buttonStyle: "default", // "default" | "round" | "square"
+  buttonStyle: "default", // "default" | "primary" | "compact" | "icon-only"
 });
 ```
