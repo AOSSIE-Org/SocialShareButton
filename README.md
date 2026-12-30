@@ -703,6 +703,18 @@ new SocialShareButton({
 | `closeModal()`           | Closes it                                                                                                                                         |
 | `updateOptions(options)` | Changes options such as `url` and `title`. To change `theme`, `buttonStyle`, `modalStyle` or `platforms`, destroy the button and create a new one |
 | `destroy()`              | Removes the button, the dialog and their event listeners                                                                                          |
+| `share(platform)`        | Shares on one platform, such as `"whatsapp"`, without opening the dialog. For `"qrcode"`, open the dialog first: the code appears inside it       |
+| `copyLink()`             | Copies the link. The button needs a `container`                                                                                                   |
+| `getShareURL(platform)`  | Returns the address that `share()` opens, such as `https://wa.me/?text=…`. For Discord, this is its home page. For `"qrcode"`, it is `""`         |
+
+Call `share()` and `copyLink()` when the visitor clicks something. Otherwise, browsers may block the new window or the copy.
+
+Two more belong to the class, not to one button:
+
+| Member                                  | What it does                                                                                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SocialShareButton.instances`           | A `Set` of every button on the page, including those made with `data-social-share`                                                                                                         |
+| `SocialShareButton.updateCurrentPage()` | Updates the `url` and `title` of every button to the current page, except those you set yourself. This happens by itself when the route changes. Call it if the page's title changes later |
 
 #### Use your own button
 
@@ -710,6 +722,11 @@ new SocialShareButton({
 const share = new SocialShareButton({ container: "#share-button", showButton: false });
 
 document.querySelector("#my-button").addEventListener("click", () => share.openModal());
+
+// Or skip the dialog and share on one platform
+document
+  .querySelector("#my-whatsapp-button")
+  .addEventListener("click", () => share.share("whatsapp"));
 ```
 
 ## QR code
