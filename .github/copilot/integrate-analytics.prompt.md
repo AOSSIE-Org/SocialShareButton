@@ -54,6 +54,16 @@ forwards to whatever tool they choose.
 
 ## 3 — Three delivery paths (choose one or combine freely)
 
+> **Add options to the call that already creates the button.** The snippets in this guide show a
+> full `new SocialShareButton({ ... })` call only for context. A second call for the same container
+> returns the existing button and ignores the new options: the callback or adapter never runs, and
+> no error shows. In React and Preact, pass the options as props instead. The Qwik component has no
+> analytics props, so use Path A there.
+>
+> To add an adapter to a running button, call
+> `button.updateOptions({ analyticsPlugins: [...button.options.analyticsPlugins, adapter] })`.
+> The new array replaces the old one, so include the adapters that are already there.
+
 ### Path A — DOM CustomEvent (best for CDN / vanilla / any framework)
 
 ```js
