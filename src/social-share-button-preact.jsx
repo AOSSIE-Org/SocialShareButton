@@ -44,18 +44,15 @@ export default function SocialShareButton({
   // Storage for the latest options to avoid stale closures during async initialization
   const latestOptionsRef = useRef(null);
 
-  // Pass url/title only when set. Without them the library shares the current page
-  // and keeps following client-side route changes.
-  const pageOptions = {
-    ...(url ? { url } : {}),
-    ...(title ? { title } : {}),
-  };
-  const hasUrl = Boolean(url);
-  const hasTitle = Boolean(title);
+  // Current page values. They only re-run the update effect after a navigation; when url/title
+  // are unset the library gets undefined, so it shares the current page and follows route changes.
+  const currentUrl = url || (typeof window !== "undefined" ? window.location.href : "");
+  const currentTitle = title || (typeof document !== "undefined" ? document.title : "");
 
   // Update latestOptionsRef on every render so the async init loop uses current values
   latestOptionsRef.current = {
-    ...pageOptions,
+    url: url || undefined,
+    title: title || undefined,
     description,
     hashtags,
     via,
@@ -84,8 +81,6 @@ export default function SocialShareButton({
    * Handles the setup of the vanilla JS instance once the component mounts.
    * Includes a polling mechanism to wait for the core library if it's loaded
    * asynchronously (e.g., via a CDN script tag).
-   * Re-created when url/title switch between set and unset, because
-   * updateOptions() cannot switch the library back to following the page.
    */
   useEffect(() => {
     let checkInterval = null;
@@ -135,7 +130,7 @@ export default function SocialShareButton({
         shareButtonRef.current = null;
       }
     };
-  }, [hasUrl, hasTitle]);
+  }, []);
 
   /**
    * Update Effect
@@ -153,7 +148,8 @@ export default function SocialShareButton({
     if (shareButtonRef.current) {
       // Pass all updated props into the updateOptions method
       shareButtonRef.current.updateOptions({
-        ...pageOptions,
+        url: url || undefined,
+        title: title || undefined,
         description,
         hashtags,
         via,
@@ -179,6 +175,8 @@ export default function SocialShareButton({
   }, [
     url,
     title,
+    currentUrl,
+    currentTitle,
     description,
     hashtagsDep,
     via,

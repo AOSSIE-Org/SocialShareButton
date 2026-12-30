@@ -660,11 +660,15 @@ class SocialShareButton {
     // External updates recompute dynamic flags, while internal SPA refreshes
     // preserve caller-supplied values to maintain the auto-update contract.
     if (!isInternalRefresh) {
-      if (options.url !== undefined) {
+      options = { ...options };
+      // An explicit `undefined` means "not set", as in the constructor: share the current page again
+      if ("url" in options) {
         this._dynamicUrl = !options.url;
+        if (options.url === undefined) options.url = window.location.href;
       }
-      if (options.title !== undefined) {
+      if ("title" in options) {
         this._dynamicTitle = !options.title;
+        if (options.title === undefined) options.title = document.title;
       }
     }
 

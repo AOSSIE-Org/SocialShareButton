@@ -727,7 +727,7 @@ The stylesheet is missing. Check that the `<link>` tag is in your page, or that 
 <summary><b>The button shares the wrong page in a single-page app</b></summary>
 <br>
 
-If you set `url` or `title`, the library keeps your values when the route changes. Leave them out to follow the current page, or call `updateOptions({ url, title })` after each route change.
+If you set `url` or `title`, the library keeps your values when the route changes. Leave them out to follow the current page, or call `updateOptions({ url, title })` after each route change. To follow the page again later, call `updateOptions({ url: undefined, title: undefined })`.
 
 </details>
 
