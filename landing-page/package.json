@@ -38,7 +38,7 @@
     "@vitest/coverage-v8": "3.2.7",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
-    "fast-check": "^4.10.2",
+    "fast-check": "^5.0.1",
     "jsdom": "^26.1.0",
     "tailwindcss": "^4",
     "typescript": "^5",
