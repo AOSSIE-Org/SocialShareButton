@@ -133,7 +133,7 @@ Configured in [`src/components/providers/lenis-provider.tsx`](src/components/pro
 
 ### 6. Updating the Installation Guide
 
-When the library's recommended integration changes, update [`src/content/install.ts`](src/content/install.ts) together with the README “Quick Start Guide” and [`public/llms.txt`](public/llms.txt).
+When the library's recommended integration changes, update [`src/content/install.ts`](src/content/install.ts) together with the README “Framework guides” and [`public/llms.txt`](public/llms.txt).
 
 ### 7. Adding Adopters and Testimonials
 

@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Create all required labels
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -102,6 +102,13 @@ jobs:
                 description: 'CI/CD pipeline changes' 
               },
               
+              // ==================== STALE PR LABELS ====================
+              {
+                name: 'Keep Open',
+                color: '0E8A16',
+                description: 'Never close this PR automatically (see stale.yml)'
+              },
+
               // ==================== SIZE LABELS ====================
               { 
                 name: 'size/XS', 
