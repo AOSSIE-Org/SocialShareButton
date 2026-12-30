@@ -1,6 +1,6 @@
 # Social Share Button
 
-> Lightweight, zero-dependency social share button library for modern websites, by AOSSIE. One script and one stylesheet add a share button and modal for WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Email, Pinterest and Discord. Framework-agnostic; licensed GPL-3.0.
+> Lightweight, zero-dependency social share button library for modern websites, by AOSSIE. One script and one stylesheet add a share button and modal for WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Email, Pinterest and Discord. Framework-agnostic; licensed MIT.
 
 - Repository: https://github.com/AOSSIE-Org/SocialShareButton
 - Documentation: https://github.com/AOSSIE-Org/SocialShareButton#readme

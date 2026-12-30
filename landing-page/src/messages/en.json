@@ -172,7 +172,7 @@
       },
       "source": {
         "label": "Open source",
-        "us": "Yes, GPL-3.0",
+        "us": "Yes, MIT",
         "them": "Rarely"
       }
     }
@@ -241,7 +241,7 @@
     "items": {
       "free": {
         "question": "Is Social Share Button free to use?",
-        "answer": "Yes. It is open source under the GNU General Public License v3.0 and maintained by the AOSSIE community."
+        "answer": "Yes. It is open source under the MIT License and maintained by the AOSSIE community."
       },
       "privacy": {
         "question": "Does it track my visitors?",
@@ -295,7 +295,7 @@
     "x": "X (Twitter)",
     "linkedin": "LinkedIn",
     "youtube": "YouTube",
-    "license": "Released under the GNU GPL v3.0.",
+    "license": "Released under the MIT License.",
     "copyright": "© {year} AOSSIE. All rights reserved.",
     "aossieLogo": "AOSSIE logo",
     "stabilityNexusLogo": "Stability Nexus logo",

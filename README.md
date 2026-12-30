@@ -15,7 +15,7 @@
 [![Size, minified and gzipped](https://img.shields.io/bundlejs/size/%40aossie-org/social-share-button?label=min%2Bgzip&color=16a34a)](https://bundlejs.com/?q=@aossie-org/social-share-button)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-16a34a)](package.json)
 [![jsDelivr requests](https://img.shields.io/jsdelivr/gh/hm/AOSSIE-Org/SocialShareButton?color=2f5fd0)](https://www.jsdelivr.com/package/gh/AOSSIE-Org/SocialShareButton)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2f5fd0)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f5fd0)](LICENSE)
 [![Discord](https://img.shields.io/discord/1022871757289422898?label=Discord&logo=discord&logoColor=white&color=5865f2)](https://discord.gg/hjUhu33uAn)
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/AOSSIE-Org/SocialShareButton/ci.yml?branch=main&label=tests)](https://github.com/AOSSIE-Org/SocialShareButton/actions/workflows/ci.yml)
@@ -817,7 +817,7 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-GNU General Public License v3.0. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
+MIT License. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
 
 <div align="center">
 <br>
