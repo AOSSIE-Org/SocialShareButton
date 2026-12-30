@@ -375,4 +375,152 @@ describe("SocialShareButton QR extension", () => {
     expect(events.filter((e) => e.eventName === "social_share_error")).toHaveLength(1);
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("code length overflow"));
   });
+
+  it("re-renders an open QR panel after SPA navigation", async () => {
+    const originalUrl = window.location.href;
+    installFakeQrcode();
+    const btn = create({ url: "" });
+    btn.openModal();
+    btn.share("qrcode");
+    await flushPromises();
+
+    try {
+      window.history.pushState({}, "", "/next-page");
+      SocialShareButton.updateCurrentPage();
+      expect(encodedUrls.at(-1)).toBe(window.location.href);
+      expect(btn.modal.querySelectorAll(".social-share-qr-panel")).toHaveLength(1);
+    } finally {
+      window.history.replaceState({}, "", originalUrl);
+    }
+  });
+
+  it("falls back to the default QR texts when labels are empty", async () => {
+    installFakeQrcode();
+    const btn = create({ labels: { qrScanTitle: "", qrDownload: "" } });
+    btn.openModal();
+    btn.share("qrcode");
+    await flushPromises();
+
+    const texts = () => {
+      const panel = btn.modal.querySelector(".social-share-qr-panel");
+      return [panel.querySelector("h4"), panel.querySelector("button")].map((el) => el.textContent);
+    };
+    expect(texts()).toEqual(["Scan QR Code", "Download QR"]);
+    btn.updateOptions({ labels: { qrScanTitle: "Scan me", qrDownload: "Save" } });
+    expect(texts()).toEqual(["Scan me", "Save"]);
+    btn.updateOptions({ labels: { qrScanTitle: "", qrDownload: "" } });
+    expect(texts()).toEqual(["Scan QR Code", "Download QR"]);
+  });
+
+  it("keeps the open panel when the QR button is clicked again for the same URL", async () => {
+    installFakeQrcode();
+    const btn = create();
+    btn.openModal();
+    btn.share("qrcode");
+    await flushPromises();
+    const panel = btn.modal.querySelector(".social-share-qr-panel");
+    btn.share("qrcode");
+    await flushPromises();
+
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBe(panel);
+    expect(encodedUrls).toHaveLength(1);
+  });
+
+  it("loads the generator once for two instances and renders both", async () => {
+    const second = document.createElement("div");
+    document.body.appendChild(second);
+    const buttons = [create(), create({ container: second })];
+    for (const btn of buttons) {
+      btn.openModal();
+      btn.share("qrcode");
+    }
+    const scripts = document.head.querySelectorAll('script[src*="qrcode-generator"]');
+    expect(scripts).toHaveLength(1);
+
+    installFakeQrcode();
+    scripts[0].onload();
+    await flushPromises();
+    for (const btn of buttons) {
+      expect(btn.modal.querySelectorAll(".social-share-qr-panel")).toHaveLength(1);
+    }
+  });
+
+  it("stays silent when the CDN load fails after the modal was closed", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e.eventName) });
+    btn.openModal();
+    btn.share("qrcode");
+    btn.closeModal();
+    document.head.querySelector('script[src*="qrcode-generator"]').onerror();
+    await flushPromises();
+    expect(events).not.toContain("social_share_error");
+  });
+
+  it("ignores QR calls on a destroyed instance", () => {
+    installFakeQrcode();
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e.eventName) });
+    btn.destroy();
+    btn.share("qrcode");
+    expect(btn.renderQRPanel()).toBe(false);
+    expect(events).toEqual([]);
+    expect(encodedUrls).toEqual([]);
+  });
+
+  it("removes the panel when the URL is not a string or the generator is gone", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    installFakeQrcode();
+    const btn = create();
+    const showPanel = async () => {
+      btn.updateOptions({ url: "https://example.org/page-a" });
+      btn.share("qrcode");
+      await flushPromises();
+      expect(btn.modal.querySelector(".social-share-qr-panel")).not.toBeNull();
+    };
+    btn.openModal();
+
+    await showPanel();
+    btn.updateOptions({ url: null });
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+    expect(btn.renderQRPanel()).toBe(false);
+
+    await showPanel();
+    delete window.qrcode;
+    btn.updateOptions({ url: "https://example.org/page-b" });
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+    expect(btn.renderQRPanel()).toBe(false);
+  });
+
+  it("reports errors that are thrown as plain strings", async () => {
+    // qrcode-generator throws strings, not Error objects
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    window.qrcode = () => {
+      throw "code length overflow. (4000>2331)";
+    };
+    const events = [];
+    const btn = create({ onAnalytics: (e) => events.push(e.eventName) });
+    btn.openModal();
+    btn.share("qrcode");
+    await flushPromises();
+    expect(events).toContain("social_share_error");
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("(4000>2331)"));
+  });
+
+  it("does not leave the QR button disabled when onAnalytics closes the modal", async () => {
+    installFakeQrcode();
+    const btn = create({
+      onAnalytics: (payload) => {
+        if (payload.eventName === "social_share_click") btn.closeModal();
+      },
+    });
+    btn.openModal();
+    btn.share("qrcode");
+    await flushPromises();
+
+    const qrBtn = btn.modal.querySelector('[data-platform="qrcode"]');
+    expect(qrBtn.disabled).toBe(false);
+    expect(qrBtn.hasAttribute("aria-busy")).toBe(false);
+    expect(btn.modal.querySelector(".social-share-qr-panel")).toBeNull();
+  });
 });

@@ -26,6 +26,7 @@ A change to `src/` can break the website, so run its tests and build as well.
 - Import the file for its side effect, then use the global it sets:
   - `social-share-button.js` sets `window.SocialShareButton`.
   - `social-share-analytics.js` sets `window.SocialShareAnalytics`.
+  - `social-share-button-qr.js` sets no global. Import it after `social-share-button.js`, which it patches.
 - `tests/social-share-button.test.js` turns on fake timers in `beforeEach` and restores real ones in `afterEach`. In a new file that needs them, do the same with `vi.useFakeTimers()` and `vi.useRealTimers()`. Otherwise, advancing timers throws an error.
 - With fake timers on, advance them for opening (10 ms), closing (200 ms), copy feedback (2 s), route changes (50 ms) and auto-init (10 ms).
 - For auto-init and container removal, use `await vi.advanceTimersByTimeAsync(20)`. The synchronous version does not let the DOM observer run.
@@ -34,7 +35,7 @@ A change to `src/` can break the website, so run its tests and build as well.
 
 ## What the coverage gate does not cover
 
-Coverage measures only `social-share-button.js` and `social-share-analytics.js`. The wrappers, the QR extension and the CSS can break while CI stays green, so test changes to them by hand, in a real app for the wrappers. Say in the PR what you tested.
+Coverage measures only `social-share-button.js`, `social-share-analytics.js` and `social-share-button-qr.js`. The wrappers and the CSS can break while CI stays green, so test changes to them by hand, in a real app for the wrappers. Say in the PR what you tested.
 
 ## Manual check
 
