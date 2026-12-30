@@ -71,7 +71,6 @@
     },
     "analytics": {
       "title": "Privacy-first analytics",
-      "gtmLabel": "Google Tag Manager",
       "description": "The library never sends data anywhere. It emits share events you can forward to Google Analytics, Google Tag Manager, Mixpanel, Segment, Plausible or PostHog."
     }
   },

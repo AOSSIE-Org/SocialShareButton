@@ -147,8 +147,10 @@ new SocialShareButton({
   analyticsPlugins: [new GoogleTagManagerAdapter()],
 });
 
-// Calls: dataLayer.push({ event: payload.eventName, platform, url, ... })
+// Calls: dataLayer.push({ event: payload.eventName, social_share: { platform, url, ... } })
 ```
+
+In GTM, add a Custom Event trigger for an event such as `social_share_click`, and read the values with Data Layer Variables such as `social_share.platform` and `social_share.url`.
 
 Custom data layer global (optional):
 

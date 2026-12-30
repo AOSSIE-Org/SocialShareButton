@@ -4,15 +4,15 @@ This guide covers the library in `src/`. For the website's architecture (routing
 
 ## Layers
 
-| File                                         | Role                                                                   | Depends on                                            |
-| -------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
-| `src/social-share-button.js`                 | Core class: options, DOM, share URLs, modal, events, auto-init         | Nothing                                               |
-| `src/social-share-button.css`                | Button, modal, dark/light themes, responsive rules                     | Class names set by the core                           |
-| `src/social-share-analytics.js`              | Optional adapters (GA4, Mixpanel, Segment, Plausible, PostHog, custom) | The payload emitted by the core                       |
-| `src/social-share-button-qr.js`              | Optional QR extension; patches methods on the core's prototype         | The core, plus `qrcode-generator` loaded on first use |
-| `src/social-share-button-{react,preact}.jsx` | Optional wrappers                                                      | The framework, plus `window.SocialShareButton`        |
-| `src/social-share-button-qwik.tsx`           | Optional wrapper                                                       | The framework, plus `window.SocialShareButton`        |
-| `src/*.mjs`                                  | npm entry points for `import`; they only re-export the `.js` files     | The matching `.js` file                               |
+| File                                         | Role                                                                                       | Depends on                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `src/social-share-button.js`                 | Core class: options, DOM, share URLs, modal, events, auto-init                             | Nothing                                               |
+| `src/social-share-button.css`                | Button, modal, dark/light themes, responsive rules                                         | Class names set by the core                           |
+| `src/social-share-analytics.js`              | Optional adapters (GA4, Google Tag Manager, Mixpanel, Segment, Plausible, PostHog, custom) | The payload emitted by the core                       |
+| `src/social-share-button-qr.js`              | Optional QR extension; patches methods on the core's prototype                             | The core, plus `qrcode-generator` loaded on first use |
+| `src/social-share-button-{react,preact}.jsx` | Optional wrappers                                                                          | The framework, plus `window.SocialShareButton`        |
+| `src/social-share-button-qwik.tsx`           | Optional wrapper                                                                           | The framework, plus `window.SocialShareButton`        |
+| `src/*.mjs`                                  | npm entry points for `import`; they only re-export the `.js` files                         | The matching `.js` file                               |
 
 Dependencies point one way: wrappers and extensions know about the core, and the core never knows about them. Framework-specific behavior belongs in a wrapper.
 

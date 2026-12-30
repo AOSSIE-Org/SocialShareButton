@@ -147,6 +147,11 @@ class GoogleAnalyticsAdapter extends SocialShareAnalyticsPlugin {
 // Google Tag Manager (GTM)
 // Requires: window.dataLayer (or custom dataLayerName) initialized by the host.
 // Docs: https://developers.google.com/tag-platform/tag-manager/datalayer
+//
+// Data layer keys are shared by the whole page, and a push overwrites a key that
+// already exists. Everything is therefore under one `social_share` key, so that a
+// share cannot replace the site's own `title` or `url`. In GTM, read the values
+// with Data Layer Variables such as `social_share.platform`.
 // -----------------------------------------------------------------------------
 class GoogleTagManagerAdapter extends SocialShareAnalyticsPlugin {
   /**
@@ -172,13 +177,16 @@ class GoogleTagManagerAdapter extends SocialShareAnalyticsPlugin {
     }
     dataLayer.push({
       event: payload.eventName,
-      platform: payload.platform,
-      url: payload.url,
-      title: payload.title,
-      interaction_type: payload.interactionType,
-      component_id: payload.componentId,
-      timestamp: payload.timestamp,
-      error_message: payload.errorMessage || null,
+      social_share: {
+        platform: payload.platform,
+        url: payload.url,
+        title: payload.title,
+        interaction_type: payload.interactionType,
+        component_id: payload.componentId,
+        timestamp: payload.timestamp,
+        // Always set: GTM keeps the last value, so a missing key would repeat an old error
+        error_message: payload.errorMessage || null,
+      },
     });
   }
 }

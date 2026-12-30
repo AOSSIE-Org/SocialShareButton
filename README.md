@@ -738,6 +738,8 @@ new SocialShareButton({
 });
 ```
 
+In Google Tag Manager, trigger on an event such as `social_share_click`, and read the values with Data Layer Variables such as `social_share.platform`.
+
 For anything else, listen for the event:
 
 ```js

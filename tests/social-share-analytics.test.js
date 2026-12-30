@@ -66,15 +66,29 @@ describe("analytics adapters", () => {
     expect(window.dataLayer).toEqual([
       {
         event: "social_share_click",
-        platform: "linkedin",
-        url: "https://example.org",
-        title: "Example",
-        interaction_type: "share",
-        component_id: "hero",
-        timestamp: 1700000000000,
-        error_message: null,
+        social_share: {
+          platform: "linkedin",
+          url: "https://example.org",
+          title: "Example",
+          interaction_type: "share",
+          component_id: "hero",
+          timestamp: 1700000000000,
+          error_message: null,
+        },
       },
     ]);
+  });
+
+  it("GoogleTagManagerAdapter does not overwrite the site's own data layer values", () => {
+    window.dataLayer = [{ title: "Site title", url: "/pricing", platform: "web" }];
+    new A.GoogleTagManagerAdapter().track(payload);
+    // GTM merges the pushes into one set of values, and later keys replace earlier ones
+    expect(Object.assign({}, ...window.dataLayer)).toMatchObject({
+      title: "Site title",
+      url: "/pricing",
+      platform: "web",
+      social_share: { platform: "linkedin" },
+    });
   });
 
   it("GoogleTagManagerAdapter clears error_message on subsequent non-error events", () => {
@@ -82,8 +96,8 @@ describe("analytics adapters", () => {
     const adapter = new A.GoogleTagManagerAdapter();
     adapter.track({ ...payload, eventName: "social_share_error", errorMessage: "boom" });
     adapter.track({ ...payload, eventName: "social_share_success" });
-    expect(window.dataLayer[0].error_message).toBe("boom");
-    expect(window.dataLayer[1].error_message).toBeNull();
+    expect(window.dataLayer[0].social_share.error_message).toBe("boom");
+    expect(window.dataLayer[1].social_share.error_message).toBeNull();
   });
 
   it("GoogleTagManagerAdapter supports custom dataLayerName, blank fallback, and errorMessage", () => {
@@ -95,7 +109,7 @@ describe("analytics adapters", () => {
     expect(window.customDataLayer).toHaveLength(1);
     expect(window.customDataLayer[0]).toMatchObject({
       event: "social_share_click",
-      error_message: "boom",
+      social_share: { error_message: "boom" },
     });
 
     window.dataLayer = [];

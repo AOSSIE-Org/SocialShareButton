@@ -71,7 +71,6 @@
     },
     "analytics": {
       "title": "प्राइवेसी-फ़र्स्ट एनालिटिक्स",
-      "gtmLabel": "Google Tag Manager",
       "description": "लाइब्रेरी कभी कोई डेटा नहीं भेजती। यह शेयर इवेंट देती है जिन्हें आप Google Analytics, Google Tag Manager, Mixpanel, Segment, Plausible या PostHog पर भेज सकते हैं।"
     }
   },
