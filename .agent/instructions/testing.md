@@ -32,6 +32,7 @@ A change to `src/` can break the website, so run its tests and build as well.
 - With fake timers on, advance them for opening (10 ms), closing (200 ms), copy feedback (2 s), route changes (50 ms) and auto-init (10 ms).
 - For auto-init and container removal, use `await vi.advanceTimersByTimeAsync(20)`. The synchronous version does not let the DOM observer run.
 - Test that untrusted text stays text, and that values survive URL encoding.
+- `tests/social-share-button-wrappers.test.js` runs the same tests against the React and Preact wrappers, with the real library. Add wrapper behavior there, so that both stay the same.
 - For a bug fix, add a test that fails without the fix.
 
 ## Writing website tests
@@ -43,7 +44,7 @@ A change to `src/` can break the website, so run its tests and build as well.
 
 ## What the coverage gate does not cover
 
-Coverage measures only `social-share-button.js`, `social-share-analytics.js` and `social-share-button-qr.js`. The wrappers and the CSS can break while CI stays green, so test changes to them by hand, in a real app for the wrappers. Say in the PR what you tested.
+The Qwik wrapper and the CSS have no tests, so they can break while CI stays green. The Qwik wrapper only runs after Qwik's own compiler, which the library tests do not use. Test changes to both by hand, in a real app for the wrapper, and say in the PR what you tested.
 
 ## Manual check
 
