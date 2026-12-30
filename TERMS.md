@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated:** 1 November 2026
+**Last updated:** 30 December 2026
 
 ## Introduction
 
@@ -12,7 +12,7 @@ The Library is the Social Share Button package (npm `@aossie-org/social-share-bu
 
 ## Open-Source License
 
-The source code of the Library and the Website is published at [AOSSIE-Org/SocialShareButton](https://github.com/AOSSIE-Org/SocialShareButton) under the GPL-3.0 license. Your rights to use, copy, modify and distribute the source code are set by that license, and nothing in these Terms limits them.
+The source code of the Library and the Website is published at [AOSSIE-Org/SocialShareButton](https://github.com/AOSSIE-Org/SocialShareButton) under the MIT license. Your rights to use, copy, modify and distribute the source code are set by that license, and nothing in these Terms limits them.
 
 ## Acceptable Use
 

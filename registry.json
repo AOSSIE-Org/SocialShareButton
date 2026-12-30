@@ -18,7 +18,7 @@
           "type": "registry:component"
         }
       ],
-      "docs": "Add <ShareButton /> to a page. Options: https://github.com/AOSSIE-Org/SocialShareButton#shadcnui. This component and the library are licensed under GPL-3.0."
+      "docs": "Add <ShareButton /> to a page. Options: https://github.com/AOSSIE-Org/SocialShareButton#shadcnui. This component and the library are licensed under MIT."
     }
   ]
 }

@@ -172,7 +172,7 @@
       },
       "source": {
         "label": "ओपन सोर्स",
-        "us": "हाँ, GPL-3.0",
+        "us": "हाँ, MIT",
         "them": "कभी-कभार"
       }
     }
@@ -241,7 +241,7 @@
     "items": {
       "free": {
         "question": "क्या सोशल शेयर बटन मुफ़्त है?",
-        "answer": "हां। यह GNU General Public License v3.0 के तहत ओपन सोर्स है और AOSSIE समुदाय द्वारा मेंटेन किया जाता है।"
+        "answer": "हां। यह MIT License के तहत ओपन सोर्स है और AOSSIE समुदाय द्वारा मेंटेन किया जाता है।"
       },
       "privacy": {
         "question": "क्या यह मेरे विज़िटर्स को ट्रैक करता है?",
@@ -295,7 +295,7 @@
     "x": "X (Twitter)",
     "linkedin": "LinkedIn",
     "youtube": "YouTube",
-    "license": "GNU GPL v3.0 के तहत जारी।",
+    "license": "MIT License के तहत जारी।",
     "copyright": "© {year} AOSSIE। सर्वाधिकार सुरक्षित।",
     "aossieLogo": "AOSSIE लोगो",
     "stabilityNexusLogo": "Stability Nexus लोगो",

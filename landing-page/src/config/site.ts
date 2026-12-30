@@ -15,7 +15,7 @@ export const docsUrl = `${repoUrl}#readme`;
 export const npmPackage = "@aossie-org/social-share-button";
 export const npmUrl = `https://www.npmjs.com/package/${npmPackage}`;
 export const cdnBase = `https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v${libraryVersion}/src`;
-export const licenseUrl = "https://www.gnu.org/licenses/gpl-3.0.html";
+export const licenseUrl = "https://opensource.org/license/mit";
 
 /** AOSSIE, the organization behind the project, and its sponsor Stability Nexus. */
 export const aossieUrl = "https://aossie.org";

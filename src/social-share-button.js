@@ -1,7 +1,7 @@
 /**
  * SocialShareButton - A lightweight, customizable social sharing component
  * @version 1.2.0
- * @license GPL-3.0
+ * @license MIT
  */
 
 /** Analytics event schema version. Increment when the payload shape changes. */
