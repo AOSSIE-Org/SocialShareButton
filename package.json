@@ -1,14 +1,40 @@
 {
   "name": "@aossie-org/social-share-button",
-  "version": "1.0.4",
+  "version": "1.2.0",
   "description": "Lightweight social sharing component for web applications",
-  "main": "src/social-share-button.js",
-  "types": "src/index.d.ts",
+  "main": "./src/social-share-button.js",
+  "module": "./src/social-share-button.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./src/social-share-button.mjs",
+      "require": "./src/social-share-button.js",
+      "default": "./src/social-share-button.mjs"
+    },
+    "./analytics": {
+      "import": "./src/social-share-analytics.mjs",
+      "require": "./src/social-share-analytics.js",
+      "default": "./src/social-share-analytics.mjs"
+    },
+    "./qr": "./src/social-share-button-qr.js",
+    "./react": "./src/social-share-button-react.jsx",
+    "./preact": "./src/social-share-button-preact.jsx",
+    "./qwik": "./src/social-share-button-qwik.tsx",
+    "./css": "./src/social-share-button.css",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
   "files": [
+    "src/package.json",
     "src/social-share-button.js",
+    "src/social-share-button.mjs",
     "src/social-share-button.css",
     "src/social-share-button-react.jsx",
+    "src/social-share-button-preact.jsx",
+    "src/social-share-button-qwik.tsx",
+    "src/social-share-button-qr.js",
     "src/social-share-analytics.js",
+    "src/social-share-analytics.mjs",
     "src/social-share-button.d.ts",
     "src/social-share-button-react.d.ts",
     "src/social-share-analytics.d.ts",
@@ -19,6 +45,8 @@
   "scripts": {
     "format": "prettier --write \"**/*.{js,jsx,json,css,md,html,ts}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,json,css,md,html,ts}\"",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:types": "tsc --noEmit"
   },
   "repository": {
@@ -39,16 +67,24 @@
     "linkedin"
   ],
   "author": "AOSSIE",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/AOSSIE-Org/SocialShareButton/issues"
   },
   "homepage": "https://github.com/AOSSIE-Org/SocialShareButton#readme",
   "devDependencies": {
+    "@builder.io/qwik": "^1.20.5",
     "@types/node": "^26.6.3",
     "@types/react": "^19.3.0",
+    "@vitest/coverage-v8": "3.2.7",
+    "fast-check": "^4.10.2",
+    "jsdom": "^31.0.0",
+    "preact": "^10.28.4",
     "prettier": "^3.2.4",
-    "typescript": "^7.0.2"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "3.2.7"
   },
   "type": "module",
   "packageManager": "pnpm@10.26.1+sha512.664074abc367d2c9324fdc18037097ce0a8f126034160f709928e9e9f95d98714347044e5c3164d65bd5da6c59c6be362b107546292a8eecb7999196e5ce58fa"

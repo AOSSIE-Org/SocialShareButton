@@ -7,17 +7,22 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   seo-and-crawl-audit:
     runs-on: ubuntu-latest
+    outputs:
+      lighthouse-manifest: ${{ steps.lighthouse-scores.outputs.manifest }}
     steps:
       - name: Checkout Code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '20'
 
@@ -26,9 +31,9 @@ jobs:
         id: set-url
         run: |
           if [ "${{ github.event_name }}" == "pull_request" ]; then
-            echo "AUDIT_URL=http://localhost:3000" >> $GITHUB_ENV
+            echo "AUDIT_URL=http://localhost:3000" >> "$GITHUB_ENV"
           else
-            echo "AUDIT_URL=https://social-share-button.aossie.org/" >> $GITHUB_ENV
+            echo "AUDIT_URL=https://social-share-button.aossie.org/" >> "$GITHUB_ENV"
           fi
 
       # Build and serve the landing page locally so PR audits test the PR's own code
@@ -48,12 +53,23 @@ jobs:
       - name: Install Link Checker
         run: pip install linkchecker
 
+      # On PRs, canonical/hreflang URLs point at production, which does not
+      # have the PR's new pages yet, so skip the production domain there.
+      # The header's version badge links to this repo's release tag, which a
+      # VERSION bump only creates on merge, so skip those tag links too.
       - name: Audit Broken Links and Images
-        run: linkchecker "${{ env.AUDIT_URL }}" --check-extern --no-warnings
+        run: |
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            linkchecker "${{ env.AUDIT_URL }}" --check-extern --no-warnings \
+              --ignore-url '^https://social-share-button\.aossie\.org(/|$)' \
+              --ignore-url '^https://github\.com/AOSSIE-Org/SocialShareButton/releases/tag/'
+          else
+            linkchecker "${{ env.AUDIT_URL }}" --check-extern --no-warnings
+          fi
 
       # 2. RUN LIGHTHOUSE SEO + PERFORMANCE + ACCESSIBILITY AUDIT (no API key needed)
       - name: Run Lighthouse Audit
-        uses: treosh/lighthouse-ci-action@0d716cfc9995b090bb89fe8f531fc3c133ec89ef # v11
+        uses: treosh/lighthouse-ci-action@72f881228236981b625ed765b928efb1786a1f55 # v11
         with:
           urls: |
             ${{ env.AUDIT_URL }}
@@ -61,17 +77,10 @@ jobs:
           uploadArtifacts: true
           temporaryPublicStorage: true
 
-      - name: Generate Lighthouse Badges
-        run: node scripts/generate-badges.cjs
-
-      - name: Commit and Push Badges
-        if: github.event_name != 'pull_request'
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add badges/
-          git commit -m "docs: update Lighthouse badges" || echo "No changes to commit"
-          git push
+      # Hand the scores to the update-badges job below
+      - name: Export Lighthouse scores
+        id: lighthouse-scores
+        run: jq -r '"manifest=" + tojson' .lighthouseci/manifest.json >> "$GITHUB_OUTPUT"
 
       # 3. ADVANCED VERIFICATIONS (Canonical, Schema, Robots.txt)
       - name: Set up Python for Advanced Custom Scans
@@ -145,3 +154,44 @@ jobs:
 
           print("✅ All advanced landing page validations passed successfully!")
           EOF
+
+  # A separate job, so that the third-party code in the audit never runs with a
+  # write token and a badge failure cannot skip the validations above.
+  # A push made with GITHUB_TOKEN does not trigger workflows, so this cannot loop.
+  update-badges:
+    needs: seo-and-crawl-audit
+    if: github.repository_owner == 'AOSSIE-Org' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # One at a time, so that quick successive merges do not reject each other's push
+    concurrency:
+      group: update-badges
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Generate Lighthouse Badges
+        env:
+          LIGHTHOUSE_MANIFEST: ${{ needs.seo-and-crawl-audit.outputs.lighthouse-manifest }}
+        run: |
+          mkdir -p .lighthouseci
+          printf '%s' "$LIGHTHOUSE_MANIFEST" > .lighthouseci/manifest.json
+          node scripts/generate-badges.cjs
+
+      - name: Commit and Push Badges
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git add badges/
+          if git diff --cached --quiet; then
+            echo "Badges are already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: update Lighthouse badges"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main

@@ -4,6 +4,11 @@
 # Uses glob pattern syntax similar to .gitignore
 # Note: This file itself cannot be synced - any template changes will be restored automatically
 
+# Nothing is synced from the template for now: this pattern matches every file.
+# To sync one file again, add a line with its path prefixed by :! (for example :!SECURITY.md).
+# To sync everything except the files below, remove this pattern.
+*
+
 # Repository-specific files that should not be synced
 README.md
 LICENSE

@@ -1,11 +1,38 @@
 /**
  * SocialShareButton - A lightweight, customizable social sharing component
- * @version 1.0.4
- * @license GPL-3.0
+ * @version 1.2.0
+ * @license MIT
  */
 
 /** Analytics event schema version. Increment when the payload shape changes. */
 const ANALYTICS_SCHEMA_VERSION = "1.0";
+
+/** Modal positions with matching CSS; anything else falls back to "center". */
+const SAFE_MODAL_POSITIONS = ["center", "bottom"];
+
+/** Most icons that fit beside the copy button in the preview modal; more get a row of their own. */
+const PREVIEW_INLINE_PLATFORMS = 6;
+
+/** Removed from a cloned preview: content that would run, play or create another share button. */
+const PREVIEW_UNSAFE_SELECTOR =
+  "script, iframe, object, embed, audio, video, .social-share-btn, .social-share-modal-overlay, [data-social-share]";
+
+/** Built-in UI text. Pass `labels` to translate any of it; missing keys keep these defaults. */
+const DEFAULT_LABELS = {
+  share: "Share",
+  close: "Close",
+  copy: "Copy",
+  copied: "Copied!",
+  copyFailed: "Failed",
+  urlLabel: "URL to share",
+  qrcode: "QR Code",
+  qrScanTitle: "Scan QR Code",
+  qrDownload: "Download QR",
+  linkTitle: "Share this link",
+};
+
+/** Default that reads better in the preview modal, where the copy button stands apart from the link. */
+const PREVIEW_LABELS = { copy: "Copy link" };
 
 class SocialShareButton {
   constructor(options = {}) {
@@ -34,6 +61,11 @@ class SocialShareButton {
       ],
       theme: options.theme || "dark",
       buttonText: options.buttonText || "Share",
+      labels: {
+        ...DEFAULT_LABELS,
+        ...(options.modalStyle === "preview" ? PREVIEW_LABELS : {}),
+        ...options.labels,
+      },
       customClass: options.customClass || "",
       buttonColor: options.buttonColor || "",
       buttonHoverColor: options.buttonHoverColor || "",
@@ -43,6 +75,8 @@ class SocialShareButton {
       showButton: options.showButton !== false,
       buttonStyle: options.buttonStyle || "default",
       modalPosition: options.modalPosition || "center",
+      modalStyle: options.modalStyle || "default", // "preview" shows what is being shared
+      preview: { ...options.preview }, // { text, image, element }, used by the preview modal
       // Analytics — the library emits events but never collects or sends data itself.
       // Website owners wire up their own analytics tools via these options.
       analytics: options.analytics !== false, // set to false to disable all event emission
@@ -55,6 +89,8 @@ class SocialShareButton {
     this.isModalOpen = false;
     this.modal = null;
     this.button = null;
+    this.previewCard = null; // Set only when the modal was created with modalStyle "preview"
+    this.returnFocusTo = null; // Element to focus again when the preview modal closes
     this.customColorMouseEnterHandler = null;
     this.customColorMouseLeaveHandler = null;
     this.handleKeydown = null;
@@ -103,13 +139,16 @@ class SocialShareButton {
   createButton() {
     const button = document.createElement("button");
     button.className = `social-share-btn ${this.options.buttonStyle} ${this.options.customClass}`;
-    button.setAttribute("aria-label", "Share");
+    button.setAttribute("aria-label", this.options.labels.share);
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="share-icon">
         <path d="M18 16.08C17.24 16.08 16.56 16.38 16.04 16.85L8.91 12.7C8.96 12.47 9 12.24 9 12C9 11.76 8.96 11.53 8.91 11.3L15.96 7.19C16.5 7.69 17.21 8 18 8C19.66 8 21 6.66 21 5C21 3.34 19.66 2 18 2C16.34 2 15 3.34 15 5C15 5.24 15.04 5.47 15.09 5.7L8.04 9.81C7.5 9.31 6.79 9 6 9C4.34 9 3 10.34 3 12C3 13.66 4.34 15 6 15C6.79 15 7.5 14.69 8.04 14.19L15.16 18.35C15.11 18.56 15.08 18.78 15.08 19C15.08 20.61 16.39 21.92 18 21.92C19.61 21.92 20.92 20.61 20.92 19C20.92 17.39 19.61 16.08 18 16.08Z" fill="currentColor"/>
       </svg>
-      <span>${this.options.buttonText}</span>
     `;
+    // buttonText can come from data-button-text or user content, so it is set as text, never parsed as HTML
+    const label = document.createElement("span");
+    label.textContent = this.options.buttonText;
+    button.appendChild(label);
 
     this.button = button;
     if (this._containerEl) {
@@ -120,11 +159,18 @@ class SocialShareButton {
     const modal = document.createElement("div");
     modal.className = `social-share-modal-overlay ${this.options.theme}`;
     modal.style.display = "none";
-    modal.innerHTML = `
-      <div class="social-share-modal-content ${this.options.modalPosition}">
+    // modalPosition is interpolated into markup, so only known positions are accepted
+    const modalPosition = SAFE_MODAL_POSITIONS.includes(this.options.modalPosition)
+      ? this.options.modalPosition
+      : "center";
+    const isPreview = this.options.modalStyle === "preview";
+    modal.innerHTML = isPreview
+      ? this._getPreviewModalHTML()
+      : `
+      <div class="social-share-modal-content ${modalPosition}">
         <div class="social-share-modal-header">
-          <h3>Share</h3>
-          <button class="social-share-modal-close" aria-label="Close">✕</button>
+          <h3></h3>
+          <button class="social-share-modal-close">✕</button>
         </div>
         <div class="social-share-platforms">
           ${this.getPlatformsHTML()}
@@ -132,7 +178,7 @@ class SocialShareButton {
         <div class="social-share-link-container">
           <div class="social-share-link-input">
           </div>
-          <button class="social-share-copy-btn">Copy</button>
+          <button class="social-share-copy-btn"></button>
         </div>
       </div>
     `;
@@ -142,11 +188,135 @@ class SocialShareButton {
     urlInput.type = "text";
     urlInput.value = this.options.url;
     urlInput.readOnly = true;
-    urlInput.setAttribute("aria-label", "URL to share");
     urlInputContainer.appendChild(urlInput);
 
+    if (isPreview) {
+      modal.classList.add("social-share-modal-preview");
+      if (modalPosition === "bottom") modal.classList.add("social-share-position-bottom");
+      this.previewCard = modal.querySelector(".social-share-preview");
+      const platformCount = modal.querySelectorAll(".social-share-platform-btn").length;
+      if (platformCount > PREVIEW_INLINE_PLATFORMS) {
+        modal.querySelector(".social-share-footer").classList.add("social-share-footer-stacked");
+      }
+    }
+
     this.modal = modal;
+    this._applyLabels();
     document.body.appendChild(modal);
+  }
+
+  /**
+   * Markup of the preview modal, without any option values. Its classes are all prefixed, because
+   * plain names such as "center" pick up the host page's own rules for them.
+   */
+  _getPreviewModalHTML() {
+    return `
+      <div class="social-share-modal-content" role="dialog" aria-modal="true" tabindex="-1">
+        <div class="social-share-modal-header">
+          <h3></h3>
+          <button class="social-share-modal-close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="social-share-preview" hidden></div>
+        <div class="social-share-link-container">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <div class="social-share-link-details">
+            <p class="social-share-link-title"></p>
+            <div class="social-share-link-input"></div>
+          </div>
+        </div>
+        <div class="social-share-footer">
+          <div class="social-share-platforms">${this.getPlatformsHTML()}</div>
+          <button class="social-share-copy-btn"></button>
+        </div>
+      </div>
+    `;
+  }
+
+  /** True when the shared URL is this page, so the page's own meta tags describe it. */
+  _sharesCurrentPage() {
+    if (this._dynamicUrl) return true;
+    const pageKey = (value) => {
+      try {
+        const { origin, pathname, search } = new URL(value, window.location.href);
+        return origin + pathname.replace(/\/$/, "") + search;
+      } catch (_err) {
+        return null;
+      }
+    };
+    const shared = pageKey(this.options.url);
+    if (shared === null) return false;
+    const canonical = document.querySelector('link[rel="canonical"]');
+    return (
+      shared === pageKey(window.location.href) ||
+      (canonical !== null && shared === pageKey(canonical.href))
+    );
+  }
+
+  /**
+   * Fills the preview card. Runs each time the modal opens, so the card shows the page as it is at
+   * that moment. The page's meta tags are used only when the page itself is being shared.
+   */
+  _renderPreview() {
+    const card = this.previewCard;
+    if (!card) return;
+    const { text, image, element } = this.options.preview;
+    const source = SocialShareButton._resolveContainer(element);
+    const useMeta = this._sharesCurrentPage();
+    const meta = (selector) => {
+      const tag = useMeta ? document.querySelector(selector) : null;
+      return (tag && tag.getAttribute("content")) || "";
+    };
+
+    const body = document.createElement("div");
+    body.className = "social-share-preview-body";
+    if (source) {
+      body.appendChild(source.cloneNode(true));
+      body.querySelectorAll(PREVIEW_UNSAFE_SELECTOR).forEach((node) => node.remove());
+      // Duplicate ids break lookups on the page, and duplicate names uncheck its radio buttons
+      body.querySelectorAll("[id], [name]").forEach((node) => {
+        node.removeAttribute("id");
+        node.removeAttribute("name");
+      });
+      // The copy is only a picture of the content: keep it out of the tab order and screen readers
+      body.setAttribute("inert", "");
+      body.setAttribute("aria-hidden", "true");
+    } else {
+      body.textContent =
+        text ||
+        this.options.description ||
+        meta('meta[property="og:description"]') ||
+        meta('meta[name="description"]');
+    }
+
+    card.textContent = "";
+    // The page's banner says nothing about custom content, so it only illustrates plain links
+    const hasCustomContent = Boolean(source || text);
+    const imageUrl =
+      image !== undefined ? image : hasCustomContent ? "" : meta('meta[property="og:image"]');
+    if (imageUrl) {
+      const img = document.createElement("img");
+      img.className = "social-share-preview-image";
+      img.alt = "";
+      img.addEventListener("error", () => {
+        img.remove();
+        card.hidden = card.childNodes.length === 0;
+        this._updatePreviewFade();
+      });
+      img.src = imageUrl;
+      card.appendChild(img);
+    }
+    if (body.childNodes.length > 0) card.appendChild(body);
+    card.hidden = card.childNodes.length === 0;
+    this._updatePreviewFade();
+  }
+
+  /** Fades the bottom edge of the card only while some of its content is cut off. */
+  _updatePreviewFade() {
+    const card = this.previewCard;
+    if (card)
+      card.classList.toggle("social-share-clipped", card.scrollHeight > card.clientHeight + 1);
   }
 
   getPlatformsHTML() {
@@ -196,15 +366,23 @@ class SocialShareButton {
         color: "#5865F2",
         icon: '<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 11.756 11.756 0 0 0-.617-1.25.077.077 0 0 0-.079-.037 19.736 19.736 0 0 0-4.885 1.515.069.069 0 0 0-.032.027C.533 9.048-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.419-2.157 2.419z"/>',
       },
+      qrcode: {
+        name: "QR Code",
+        color: "#000000",
+        icon: '<path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h-3v2h3v-2zm-3 2v2h-2v-2h2zm0 2h3v2h-3v-2zm-2 2v2h-2v-2h2zm4 0h3v2h-3v-2zm-2-4h2v2h-2v-2z"/>',
+      },
     };
 
     return this.options.platforms
       .filter((platform) => platforms[platform])
       .map((platform) => {
         const { name, color, icon } = platforms[platform];
+        // The preview modal shows neutral icons; its CSS brings in --platform-color on hover
+        const iconStyle =
+          this.options.modalStyle === "preview" ? "" : ` style="background-color: ${color}"`;
         return `
           <button class="social-share-platform-btn" data-platform="${platform}" style="--platform-color: ${color}">
-            <div class="social-share-platform-icon" style="background-color: ${color}">
+            <div class="social-share-platform-icon"${iconStyle}>
               <svg viewBox="0 0 24 24" fill="white">${icon}</svg>
             </div>
             <span>${name}</span>
@@ -333,10 +511,15 @@ class SocialShareButton {
     const inputSelectHandler = (e) => e.target.select();
     this.addEventListener(input, "click", inputSelectHandler);
 
+    // An image that loads late can change the preview's height. Load events do not bubble: capture.
+    this.addEventListener(this.previewCard, "load", () => this._updatePreviewFade(), true);
+
     // ESC key to close
     this.handleKeydown = (e) => {
       if (e.key === "Escape" && this.isModalOpen) {
         this.closeModal();
+      } else if (e.key === "Tab") {
+        this._keepFocusInPreview(e);
       }
     };
     if (typeof document !== "undefined") {
@@ -345,12 +528,43 @@ class SocialShareButton {
 
     this.eventsAttached = true; // Mark as attached
   }
+
+  /** The preview modal is an aria-modal dialog, so Tab must not leave it while it is open. */
+  _keepFocusInPreview(e) {
+    if (!this.previewCard) return;
+    // Every open modal hears the key, but only the one on top of the others may move the focus
+    const openModals = document.querySelectorAll(".social-share-modal-overlay.active");
+    if (openModals[openModals.length - 1] !== this.modal) return;
+    const dialog = this.modal.querySelector(".social-share-modal-content");
+    const focusable = [...dialog.querySelectorAll("button:not([disabled]), input")].filter(
+      (node) => !node.closest("[inert]")
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const current = document.activeElement;
+    const edge = e.shiftKey ? first : last;
+    if (current === edge || current === dialog || !dialog.contains(current)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  }
+
   openModal() {
     // Safety check: prevent errors if modal was destroyed
     if (!this.modal) return;
 
+    // Before the overlay is shown: an invalid preview option must not leave it covering the page
+    this._renderPreview();
+
     this.isModalOpen = true;
     this.modal.style.display = "flex";
+    if (this.previewCard) {
+      this._updatePreviewFade(); // Needs layout, so only now that the modal is displayed
+      if (!this.modal.contains(document.activeElement)) {
+        this.returnFocusTo = document.activeElement;
+      }
+      this.modal.querySelector(".social-share-modal-content").focus({ preventScroll: true });
+    }
     this._emit("social_share_popup_open", "popup_open");
 
     // Shared body overflow management: only increment counter if this instance doesn't already own the lock
@@ -391,6 +605,10 @@ class SocialShareButton {
     if (!this.modal) return; // Safety check
 
     this.modal.classList.remove("active");
+    if (this.returnFocusTo) {
+      this.returnFocusTo.focus({ preventScroll: true });
+      this.returnFocusTo = null;
+    }
     this._emit("social_share_popup_close", "popup_close");
 
     // Clear any pending animations (both open and close to prevent race conditions)
@@ -473,7 +691,7 @@ class SocialShareButton {
           // Guard against async callback after destroy
           if (this.isDestroyed) return;
 
-          copyBtn.textContent = "Copied!";
+          copyBtn.textContent = this.options.labels.copied;
           copyBtn.classList.add("copied");
           this._emit("social_share_copy", "copy");
 
@@ -489,7 +707,7 @@ class SocialShareButton {
           // Track feedback timeout to prevent callback after destroy
           this.feedbackTimeout = setTimeout(() => {
             if (this.isDestroyed || !copyBtn) return; // Safety check
-            copyBtn.textContent = "Copy";
+            copyBtn.textContent = this.options.labels.copy;
             copyBtn.classList.remove("copied");
             this.feedbackTimeout = null;
           }, 2000);
@@ -513,7 +731,7 @@ class SocialShareButton {
       input.setSelectionRange(0, 99999); // For mobile devices
       document.execCommand("copy");
 
-      copyBtn.textContent = "Copied!";
+      copyBtn.textContent = this.options.labels.copied;
       copyBtn.classList.add("copied");
       this._emit("social_share_copy", "copy");
 
@@ -529,12 +747,12 @@ class SocialShareButton {
       // Track feedback timeout to prevent callback after destroy
       this.feedbackTimeout = setTimeout(() => {
         if (this.isDestroyed || !copyBtn) return; // Safety check
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = this.options.labels.copy;
         copyBtn.classList.remove("copied");
         this.feedbackTimeout = null;
       }, 2000);
     } catch (_err) {
-      copyBtn.textContent = "Failed";
+      copyBtn.textContent = this.options.labels.copyFailed;
 
       // Clear any existing feedback timeout
       if (this.feedbackTimeout) {
@@ -544,7 +762,7 @@ class SocialShareButton {
       // Track feedback timeout to prevent callback after destroy
       this.feedbackTimeout = setTimeout(() => {
         if (this.isDestroyed || !copyBtn) return; // Safety check
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = this.options.labels.copy;
         this.feedbackTimeout = null;
       }, 2000);
     }
@@ -592,6 +810,14 @@ class SocialShareButton {
       this.button.parentNode.removeChild(this.button);
     }
     if (this.modal && this.modal.parentNode) {
+      // As closeModal() does, unless the focus is elsewhere or its old place is gone too
+      if (
+        this.returnFocusTo &&
+        this.returnFocusTo.isConnected &&
+        this.modal.contains(document.activeElement)
+      ) {
+        this.returnFocusTo.focus({ preventScroll: true });
+      }
       this.modal.parentNode.removeChild(this.modal);
     }
 
@@ -623,6 +849,8 @@ class SocialShareButton {
     // Clear references (makes destroy idempotent)
     this.button = null;
     this.modal = null;
+    this.previewCard = null;
+    this.returnFocusTo = null;
     this.isModalOpen = false;
     this.eventsAttached = false; // Reset re-entrancy guard
   }
@@ -631,15 +859,43 @@ class SocialShareButton {
     // External updates recompute dynamic flags, while internal SPA refreshes
     // preserve caller-supplied values to maintain the auto-update contract.
     if (!isInternalRefresh) {
-      if (options.url !== undefined) {
+      options = { ...options };
+      // An explicit `undefined` means "not set", as in the constructor: share the current page again
+      if ("url" in options) {
         this._dynamicUrl = !options.url;
+        if (options.url === undefined) {
+          options.url = typeof window !== "undefined" ? window.location.href : "";
+        }
       }
-      if (options.title !== undefined) {
+      if ("title" in options) {
         this._dynamicTitle = !options.title;
+        if (options.title === undefined) {
+          options.title = typeof document !== "undefined" ? document.title : "";
+        }
       }
     }
 
-    this.options = { ...this.options, ...options };
+    const labels = options.labels
+      ? { ...this.options.labels, ...options.labels }
+      : this.options.labels;
+    // A copy, so that a caller changing its own object still counts as a change below
+    const preview = "preview" in options ? { ...options.preview } : this.options.preview;
+    const previous = this.options;
+    this.options = { ...this.options, ...options, labels, preview };
+    if (options.labels) this._applyLabels();
+
+    if (this.previewCard) {
+      this._applyHeading();
+      // Wrappers call this on every render, so redraw an open preview only for a real change
+      const changed = (before, after, keys) => keys.some((key) => before[key] !== after[key]);
+      if (
+        this.isModalOpen &&
+        (changed(previous, this.options, ["url", "description"]) ||
+          changed(previous.preview, preview, ["text", "image", "element"]))
+      ) {
+        this._renderPreview();
+      }
+    }
 
     // Update URL in modal if it exists
     if (this.modal) {
@@ -653,6 +909,37 @@ class SocialShareButton {
     if ("buttonColor" in options || "buttonHoverColor" in options) {
       this.applyCustomColors();
     }
+  }
+
+  /** Puts the (possibly translated) labels on the button and modal. Text is never parsed as HTML. */
+  _applyLabels() {
+    const { labels } = this.options;
+    if (this.button) this.button.setAttribute("aria-label", labels.share);
+    if (!this.modal) return;
+    this._applyHeading();
+    this.modal.querySelector(".social-share-modal-close").setAttribute("aria-label", labels.close);
+    this.modal.querySelector(".social-share-copy-btn").textContent = labels.copy;
+    this.modal
+      .querySelector(".social-share-link-input input")
+      .setAttribute("aria-label", labels.urlLabel);
+    const qrSpan = this.modal.querySelector(
+      '.social-share-platform-btn[data-platform="qrcode"] span'
+    );
+    if (qrSpan) {
+      qrSpan.textContent = labels.qrcode || "QR Code";
+    }
+  }
+
+  /** The default modal is headed "Share"; the preview modal is headed by what is being shared. */
+  _applyHeading() {
+    const { labels, title } = this.options;
+    const heading = this.modal.querySelector(".social-share-modal-header h3");
+    heading.textContent = (this.previewCard && title) || labels.share;
+    if (!this.previewCard) return;
+    this.modal
+      .querySelector(".social-share-modal-content")
+      .setAttribute("aria-label", title ? `${labels.share}: ${title}` : labels.share);
+    this.modal.querySelector(".social-share-link-title").textContent = labels.linkTitle;
   }
 
   applyCustomColors() {
@@ -914,6 +1201,7 @@ SocialShareButton.instances = new Set();
       buttonHoverColor: "data-button-hover-color",
       buttonStyle: "data-button-style",
       modalPosition: "data-modal-position",
+      modalStyle: "data-modal-style",
     };
 
     for (const [key, attr] of Object.entries(attrs)) {
@@ -937,6 +1225,11 @@ SocialShareButton.instances = new Set();
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
+    }
+
+    for (const key of ["text", "image", "element"]) {
+      const value = element.getAttribute(`data-preview-${key}`);
+      if (value !== null) options.preview = { ...options.preview, [key]: value };
     }
 
     if (element.hasAttribute("data-show-button")) {

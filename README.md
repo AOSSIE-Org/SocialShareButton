@@ -1,143 +1,114 @@
-# <!-- Don't delete it -->
-
-<div name="readme-top"></div>
-
-> ⚠️ **IMPORTANT**
->
-> All project discussions happens on **[Discord](https://discord.com/channels/1022871757289422898/1479012884209078365)**.
->
-> Please join the server **before opening PRs or Issues** and notify/tag the maintainer.  
-> Failing to do so may cause **delays in review**.
->
-> **Maintainer:** @kpj2006
-
-<!-- Organization Logo -->
-<div align="center" style="display: flex; align-items: flex-end; justify-content: center; gap: 16px;">
-  <img alt="Social Share Button" src="public/socialshare.png" height="150">
-  <img alt="AOSSIE" src="public/aossie_logo.svg" height="130">
-</div>
-
-&nbsp;
-
-<!-- Organization Name -->
-<div align="center">
-
-[![Static Badge](https://img.shields.io/badge/AOSSIE-Social_Share_Button-228B22?style=for-the-badge&labelColor=FFC517)](https://github.com/AOSSIE-Org/SocialShareButton)
-
-<br/>
-
-![Lighthouse Performance](./badges/lighthouse-performance.svg)
-![Lighthouse Accessibility](./badges/lighthouse-accessibility.svg)
-![Lighthouse Best Practices](./badges/lighthouse-best-practices.svg)
-![Lighthouse SEO](./badges/lighthouse-seo.svg)
-![Lighthouse PWA](./badges/lighthouse-pwa.svg)
-
-<!-- Correct deployed url to be added -->
-
-</div>
-
-<!-- Organization/Project Social Handles -->
-<p align="center">
-<!-- Telegram -->
-<a href="https://t.me/StabilityNexus">
-<img src="https://img.shields.io/badge/Telegram-black?style=flat&logo=telegram&logoColor=white&logoSize=auto&color=24A1DE" alt="Telegram Badge"/></a>
-&nbsp;&nbsp;
-<!-- X (formerly Twitter) -->
-<a href="https://x.com/aossie_org">
-<img src="https://img.shields.io/twitter/follow/aossie_org" alt="X (formerly Twitter) Badge"/></a>
-&nbsp;&nbsp;
-<!-- Discord -->
-<a href="https://discord.gg/hjUhu33uAn">
-<img src="https://img.shields.io/discord/1022871757289422898?style=flat&logo=discord&logoColor=white&logoSize=auto&label=Discord&labelColor=5865F2&color=57F287" alt="Discord Badge"/></a>
-&nbsp;&nbsp;
-<!-- Medium -->
-<a href="https://news.stability.nexus/">
-  <img src="https://img.shields.io/badge/Medium-black?style=flat&logo=medium&logoColor=black&logoSize=auto&color=white" alt="Medium Badge"></a>
-&nbsp;&nbsp;
-<!-- LinkedIn -->
-<a href="https://www.linkedin.com/company/aossie/">
-  <img src="https://img.shields.io/badge/LinkedIn-black?style=flat&logo=LinkedIn&logoColor=white&logoSize=auto&color=0A66C2" alt="LinkedIn Badge"></a>
-&nbsp;&nbsp;
-<!-- Youtube -->
-<a href="https://www.youtube.com/@StabilityNexus">
-  <img src="https://img.shields.io/youtube/channel/subscribers/UCZOG4YhFQdlGaLugr_e5BKw?style=flat&logo=youtube&logoColor=white&logoSize=auto&labelColor=FF0000&color=FF0000" alt="Youtube Badge"></a>
-</p>
-
----
+<!-- Don't delete it -->
+<div id="readme-top"></div>
 
 <div align="center">
-<h1>SocialShareButton</h1>
+
+<img src="landing-page/public/brand/icons/social-share-button-mark.svg" alt="Social Share Button" width="96">
+
+# Social Share Button
+
+**Add a share button to any website with one script and one stylesheet.**
+
+[![Try the live demo](https://img.shields.io/badge/Try_the_live_demo-16a34a?style=for-the-badge)](https://social-share-button.aossie.org)
+
+[![npm version](https://img.shields.io/npm/v/@aossie-org/social-share-button?label=npm&color=16a34a)](https://www.npmjs.com/package/@aossie-org/social-share-button)
+[![Size, minified and gzipped](https://img.shields.io/bundlejs/size/%40aossie-org/social-share-button?label=min%2Bgzip&color=16a34a)](https://bundlejs.com/?q=@aossie-org/social-share-button)
+[![Dependencies: 0](https://img.shields.io/badge/dependencies-0-16a34a)](package.json)
+[![jsDelivr requests](https://img.shields.io/jsdelivr/gh/hm/AOSSIE-Org/SocialShareButton?color=2f5fd0)](https://www.jsdelivr.com/package/gh/AOSSIE-Org/SocialShareButton)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f5fd0)](LICENSE)
+[![Discord](https://img.shields.io/discord/1022871757289422898?label=Discord&logo=discord&logoColor=white&color=5865f2)](https://discord.gg/hjUhu33uAn)
+
+[![Tests](https://img.shields.io/github/actions/workflow/status/AOSSIE-Org/SocialShareButton/ci.yml?branch=main&label=tests)](https://github.com/AOSSIE-Org/SocialShareButton/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/AOSSIE-Org/SocialShareButton?label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/AOSSIE-Org/SocialShareButton)
+[![Contributors](https://img.shields.io/github/contributors/AOSSIE-Org/SocialShareButton?color=2f5fd0)](https://github.com/AOSSIE-Org/SocialShareButton/graphs/contributors)
+[![Last commit](https://img.shields.io/github/last-commit/AOSSIE-Org/SocialShareButton/main?color=2f5fd0)](https://github.com/AOSSIE-Org/SocialShareButton/commits/main)
+[![Pull requests: welcome](https://img.shields.io/badge/pull_requests-welcome-2f5fd0)](CONTRIBUTING.md)
+
+[![Website performance](badges/lighthouse-performance.svg)](https://github.com/AOSSIE-Org/SocialShareButton/actions/workflows/seo-audit.yml)
+[![Website accessibility](badges/lighthouse-accessibility.svg)](https://github.com/AOSSIE-Org/SocialShareButton/actions/workflows/seo-audit.yml)
+[![Website best practices](badges/lighthouse-best-practices.svg)](https://github.com/AOSSIE-Org/SocialShareButton/actions/workflows/seo-audit.yml)
+[![Website SEO](badges/lighthouse-seo.svg)](https://github.com/AOSSIE-Org/SocialShareButton/actions/workflows/seo-audit.yml)
+
+[What you get](#what-you-get) · [Quick start](#quick-start) · [Frameworks](#framework-guides) · [npm](#install-from-npm) · [Configuration](#configuration) · [Analytics](#analytics) · [Privacy](#privacy) · [Questions](#good-to-know)
+
 </div>
 
-Lightweight social sharing component for web applications. Zero dependencies, framework-agnostic.
+Your visitors click **Share**, pick where to post, or copy the link. You don't need an account, an API key or a server, and it works with React, Next.js, Preact, Qwik, Vue, Angular and plain HTML.
 
-[![npm version](https://img.shields.io/npm/v/@aossie-org/social-share-button.svg)](https://www.npmjs.com/package/@aossie-org/social-share-button)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+<div align="center">
+<img src="public/readme/share-dialog.png" alt="The share dialog in the light theme and the dark theme. Each has buttons for WhatsApp, Facebook, X, LinkedIn and Telegram, the page link, and a Copy button." width="860">
+<br>
+<sub>The share dialog in its light and dark themes.</sub>
+</div>
 
----
+## What you get
 
-## Features
+<table>
+<tr>
+<td width="50%" valign="top"><b>Nothing else to load</b><br>Plain JavaScript and CSS with no dependencies, about 21 KB gzipped from the CDN.</td>
+<td width="50%" valign="top"><b>Nine ways to share</b><br>WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Pinterest, Discord and email. A QR code is optional.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Always the right page</b><br>It shares the page your visitor is on, and keeps up when a single-page app changes route.</td>
+<td width="50%" valign="top"><b>Looks like your site</b><br>Choose a light or dark theme, one of four button styles, and your own colors.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Speaks your language</b><br>Translate the text of the button and the dialog. English is the default.</td>
+<td width="50%" valign="top"><b>Private by design</b><br>It never collects or sends data. You decide whether to connect your own analytics.</td>
+</tr>
+</table>
 
-- 🌐 Multiple platforms: WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Email, Pinterest, Discord
-- 🎯 Zero dependencies - pure vanilla JavaScript
-- ⚛️ Framework support: React, Preact, Next.js, Qwik, Vue, Angular, or plain HTML
-- 🔄 Auto-detects current URL and page title
-- 📱 Fully responsive and mobile-ready
-- 🎨 Customizable themes (dark/light)
-- ⚡ Lightweight (< 10KB gzipped)
+## Quick start
 
----
-
-## Installation
-
-### Via CDN (Recommended)
+Paste this where you want the button to appear:
 
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.css"
+  href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.css"
 />
-<script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.js"></script>
+
+<div id="share-button"></div>
+<script>
+  new SocialShareButton({
+    container: "#share-button",
+    buttonStyle: "primary",
+  });
+</script>
 ```
 
----
+You can also skip the second script. Any element with `data-social-share` becomes a share button, including elements added to the page later:
 
-## Quick Start Guide
+```html
+<div data-social-share data-button-style="primary" data-platforms="whatsapp,linkedin,email"></div>
+```
 
-> 🚫 **IMPORTANT:** Do NOT create new files like `ShareButton.jsx` or `ShareButton.tsx`!  
-> ✅ Add code directly to your **existing** component (Header, Navbar, etc.)
+**More ways to start:** [try it in your browser](https://social-share-button.aossie.org), [watch the tutorial](https://youtu.be/cLJaT-8rEvQ), or give your AI coding agent [this prompt](.github/copilot/integrate-social-share-button.prompt.md) and let it add the button for you.
 
-### 🗺️ Integration Overview
+## Framework guides
 
-No matter which framework you use, integration always follows the same 3 steps:
-
-| Step                 | What to do                                                   | Where                                                                                          |
-| -------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| **1️⃣ Load Library**  | Add CSS + JS (CDN links)                                     | Global layout file — `index.html` / `layout.tsx` / `_document.tsx`                             |
-| **2️⃣ Add Container** | Place `<div id="share-button"></div>`                        | The UI component where you want the button to appear                                           |
-| **3️⃣ Initialize**    | Call `new SocialShareButton({ container: "#share-button" })` | Inside that component, after the DOM is ready (e.g. `useEffect`, `mounted`, `ngAfterViewInit`) |
-
-> 💡 Pick your framework below for the full copy-paste snippet:
+Every framework follows the same three steps: load the CSS and JS once, put `<div id="share-button"></div>` in a component that is on every page, such as your header, and create the button when that component mounts.
 
 <details>
-<summary><b>📦 Create React App</b></summary>
+<summary><b>Create React App</b></summary>
 
-### Step 1: Add CDN to `public/index.html`
+**Step 1.** Add CDN to `public/index.html`
 
 ```html
 <head>
   <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.css"
+    href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.css"
   />
 </head>
 <body>
   <div id="root"></div>
-  <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.js"></script>
 </body>
 ```
 
-### Step 2: Add to your layout or header component
+**Step 2.** Add to your layout or header component
 
 Open an **existing** component that renders on every page — typically `src/components/Header.jsx`, `src/layouts/MainLayout.jsx`, or your root `App.jsx`. Add the snippet below to that component so the share button is consistently available across your app.
 
@@ -145,7 +116,7 @@ Open an **existing** component that renders on every page — typically `src/com
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom"; // omit if not using React Router
 
-// ⬇️ Replace 'Header' with the name of the component where you want the
+// Replace 'Header' with the name of the component where you want the
 // share button to appear — e.g. Navbar, MainLayout, App, etc.
 function Header() {
   const shareButtonRef = useRef(null);
@@ -189,9 +160,9 @@ function Header() {
 </details>
 
 <details>
-<summary><b>▲ Next.js (App Router)</b></summary>
+<summary><b>Next.js (App Router)</b></summary>
 
-### Step 1: Add CDN to `app/layout.tsx`
+**Step 1.** Add CDN to `app/layout.tsx`
 
 ```tsx
 import Script from "next/script";
@@ -202,13 +173,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link
           rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.css"
+          href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.css"
         />
       </head>
       <body>
         {children}
         <Script
-          src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.js"
+          src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.js"
           strategy="beforeInteractive"
         />
       </body>
@@ -217,7 +188,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-### Step 2: Add to a Client Component (Header, Navbar, or similar)
+**Step 2.** Add to a Client Component (Header, Navbar, or similar)
 
 Because `SocialShareButton` manipulates the DOM, it must run inside a **Client Component** (note the `"use client"` directive at the top). Add the snippet below to an existing component such as `app/components/Header.tsx` or `app/components/Navbar.tsx` — any component already included in your layout.
 
@@ -227,7 +198,7 @@ Because `SocialShareButton` manipulates the DOM, it must run inside a **Client C
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-// ⬇️ Replace 'Header' with the name of the component where you want the
+// Replace 'Header' with the name of the component where you want the
 // share button to appear — e.g. Navbar, MainLayout, App, etc.
 export default function Header() {
   const shareButtonRef = useRef<any>(null);
@@ -299,9 +270,9 @@ declare global {
 </details>
 
 <details>
-<summary><b>📄 Next.js (Pages Router)</b></summary>
+<summary><b>Next.js (Pages Router)</b></summary>
 
-### Step 1: Add CDN to `pages/_document.tsx`
+**Step 1.** Add CDN to `pages/_document.tsx`
 
 ```tsx
 import { Html, Head, Main, NextScript } from "next/document";
@@ -312,20 +283,20 @@ export default function Document() {
       <Head>
         <link
           rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.css"
+          href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.css"
         />
       </Head>
       <body>
         <Main />
         <NextScript />
-        <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.js"></script>
       </body>
     </Html>
   );
 }
 ```
 
-### Step 2: Add to your Header, Navbar, or shared layout component
+**Step 2.** Add to your Header, Navbar, or shared layout component
 
 Open an existing component that is rendered on every page — typically `components/Header.tsx`, `components/Navbar.tsx`, or `components/Layout.tsx`. Since `_document.tsx` loads the script globally, the button is ready to initialize in any of these components.
 
@@ -333,7 +304,7 @@ Open an existing component that is rendered on every page — typically `compone
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 
-// ⬇️ Replace 'Header' with the name of the component where you want the
+// Replace 'Header' with the name of the component where you want the
 // share button to appear — e.g. Navbar, MainLayout, App, etc.
 export default function Header() {
   const shareButtonRef = useRef<any>(null);
@@ -405,24 +376,24 @@ declare global {
 </details>
 
 <details>
-<summary><b>⚡ Vite / Vue / Angular</b></summary>
+<summary><b>Vite, Vue and Angular</b></summary>
 
-### Step 1: Add CDN to `index.html`
+**Step 1.** Add CDN to `index.html`
 
 ```html
 <head>
   <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.css"
+    href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.css"
   />
 </head>
 <body>
   <div id="app"></div>
-  <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.js"></script>
 </body>
 ```
 
-### Step 2: Add a container element and initialize in your component
+**Step 2.** Add a container element and initialize in your component
 
 Open your root or layout component (e.g., `App.vue`, `app.component.html`, or `App.jsx`). Add a container `<div>` where you want the button to appear, then initialize the button after the DOM is ready:
 
@@ -437,31 +408,31 @@ new window.SocialShareButton({
 </details>
 
 <details>
-<summary><b>⚛️ Preact</b></summary>
+<summary><b>Preact</b></summary>
 
-### Step 1: Add CDN to `index.html`
+**Step 1.** Add CDN to `index.html`
 
 ```html
 <head>
   <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.css"
+    href="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.css"
   />
 </head>
 <body>
   <div id="app"></div>
-  <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.0.4/src/social-share-button.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button.js"></script>
 </body>
 ```
 
-### Step 2: Add to a layout or header component
+**Step 2.** Add to a layout or header component
 
 Open an **existing** component that renders on every page — typically `src/components/Header.jsx`, `src/components/Navbar.jsx`, or your root `App.jsx`. Add the snippet below to that component so the share button is consistently available across your app.
 
 ```jsx
 import { useEffect, useRef } from "preact/hooks";
 
-// ⬇️ Replace 'Header' with the name of the component where you want the
+// Replace 'Header' with the name of the component where you want the
 // share button to appear — e.g. Navbar, MainLayout, App, etc.
 export default function Header() {
   const shareButtonRef = useRef(null);
@@ -494,366 +465,365 @@ export default function Header() {
 
 </details>
 
----
+## Install from npm
+
+```bash
+npm install @aossie-org/social-share-button
+```
+
+```js
+import SocialShareButton from "@aossie-org/social-share-button";
+import "@aossie-org/social-share-button/css";
+
+new SocialShareButton({ container: "#share-button" });
+```
+
+The package has an entry point for each part. These need version 1.2.0 or later:
+
+| Import                                      | What it is                                              |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `@aossie-org/social-share-button`           | The library                                             |
+| `@aossie-org/social-share-button/css`       | The styles                                              |
+| `@aossie-org/social-share-button/react`     | React component                                         |
+| `@aossie-org/social-share-button/preact`    | Preact component                                        |
+| `@aossie-org/social-share-button/qwik`      | Qwik component, a named export: `{ SocialShareButton }` |
+| `@aossie-org/social-share-button/qr`        | [QR code](#qr-code) button                              |
+| `@aossie-org/social-share-button/analytics` | [Analytics](#analytics) adapters                        |
+
+### React component
+
+Import the library before the component, which uses it:
+
+```jsx
+import "@aossie-org/social-share-button";
+import "@aossie-org/social-share-button/css";
+import SocialShareButton from "@aossie-org/social-share-button/react";
+
+export default function App() {
+  return <SocialShareButton buttonStyle="primary" platforms={["twitter", "linkedin"]} />;
+}
+```
+
+The framework components are published as JSX and TSX source. In a React app, Vite compiles it for you. If your bundler doesn't compile JSX inside `node_modules`, copy the file from [`src/`](src/) into your project.
+
+### shadcn/ui
+
+In a project that uses [shadcn/ui](https://ui.shadcn.com), one command adds a `ShareButton` and installs the library:
+
+```bash
+npx shadcn@latest add AOSSIE-Org/SocialShareButton/share-button
+```
+
+```tsx
+import { ShareButton } from "@/components/share-button";
+
+export default function Page() {
+  return <ShareButton variant="outline" share={{ platforms: ["whatsapp", "linkedin", "email"] }} />;
+}
+```
+
+It uses your project's own `Button`, so it takes the same props, such as `variant` and `size`. The dialog follows your light or dark theme. Without `share`, it shares the current page.
 
 ## Configuration
 
-### Basic Options
+`container` is the only option you have to set.
 
-```jsx
-new SocialShareButton({
-  container: "#share-button", // Required: CSS selector or DOM element
-  url: "https://example.com", // Optional: defaults to window.location.href
-  title: "Custom Title", // Optional: defaults to document.title
-  buttonText: "Share", // Optional: button label text
-  buttonStyle: "primary", // default | primary | compact | icon-only
-  theme: "dark", // dark | light
-  platforms: ["twitter", "linkedin"], // Optional: defaults to all platforms
-});
-```
-
-### All Available Options
-
-| Option             | Type           | Default                | Description                                        |
-| ------------------ | -------------- | ---------------------- | -------------------------------------------------- |
-| `container`        | string/Element | -                      | **Required.** CSS selector or DOM element          |
-| `url`              | string         | `window.location.href` | URL to share                                       |
-| `title`            | string         | `document.title`       | Share title/headline                               |
-| `description`      | string         | `''`                   | Additional description text                        |
-| `hashtags`         | array          | `[]`                   | Hashtags for posts (e.g., `['js', 'webdev']`)      |
-| `via`              | string         | `''`                   | Twitter handle (without @)                         |
-| `platforms`        | array          | All platforms          | Platforms to show (see below)                      |
-| `buttonText`       | string         | `'Share'`              | Button label text                                  |
-| `buttonStyle`      | string         | `'default'`            | `default`, `primary`, `compact`, `icon-only`       |
-| `buttonColor`      | string         | `''`                   | Custom button background color                     |
-| `buttonHoverColor` | string         | `''`                   | Custom button hover color                          |
-| `customClass`      | string         | `''`                   | Additional CSS class for button                    |
-| `theme`            | string         | `'dark'`               | `dark` or `light`                                  |
-| `modalPosition`    | string         | `'center'`             | Modal position on screen                           |
-| `showButton`       | boolean        | `true`                 | Show/hide the share button                         |
-| `onShare`          | function       | `null`                 | Callback when user shares: `(platform, url) => {}` |
-| `onCopy`           | function       | `null`                 | Callback when user copies link: `(url) => {}`      |
-
-**Available Platforms:**  
-`whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit`, `email`, `pinterest`, `discord`
-
-### Customize Share Message/Post Text
-
-Control the text that appears when users share to social platforms:
-
-```jsx
+```js
 new SocialShareButton({
   container: "#share-button",
-  url: "https://myproject.com",
-  title: "Check out my awesome project!", // Main title/headline
-  description: "An amazing tool for developers", // Additional description
-  hashtags: ["javascript", "webdev", "opensource"], // Hashtags included in posts
-  via: "MyProjectHandle", // Your Twitter handle
-});
-```
-
-**How messages are customized per platform:**
-
-- **WhatsApp:** `title` + `description` + `hashtags` + link
-- **Facebook:** `title` + `description` + `hashtags` + link
-- **Twitter/X:** `title` + `description` + `hashtags` + `via` handle + link
-- **Telegram:** `title` + `description` + `hashtags` + link
-- **LinkedIn:** `title` + `description` + link
-- **Reddit:** `title` - `description` (used as title)
-- **Email:** Subject = `title`, Body = `description` + link
-- **Pinterest:** `title` + `description` + `hashtags` + link
-- **Discord:** `title` + `description` + `hashtags` + link
--
-
-### Customize Button Color & Appearance
-
-**Option 1: Use Pre-built Styles** (Easiest)
-
-```jsx
-new SocialShareButton({
-  container: "#share-button",
-  buttonStyle: "primary", // or 'default', 'compact', 'icon-only'
-});
-```
-
-**Option 2: Programmatic Color Customization** (Recommended)
-
-Pass `buttonColor` and `buttonHoverColor` to match your project's color scheme:
-
-```jsx
-new SocialShareButton({
-  container: "#share-button",
-  buttonColor: "#ff6b6b", // Button background color
-  buttonHoverColor: "#ff5252", // Hover state color
-});
-```
-
-**Option 3: CSS Class Customization** (Advanced)
-
-For more complex styling, use a custom CSS class:
-
-```jsx
-new SocialShareButton({
-  container: "#share-button",
-  buttonStyle: "primary",
-  customClass: "my-custom-button",
-});
-```
-
-Then in your CSS file:
-
-```css
-/* Override the button background color */
-.my-custom-button.social-share-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-/* Customize hover state */
-.my-custom-button.social-share-btn:hover {
-  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-}
-```
-
-**Color Examples:**
-
-```jsx
-// Material Design Red
-new SocialShareButton({
-  container: "#share-button",
-  buttonColor: "#f44336",
-  buttonHoverColor: "#da190b",
-});
-
-// Tailwind Blue
-new SocialShareButton({
-  container: "#share-button",
-  buttonColor: "#3b82f6",
-  buttonHoverColor: "#2563eb",
-});
-
-// Custom Brand Color
-new SocialShareButton({
-  container: "#share-button",
-  buttonColor: "#your-brand-color",
-  buttonHoverColor: "#your-brand-color-dark",
-});
-```
-
-### Button Styles
-
-| Style       | Description                        |
-| ----------- | ---------------------------------- |
-| `default`   | Standard button with icon and text |
-| `primary`   | Gradient button (recommended)      |
-| `compact`   | Smaller size for tight spaces      |
-| `icon-only` | Icon without text                  |
-
-### Callbacks
-
-```jsx
-new SocialShareButton({
-  container: "#share-button",
-  onShare: (platform, url) => {
-    console.log(`Shared on ${platform}: ${url}`);
-  },
-  onCopy: (url) => {
-    console.log("Link copied:", url);
-  },
-});
-```
-
----
-
-## Advanced Usage
-
-### Using npm Package
-
-```javascript
-import SocialShareButton from "@aossie-org/social-share-button";
-import "@aossie-org/social-share-button/src/social-share-button.css";
-
-new SocialShareButton({
-  container: "#share-button",
-});
-```
-
-### React Wrapper Component (Optional)
-
-If you want a reusable React component, copy `src/social-share-button-react.jsx` to your project:
-
-```jsx
-import { SocialShareButton } from "./components/SocialShareButton";
-
-function App() {
-  return <SocialShareButton platforms={["twitter", "linkedin"]} />;
-}
-```
-
-### Update URL Dynamically (SPA)
-
-```jsx
-// Next.js App Router: import { usePathname } from "next/navigation";
-// Next.js Pages Router: import { useRouter } from "next/router";
-// React Router: import { useLocation } from "react-router-dom";
-
-const shareButton = useRef(null);
-// Get the current pathname from your router, e.g.:
-// const pathname = usePathname();          // Next.js App Router
-// const { pathname } = useRouter();        // Next.js Pages Router
-// const { pathname } = useLocation();      // React Router
-
-useEffect(() => {
-  shareButton.current = new window.SocialShareButton({
-    container: "#share-button",
-  });
-}, []);
-
-useEffect(() => {
-  if (shareButton.current) {
-    shareButton.current.updateOptions({
-      url: window.location.href,
-      title: document.title,
-    });
-  }
-}, [pathname]); // re-runs on every client-side route change
-```
-
----
-
-## Troubleshooting
-
-<details>
-<summary><b>Multiple buttons appearing</b></summary>
-
-**Cause:** Component re-renders creating duplicate instances
-
-**Solution:** Use `useRef` to track initialization (already in examples above)
-
-</details>
-
-<details>
-<summary><b>Button not appearing</b></summary>
-
-**Cause:** Script loads after component renders
-
-**Solution:** Add null check:
-
-```jsx
-if (window.SocialShareButton) {
-  new window.SocialShareButton({ container: "#share-button" });
-}
-```
-
-</details>
-
-<details>
-<summary><b>Modal not opening</b></summary>
-
-**Cause:** CSS not loaded or ID mismatch
-
-**Solution:**
-
-- Verify CSS CDN link in `<head>`
-- Match container ID: `container: '#share-button'` = `<div id="share-button">`
-
-</details>
-
-<details>
-<summary><b>TypeError: SocialShareButton is not a constructor</b></summary>
-
-**Cause:** CDN script not loaded yet
-
-**Solution:** Use interval polling (see Next.js example above)
-
-</details>
-
-<details>
-<summary><b>URL not updating on navigation</b></summary>
-
-**Cause:** Component initialized once, doesn't track routes
-
-**Solution:** Use `updateOptions()` method (see Advanced Usage above)
-
-</details>
-
----
-
-## Examples
-
-### Mobile Menu
-
-```jsx
-<nav>
-  <div id="share-button"></div>
-</nav>
-```
-
-### Custom Platforms
-
-```jsx
-// Professional networks only
-new SocialShareButton({
-  container: "#share-button",
-  platforms: ["linkedin", "twitter", "email"],
-});
-
-// Messaging apps only
-new SocialShareButton({
-  container: "#share-button",
-  platforms: ["whatsapp", "telegram"],
-});
-```
-
-### Custom Styling
-
-```jsx
-new SocialShareButton({
-  container: "#share-button",
-  buttonStyle: "icon-only",
+  url: "https://example.com/launch",
+  title: "We just launched",
+  description: "See what we have been building.",
+  hashtags: ["launch", "opensource"],
+  platforms: ["whatsapp", "twitter", "linkedin", "email"],
   theme: "light",
 });
 ```
 
----
+### What gets shared
 
-## Demo
+| Option        | Type   | Default                  | Description                           |
+| ------------- | ------ | ------------------------ | ------------------------------------- |
+| `url`         | string | The current page's URL   | Link to share                         |
+| `title`       | string | The current page's title | Headline                              |
+| `description` | string | `""`                     | Text after the headline               |
+| `hashtags`    | array  | `[]`                     | Hashtags without the `#`              |
+| `via`         | string | `""`                     | Your X username, without the `@`      |
+| `platforms`   | array  | All but email and QR     | Which platforms to show, in any order |
 
-Open `index.html` in your browser to see all features.
-Tutorial: https://youtu.be/cLJaT-8rEvQ?si=CLipA0Db4WL0EqKM
+Platforms are `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit`, `pinterest`, `discord`, `email` and `qrcode`. The last one needs the [QR code extension](#qr-code).
 
----
+<details>
+<summary><b>What each platform receives</b></summary>
+<br>
+
+| Platform  | What is sent                                                                     |
+| --------- | -------------------------------------------------------------------------------- |
+| WhatsApp  | Title, description, hashtags and link, plus a short built-in message             |
+| Facebook  | Link, with the title, description and hashtags as a quote Facebook may not show  |
+| X         | Title, description, hashtags, link and `via`                                     |
+| LinkedIn  | Link only. LinkedIn builds the preview from your page's Open Graph tags          |
+| Telegram  | Title, description, hashtags and link, plus a short built-in message             |
+| Reddit    | Link, with the title and description as the post title                           |
+| Pinterest | Link, with the title and description as the pin's description                    |
+| Discord   | Nothing. The link is copied, and Discord opens so your visitor can paste it      |
+| Email     | Title as the subject. Title, description and link, plus a short built-in message |
+
+Facebook builds the link preview from your page's [Open Graph tags](https://developers.facebook.com/documentation/sharing/webmasters), so set them to control what people see.
+
+The built-in messages are in English and can't be changed yet.
+
+</details>
+
+### How it looks
+
+<div align="center">
+<img src="public/readme/button-styles.png" alt="The button styles default, primary, compact and icon-only, and a button in a custom green." width="760">
+</div>
+
+> The `default`, `compact` and `icon-only` styles have white text on a see-through background, so they suit dark pages. On a light page, use `primary` or set `buttonColor`.
+
+| Option             | Type    | Default     | Description                                                     |
+| ------------------ | ------- | ----------- | --------------------------------------------------------------- |
+| `buttonStyle`      | string  | `"default"` | `default`, `primary`, `compact` or `icon-only`                  |
+| `buttonText`       | string  | `"Share"`   | Text on the button                                              |
+| `buttonColor`      | string  | `""`        | Background color, such as `"#16a34a"`                           |
+| `buttonHoverColor` | string  | `""`        | Background color on hover                                       |
+| `customClass`      | string  | `""`        | Extra CSS class for the button                                  |
+| `theme`            | string  | `"dark"`    | Theme of the share dialog: `dark` or `light`                    |
+| `modalPosition`    | string  | `"center"`  | Where the dialog opens: `center` or `bottom`                    |
+| `modalStyle`       | string  | `"default"` | Design of the dialog: `default` or [`preview`](#show-a-preview) |
+| `preview`          | object  | `{}`        | [What the preview shows](#show-a-preview)                       |
+| `labels`           | object  | English     | [Translated text](#translate-it)                                |
+| `showButton`       | boolean | `true`      | Set to `false` to [use your own button](#use-your-own-button)   |
+
+For full control, add a class and style it yourself:
+
+```css
+/* customClass: "my-share" */
+.social-share-btn.my-share {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+```
+
+### Show a preview
+
+<div align="center">
+<img src="public/readme/preview-dialog.png" alt="The preview dialog twice. In the light theme it shows a page's image and description. In the dark theme it shows part of a chat answer, fading out at the bottom. Below each are the link, round platform buttons and a Copy link button." width="860">
+</div>
+
+Let visitors see what they are about to share:
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  modalStyle: "preview",
+});
+```
+
+The dialog shows the page's title, its description and its [Open Graph](https://ogp.me) image. If `url` points to another page, pass its `title` too; otherwise the heading is this page's title. The dialog then has no description or image unless you pass them, because this page's would be the wrong ones.
+
+To share part of a page, such as one answer in a chat app, choose what the preview shows:
+
+```js
+new SocialShareButton({
+  container: "#share-answer",
+  modalStyle: "preview",
+  url: "https://example.com/share/42",
+  title: "Trip ideas for Kyoto",
+  preview: { element: "#answer-42" },
+});
+```
+
+| Key in `preview` | Type              | What it shows                                                                       |
+| ---------------- | ----------------- | ----------------------------------------------------------------------------------- |
+| `element`        | string or Element | A copy of an element on your page, made each time the dialog opens                  |
+| `text`           | string            | Plain text, used if there is no `element`                                           |
+| `image`          | string            | The address of an image to show at the top. Set it to `""` to hide the page's image |
+
+With `data-social-share`, use the attributes `data-modal-style="preview"`, `data-preview-element`, `data-preview-text` and `data-preview-image`.
+
+To match your brand, override the dialog's colors after the library's stylesheet:
+
+```css
+.social-share-modal-preview.dark {
+  --ssb-surface: #14122b; /* dialog */
+  --ssb-card: #0c0a1d; /* preview */
+  --ssb-control: #2b2752; /* round buttons */
+  --ssb-action: #a78bfa; /* Copy link button */
+  --ssb-action-text: #0c0a1d;
+}
+```
+
+### Translate it
+
+Pass `buttonText` and any `labels` you want to change. The rest stay in English.
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  buttonText: "शेयर करें",
+  labels: {
+    share: "शेयर करें", // dialog title (default "Share")
+    close: "बंद करें", // close button, for screen readers (default "Close")
+    copy: "कॉपी करें", // copy button (default "Copy", or "Copy link" in the preview dialog)
+    copied: "कॉपी हो गया!", // after copying (default "Copied!")
+    copyFailed: "विफल", // if copying fails (default "Failed")
+    urlLabel: "शेयर करने का URL", // link field, for screen readers (default "URL to share")
+    linkTitle: "यह लिंक शेयर करें", // above the link in the preview dialog (default "Share this link")
+    qrcode: "क्यूआर कोड", // QR platform (default "QR Code")
+    qrScanTitle: "क्यूआर कोड स्कैन करें", // QR panel title (default "Scan QR Code")
+    qrDownload: "क्यूआर डाउनलोड करें", // QR download button (default "Download QR")
+  },
+});
+```
+
+### Control it from code
+
+| Option    | Type     | Called when                                         |
+| --------- | -------- | --------------------------------------------------- |
+| `onShare` | function | A visitor picks a platform: `(platform, url) => {}` |
+| `onCopy`  | function | A visitor copies the link: `(url) => {}`            |
+
+| Method                   | What it does                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openModal()`            | Opens the share dialog                                                                                                                            |
+| `closeModal()`           | Closes it                                                                                                                                         |
+| `updateOptions(options)` | Changes options such as `url` and `title`. To change `theme`, `buttonStyle`, `modalStyle` or `platforms`, destroy the button and create a new one |
+| `destroy()`              | Removes the button, the dialog and their event listeners                                                                                          |
+
+#### Use your own button
+
+```js
+const share = new SocialShareButton({ container: "#share-button", showButton: false });
+
+document.querySelector("#my-button").addEventListener("click", () => share.openModal());
+```
+
+## QR code
+
+The QR code button lets people open the page on their phone. It is an optional extension that you load after the library:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/AOSSIE-Org/SocialShareButton@v1.2.0/src/social-share-button-qr.js"></script>
+<script>
+  new SocialShareButton({
+    container: "#share-button",
+    platforms: ["whatsapp", "linkedin", "qrcode"],
+  });
+</script>
+```
+
+With npm, import `@aossie-org/social-share-button/qr` after the library.
+
+The extension loads [`qrcode-generator`](https://www.npmjs.com/package/qrcode-generator) from jsDelivr the first time someone clicks the button. If your Content Security Policy blocks that, host `qrcode.min.js` yourself and load it before the extension.
+
+## Analytics
+
+The library sends nothing anywhere. It tells your page what happened, and you decide what to do with it. Adapters are included for Google Analytics 4, Mixpanel, Segment, Plausible and PostHog, and use the analytics script already on your page:
+
+```js
+import SocialShareButton from "@aossie-org/social-share-button";
+import { PlausibleAdapter } from "@aossie-org/social-share-button/analytics";
+
+new SocialShareButton({
+  container: "#share-button",
+  analyticsPlugins: [new PlausibleAdapter()],
+});
+```
+
+For anything else, listen for the event:
+
+```js
+document.addEventListener("social-share", (event) => {
+  console.log(event.detail.eventName, event.detail.platform);
+});
+```
+
+<details>
+<summary><b>Analytics options and events</b></summary>
+<br>
+
+| Option             | Type     | Default | Description                                   |
+| ------------------ | -------- | ------- | --------------------------------------------- |
+| `analytics`        | boolean  | `true`  | Set to `false` to turn off all events         |
+| `onAnalytics`      | function | `null`  | Called with every event: `(payload) => {}`    |
+| `analyticsPlugins` | array    | `[]`    | Adapters, each with a `track(payload)` method |
+| `componentId`      | string   | `null`  | Name that tells several buttons apart         |
+| `debug`            | boolean  | `false` | Logs every event to the browser console       |
+
+| Event                      | When                           |
+| -------------------------- | ------------------------------ |
+| `social_share_popup_open`  | The dialog opens               |
+| `social_share_popup_close` | The dialog closes              |
+| `social_share_click`       | A visitor picks a platform     |
+| `social_share_success`     | The platform's page was opened |
+| `social_share_copy`        | The link is copied             |
+| `social_share_error`       | Sharing or copying fails       |
+
+</details>
+
+## Privacy
+
+There are no cookies, trackers or accounts. When a visitor picks a platform, their browser opens that platform's share page with your link and text. [PRIVACY.md](PRIVACY.md) has the details, and [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately.
+
+## Good to know
+
+<details>
+<summary><b>The button doesn't appear</b></summary>
+<br>
+
+- Check that the element in `container` exists before you create the button.
+- On a light page, the `default` style is hard to see. Use `buttonStyle: "primary"`.
+- In a framework, create the button after the component mounts, as the [framework guides](#framework-guides) show.
+
+</details>
+
+<details>
+<summary><b>"SocialShareButton is not a constructor" or "is not defined"</b></summary>
+<br>
+
+The script hasn't loaded yet. Put it before the code that uses it, or wait for `window.SocialShareButton`, as the Next.js guides do.
+
+</details>
+
+<details>
+<summary><b>The dialog has no styling</b></summary>
+<br>
+
+The stylesheet is missing. Check that the `<link>` tag is in your page, or that you import the CSS from npm.
+
+</details>
+
+<details>
+<summary><b>The button shares the wrong page in a single-page app</b></summary>
+<br>
+
+If you set `url` or `title`, the library keeps your values when the route changes. Leave them out to follow the current page, or call `updateOptions({ url, title })` after each route change. To follow the page again later, call `updateOptions({ url: undefined, title: undefined })`.
+
+</details>
+
+<details>
+<summary><b>Can I have more than one button on a page?</b></summary>
+<br>
+
+Yes. Give each one its own container. Creating a second button in the same container returns the first one.
+
+</details>
 
 ## Contributing
 
-We welcome contributions of all kinds! To contribute:
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-1. Fork the repository and create your feature branch (`git checkout -b feature/AmazingFeature`).
-2. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
-3. Run code quality checks:
-   - `npm run lint` - Check for code issues
-   - `npm run format:check` - Check code formatting
-   - `npm run format` - Auto-format code
-4. Test your changes by opening `index.html` in your browser to verify functionality.
-5. Push your branch (`git push origin feature/AmazingFeature`).
-6. Open a Pull Request for review.
+## License
 
-If you encounter bugs, need help, or have feature requests:
+MIT License. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
 
-- Please open an issue in this repository providing detailed information.
-- Describe the problem clearly and include any relevant logs or screenshots.
-
-We appreciate your feedback and contributions!
-
-This project is licensed under the GNU General Public License v3.0.
-See the [LICENSE](LICENSE) file for details.
-
----
-
-## 💪 Thanks To All Contributors
-
-Thanks a lot for spending your time helping SocialShareButton grow. Keep rocking 🥂
-
-[![Contributors](https://contrib.rocks/image?repo=AOSSIE-Org/SocialShareButton)](https://github.com/AOSSIE-Org/SocialShareButton/graphs/contributors)
-
-© 2025 AOSSIE
+<div align="center">
+<br>
+<a href="https://github.com/AOSSIE-Org/SocialShareButton/graphs/contributors"><img src="https://contrib.rocks/image?repo=AOSSIE-Org/SocialShareButton" alt="Contributors to Social Share Button"></a>
+<br><br>
+<sub>Made by the open-source community at <a href="https://aossie.org">AOSSIE</a>.</sub>
+<br>
+<sub><a href="https://discord.gg/hjUhu33uAn">Discord</a> · <a href="https://x.com/aossie_org">X</a> · <a href="https://www.linkedin.com/company/aossie/">LinkedIn</a> · <a href="https://www.youtube.com/@AOSSIE-Org">YouTube</a> · <a href="#readme-top">Back to top</a></sub>
+</div>

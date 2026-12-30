@@ -25,6 +25,7 @@ export const SocialShareButton = ({
   ],
   theme = "dark",
   buttonText = "Share",
+  labels, // Translated UI text, e.g. { share, close, copy, copied, copyFailed, urlLabel }
   customClass = "",
   buttonColor = "",
   buttonHoverColor = "",
@@ -32,6 +33,8 @@ export const SocialShareButton = ({
   onCopy = null,
   buttonStyle = "default",
   modalPosition = "center",
+  modalStyle = "default", // "preview" shows what is being shared above the share buttons
+  preview, // Preview content: { text, image, element }
 
   // Analytics: library emits events but never collects data
   analytics = true,
@@ -46,7 +49,8 @@ export const SocialShareButton = ({
   // Reference to the vanilla JS class instance
   const shareButtonRef = useRef(null);
 
-  // Resolve fallback values when props are not provided (client-side only)
+  // Current page values. They only re-run the update effect after a navigation; when url/title
+  // are unset the library gets undefined, so it shares the current page and follows route changes.
   const currentUrl = url || (typeof window !== "undefined" ? window.location.href : "");
   const currentTitle = title || (typeof document !== "undefined" ? document.title : "");
 
@@ -61,14 +65,15 @@ export const SocialShareButton = ({
       if (typeof window !== "undefined" && window.SocialShareButton) {
         shareButtonRef.current = new window.SocialShareButton({
           container: containerRef.current,
-          url: currentUrl,
-          title: currentTitle,
+          url: url || undefined,
+          title: title || undefined,
           description,
           hashtags,
           via,
           platforms,
           theme,
           buttonText,
+          labels,
           customClass,
           buttonColor,
           buttonHoverColor,
@@ -76,6 +81,8 @@ export const SocialShareButton = ({
           onCopy,
           buttonStyle,
           modalPosition,
+          modalStyle,
+          preview,
           analytics,
           onAnalytics,
           analyticsPlugins,
@@ -104,14 +111,15 @@ export const SocialShareButton = ({
     if (shareButtonRef.current) {
       // Use the library's built-in update method
       shareButtonRef.current.updateOptions({
-        url: currentUrl,
-        title: currentTitle,
+        url: url || undefined,
+        title: title || undefined,
         description,
         hashtags,
         via,
         platforms,
         theme,
         buttonText,
+        labels,
         customClass,
         buttonColor,
         buttonHoverColor,
@@ -119,6 +127,8 @@ export const SocialShareButton = ({
         onCopy,
         buttonStyle,
         modalPosition,
+        modalStyle,
+        preview,
         analytics,
         onAnalytics,
         analyticsPlugins,
@@ -127,6 +137,8 @@ export const SocialShareButton = ({
       });
     }
   }, [
+    url,
+    title,
     currentUrl,
     currentTitle,
     description,
@@ -135,6 +147,7 @@ export const SocialShareButton = ({
     platforms,
     theme,
     buttonText,
+    labels,
     customClass,
     buttonColor,
     buttonHoverColor,
@@ -142,6 +155,8 @@ export const SocialShareButton = ({
     onCopy,
     buttonStyle,
     modalPosition,
+    modalStyle,
+    preview,
     analytics,
     onAnalytics,
     analyticsPlugins,

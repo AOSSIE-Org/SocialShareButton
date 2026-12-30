@@ -2,8 +2,10 @@ name: Label Merge Conflicts
 
 on:
   push:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+  # Runs from main after pr-event.yml. This job has write access: never check out or run PR code here.
+  workflow_run:
+    workflows: ["PR Event"]
+    types: [completed]
 
 permissions:
   pull-requests: write
@@ -11,6 +13,7 @@ permissions:
 
 jobs:
   label-conflicts:
+    if: ${{ github.event_name == 'push' || !endsWith(github.event.workflow_run.display_title, ' edited') }}
     runs-on: ubuntu-latest
     steps:
       - name: Label PRs with merge conflicts

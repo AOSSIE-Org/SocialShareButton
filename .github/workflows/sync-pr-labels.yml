@@ -1,8 +1,10 @@
 name: Sync PR Labels
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, edited]
+  # Runs from main after pr-event.yml. This job has write access: never check out or run PR code here.
+  workflow_run:
+    workflows: ["PR Event"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -11,33 +13,56 @@ permissions:
 
 jobs:
   sync-labels:
-    if: ${{ github.repository_owner == 'AOSSIE-Org' }}
+    if: ${{ github.repository_owner == 'AOSSIE-Org' && github.event.workflow_run.event == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - name: Get PR details
         id: pr-details
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const pr = context.payload.pull_request;
+            // workflow_run lists no pull requests for forks, so take the number from the run title.
+            // A PR can change that title: accept only a PR that comes from the same head branch.
+            const run = context.payload.workflow_run;
+            const owner = run.head_repository?.owner?.login;
+            const { data: prs } = owner
+              ? await github.rest.pulls.list({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  state: 'open',
+                  head: `${owner}:${run.head_branch}`
+                })
+              : { data: [] };
+            const number = Number(run.display_title.split(' ')[1]);
+            const pr = prs.find(pr => pr.number === number);
+
+            if (!pr) {
+              core.notice('No open PR found for this run. Nothing to label.');
+              return;
+            }
+
             const details = {
               number: pr.number,
-              body: pr.body || '',
               base: pr.base.ref,
               head: pr.head.ref
             };
             core.info(`PR Details:\n${JSON.stringify(details, null, 2)}`);
-            return details;
+            core.setOutput('number', pr.number);
+            core.setOutput('author', pr.user.login);
+            core.setOutput('body', pr.body || '');
 
       # STEP 1: Issue-based labels
       - name: Extract linked issue number
         id: extract-issue
-        uses: actions/github-script@v7
+        if: steps.pr-details.outputs.number != ''
+        uses: actions/github-script@v9
+        env:
+          PR_BODY: ${{ steps.pr-details.outputs.body }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prBody = context.payload.pull_request.body || '';
+            const prBody = process.env.PR_BODY || '';
             
             // Match patterns: Fixes #123, Closes #123, Resolves #123, etc.
             const issuePatterns = [
@@ -54,20 +79,29 @@ jobs:
                 break;
               }
             }
+
+            // The number can belong to a PR. Its labels describe that PR, so do not copy them.
+            if (issueNumber) {
+              const issue = await github.rest.issues
+                .get({ owner: context.repo.owner, repo: context.repo.repo, issue_number: Number(issueNumber) })
+                .catch(() => null);
+              if (!issue || issue.data.pull_request) issueNumber = null;
+            }
             
             core.setOutput('issue_number', issueNumber || '');
             return issueNumber;
 
       - name: Apply issue-based labels
         if: steps.extract-issue.outputs.issue_number != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           ISSUE_NUMBER: ${{ steps.extract-issue.outputs.issue_number }}
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const issueNumber = process.env.ISSUE_NUMBER;
-            const prNumber = context.payload.pull_request.number;
+            const prNumber = Number(process.env.PR_NUMBER);
             
             try {
               // Fetch issue labels
@@ -113,12 +147,14 @@ jobs:
             }
 
       - name: Mark no issue linked
-        if: steps.extract-issue.outputs.issue_number == ''
-        uses: actions/github-script@v7
+        if: steps.pr-details.outputs.number != '' && steps.extract-issue.outputs.issue_number == ''
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
+            const prNumber = Number(process.env.PR_NUMBER);
             
             console.log('No issue linked to this PR');
             
@@ -137,11 +173,14 @@ jobs:
       # STEP 2: File-based labels
       - name: Get changed files
         id: changed-files
-        uses: actions/github-script@v7
+        if: steps.pr-details.outputs.number != ''
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
+            const prNumber = Number(process.env.PR_NUMBER);
             
             // Get list of files changed in the PR
             const files = await github.paginate(github.rest.pulls.listFiles, {
@@ -156,13 +195,15 @@ jobs:
             return changedFiles;
 
       - name: Apply file-based labels
-        uses: actions/github-script@v7
+        if: steps.pr-details.outputs.number != ''
+        uses: actions/github-script@v9
         env:
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
           CHANGED_FILES: ${{ steps.changed-files.outputs.files }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
+            const prNumber = Number(process.env.PR_NUMBER);
             const changedFiles = JSON.parse(process.env.CHANGED_FILES);
             
             const fileLabels = [];
@@ -250,11 +291,14 @@ jobs:
 
       # STEP 3: PR size labels
       - name: Apply PR size label
-        uses: actions/github-script@v7
+        if: steps.pr-details.outputs.number != ''
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
+            const prNumber = Number(process.env.PR_NUMBER);
             
             // Get PR details to calculate size
             const pr = await github.rest.pulls.get({
@@ -334,14 +378,17 @@ jobs:
 
       # STEP 4: Contributor-based labels(in this later we can add logic of team p as discussed on discord)
       - name: Apply contributor-based labels
-        uses: actions/github-script@v7
+        if: steps.pr-details.outputs.number != ''
+        uses: actions/github-script@v9
         env:
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
+          PR_AUTHOR: ${{ steps.pr-details.outputs.author }}
           LABELLER_TOKEN: ${{ secrets.EXTERNAL_LABELLER_TOKEN || secrets.GITHUB_TOKEN }}
         with:
           github-token: ${{ env.LABELLER_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
-            const prAuthor = context.payload.pull_request.user.login;
+            const prNumber = Number(process.env.PR_NUMBER);
+            const prAuthor = process.env.PR_AUTHOR;
             
             try {
               // Check if user is a first-time contributor
@@ -412,12 +459,14 @@ jobs:
 
       # STEP 5: Review status
       - name: Add needs review label
-        if: github.event.action != 'edited'
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        if: steps.pr-details.outputs.number != '' && !endsWith(github.event.workflow_run.display_title, ' edited')
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
+            const prNumber = Number(process.env.PR_NUMBER);
             
             console.log('Adding needs-review label');
             
@@ -434,11 +483,14 @@ jobs:
 
       # Summary step
       - name: Label sync summary
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        if: steps.pr-details.outputs.number != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          PR_NUMBER: ${{ steps.pr-details.outputs.number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
+            const prNumber = Number(process.env.PR_NUMBER);
             
             // Get current labels on PR
             const pr = await github.rest.issues.get({
