@@ -51,7 +51,7 @@ In React, Next.js, Preact, Vue or Angular: add the container to an existing layo
 | `buttonColor` / `buttonHoverColor` | string | `""` | Any CSS color. |
 | `customClass` | string | `""` | Extra class on the button. |
 | `theme` | string | `"dark"` | `dark` or `light` |
-| `modalStyle` | string | `"default"` | `default`, or `preview` for a dialog that shows what is being shared: by default the page's title, description and `og:image`. |
+| `modalStyle` | string | `"default"` | `default`, or `preview` for a dialog that shows what is being shared: by default the page's title, description and `og:image`. When `url` is another page, also pass `title`. |
 | `preview` | object | `{}` | Content for `modalStyle: "preview"`: `element` (selector or Element to copy, such as one chat answer), `text`, `image` (URL, or `""` for none). |
 | `showButton` | boolean | `true` | `false` renders no button; call `openModal()` yourself. |
 | `onShare` / `onCopy` | function | `null` | `(platform, url)` / `(url)` |

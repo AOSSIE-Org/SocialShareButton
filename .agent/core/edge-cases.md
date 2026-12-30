@@ -33,7 +33,8 @@ Behavior that has surprised contributors or that is easy to break. Check the rel
 - **A copied `<canvas>` is blank.** Pass an `image` for charts drawn on a canvas.
 - **Prefix every class with `social-share-`.** The preview modal once used `center`, and Wikipedia's own `.center` rule rearranged it. The default modal still uses the plain names `center` and `bottom`, which sites may rely on.
 - **Render the preview before showing the overlay.** An invalid `preview.element` selector throws, and must not leave an invisible overlay on top of the page.
-- **Wrappers call `updateOptions()` on every render.** An open preview is redrawn only if a value inside `preview`, the URL or the description changed. Otherwise its image would flicker.
+- **Wrappers call `updateOptions()` on every render.** An open preview is redrawn only if a value inside `preview`, the URL or the description changed. Otherwise its image would flicker. The instance keeps its own copy of `preview`, so a caller that changes the same object is noticed.
+- **Two dialogs can be open at once.** Both hear every key press, so only the topmost one may keep Tab inside itself.
 
 ## Sharing
 

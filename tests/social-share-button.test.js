@@ -871,6 +871,8 @@ describe("edge cases", () => {
 
 describe("preview modal", () => {
   const createPreview = (options = {}) => create({ modalStyle: "preview", ...options });
+  /** A second instance needs its own container; the shared one would return the first instance. */
+  const ownContainer = () => document.body.appendChild(document.createElement("div"));
   const query = (selector) => document.querySelector(`.social-share-modal-overlay ${selector}`);
   const card = () => query(".social-share-preview");
   const cardText = () => card().textContent;
@@ -1158,6 +1160,17 @@ describe("preview modal", () => {
       expect(card().hidden).toBe(true);
     });
 
+    it("notices when the caller changes its own preview object", () => {
+      const preview = { text: "One" };
+      const btn = createPreview({ preview });
+      btn.openModal();
+      for (const text of ["Two", "Three"]) {
+        preview.text = text;
+        btn.updateOptions({ preview });
+        expect(cardText()).toBe(text);
+      }
+    });
+
     it("waits for the next opening while closed", () => {
       const btn = createPreview({ preview: { text: "One" } });
       btn.updateOptions({ preview: { text: "Two", image: "https://example.org/a.png" } });
@@ -1199,6 +1212,55 @@ describe("preview modal", () => {
       btn.button.focus();
       press("Tab");
       expect(document.activeElement).toBe(close);
+    });
+
+    it("belongs to the topmost dialog when two are open", () => {
+      const below = createPreview();
+      const above = createPreview({ container: ownContainer() });
+      below.openModal();
+      above.openModal();
+      vi.advanceTimersByTime(10);
+
+      press("Tab"); // from the dialog itself
+      expect(document.activeElement).toBe(above.modal.querySelector(".social-share-modal-close"));
+      const icon = above.modal.querySelector(".social-share-platform-btn");
+      icon.focus();
+      expect(press("Tab").defaultPrevented).toBe(false); // the browser moves focus as usual
+      expect(document.activeElement).toBe(icon);
+
+      above.closeModal();
+      press("Tab");
+      expect(below.modal.contains(document.activeElement)).toBe(true);
+    });
+
+    it("is not pulled out of a default dialog that covers the preview", () => {
+      const preview = createPreview();
+      const above = create({ container: ownContainer() });
+      preview.openModal();
+      above.openModal();
+      vi.advanceTimersByTime(10);
+      const copy = above.modal.querySelector(".social-share-copy-btn");
+      copy.focus();
+      expect(press("Tab").defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(copy);
+    });
+
+    it("returns to an outside trigger when destroyed while open, unless it is elsewhere", () => {
+      const trigger = document.createElement("button");
+      const other = document.createElement("button");
+      document.body.append(trigger, other);
+
+      trigger.focus();
+      let btn = createPreview({ showButton: false });
+      btn.openModal();
+      btn.destroy();
+      expect(document.activeElement).toBe(trigger);
+
+      btn = createPreview({ showButton: false });
+      btn.openModal();
+      other.focus();
+      btn.destroy();
+      expect(document.activeElement).toBe(other);
     });
 
     it("leaves Tab alone when closed and in the default modal", () => {

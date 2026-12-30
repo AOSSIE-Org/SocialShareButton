@@ -12,7 +12,7 @@ import { languages } from "@/config/languages";
 import { docsUrl, libraryVersion, localeUrl, repoUrl } from "@/config/site";
 import { messagesMap } from "@/i18n/messages";
 import { platformIds } from "@/lib/platforms";
-import { FakeShareButton, PREFERS_DARK, loadShareLibrary, media, message, navigation, type TestLocale } from "./helpers";
+import { FakeShareButton, PREFERS_DARK, loadShareLibrary, locales, media, message, navigation, type TestLocale } from "./helpers";
 
 function renderIn(ui: ReactNode, locale: TestLocale = "en", withTheme = false) {
   const content = withTheme ? <ThemeProvider>{ui}</ThemeProvider> : ui;
@@ -181,6 +181,22 @@ describe("Header share button", () => {
     renderIn(<Header />, "hi", true);
     await waitFor(() => expect(FakeShareButton.live().at(-1)?.options.theme).toBe("light"));
     expect(FakeShareButton.live().at(-1)?.options).toMatchObject({ url: localeUrl("hi"), title: message("hi", "Share.title") });
+  });
+
+  it.each(locales)("gives the share dialog its text in the page's language (%s)", async (locale) => {
+    loadShareLibrary();
+    renderIn(<Header />, locale);
+    await waitFor(() => expect(FakeShareButton.live()).toHaveLength(1));
+    const text = (key: string) => message(locale, `ShareDialog.${key}`);
+    expect(FakeShareButton.live()[0].options.labels).toEqual({
+      share: text("share"),
+      close: text("close"),
+      copy: text("copyLink"),
+      copied: text("copied"),
+      copyFailed: text("copyFailed"),
+      urlLabel: text("urlLabel"),
+      linkTitle: text("linkTitle"),
+    });
   });
 });
 

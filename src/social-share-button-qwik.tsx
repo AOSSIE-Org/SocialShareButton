@@ -59,5 +59,11 @@ export const SocialShareButton = component$<Props>((props) => {
     }
   });
 
+  // A changed preview goes to the existing instance: recreating it would close an open popup
+  useVisibleTask$(({ track }) => {
+    const preview = track(() => props.preview);
+    (containerRef.value as any)?._socialShareButtonInstance?.updateOptions({ preview });
+  });
+
   return <div ref={containerRef} class="qwik-social-share-wrapper"></div>;
 });

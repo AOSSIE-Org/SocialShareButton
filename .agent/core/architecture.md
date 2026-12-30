@@ -33,7 +33,7 @@ new SocialShareButton(options)
   └─ otherwise → register the instance → init()
                    createButton() → createModal() → attachEvents() → applyCustomColors()
 
-updateOptions(options)  merges options; refreshes only the URL field, labels and custom colors
+updateOptions(options)  merges options; refreshes only the URL field, labels, custom colors and an open preview
 destroy()               removes listeners, timers, DOM, the scroll lock and the registration
 ```
 

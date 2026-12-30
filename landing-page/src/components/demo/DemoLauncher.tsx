@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { useLenis } from "lenis/react";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { CloseIcon, PlayIcon } from "@/components/ui/Icons";
-import { useSocialShareButton } from "@/lib/social-share-button";
+import { useShareLabels, useSocialShareButton } from "@/lib/social-share-button";
 import {
   buttonStyles,
   modalStyles,
@@ -98,6 +98,7 @@ function DemoDialog({ onClose }: { onClose: () => void }) {
     return snippet;
   }, [theme, buttonStyle, modalStyle, platforms, color, buttonText]);
 
+  const labels = useShareLabels(modalStyle);
   const options = useMemo(
     () =>
       platforms.length === 0
@@ -111,12 +112,13 @@ function DemoDialog({ onClose }: { onClose: () => void }) {
             theme,
             buttonStyle,
             modalStyle,
+            labels,
             platforms,
             buttonText: buttonText.trim() || "Share",
             buttonColor: color,
             buttonHoverColor: color ? darken(color) : "",
           },
-    [locale, t, theme, buttonStyle, modalStyle, platforms, buttonText, color]
+    [locale, t, theme, buttonStyle, modalStyle, labels, platforms, buttonText, color]
   );
 
   const { containerRef, ready } = useSocialShareButton(tab === "preview" ? options : null);

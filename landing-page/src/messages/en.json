@@ -26,6 +26,16 @@
     "title": "Social Share Button: lightweight share buttons for modern websites",
     "description": "Zero dependencies. Framework-agnostic. Open source by AOSSIE."
   },
+  "ShareDialog": {
+    "share": "Share",
+    "close": "Close",
+    "copy": "Copy",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "copyFailed": "Failed",
+    "urlLabel": "URL to share",
+    "linkTitle": "Share this link"
+  },
   "Hero": {
     "eyebrow": "Open source library",
     "broughtBy": "Brought to you by <link>AOSSIE</link>",

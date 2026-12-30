@@ -6,7 +6,7 @@ import { DemoLauncher } from "@/components/demo/DemoLauncher";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { localeUrl } from "@/config/site";
 import { buttonStyles, modalStyles, platformIds, platformLabels, type PlatformId } from "@/lib/platforms";
-import { FakeShareButton, lenis, loadShareLibrary, message, renderWithIntl, translate } from "./helpers";
+import { FakeShareButton, lenis, loadShareLibrary, locales, message, renderWithIntl, translate, type TestLocale } from "./helpers";
 
 const defaultPlatforms: PlatformId[] = ["whatsapp", "facebook", "twitter", "linkedin", "telegram", "reddit"];
 
@@ -30,7 +30,7 @@ const live = () => {
 };
 const pressed = (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
 /** A control group of the configuration panel, by its legend. */
-const group = (key: string) => within(screen.getByRole("group", { name: message("en", `Demo.${key}`) }));
+const group = (key: string, locale: TestLocale = "en") => within(screen.getByRole("group", { name: message(locale, `Demo.${key}`) }));
 
 describe("DemoLauncher dialog", () => {
   it("opens a labelled modal dialog, locks scrolling and focuses the close button", () => {
@@ -153,13 +153,6 @@ describe("DemoLauncher live preview", () => {
     fireEvent.click(group("style").getByRole("button", { name: message("en", "Demo.styles.compact") }));
     expect(live().options.buttonStyle).toBe("compact");
 
-    for (const style of modalStyles) {
-      const option = group("modalStyle").getByRole("button", { name: message("en", `Demo.modalStyles.${style}`) });
-      fireEvent.click(option);
-      expect(option.getAttribute("aria-pressed")).toBe("true");
-      expect(live().options.modalStyle).toBe(style);
-    }
-
     fireEvent.click(screen.getByRole("button", { name: translate("en", "Demo.colorLabel", { color: "#2563eb" }) }));
     expect(live().options).toMatchObject({ buttonColor: "#2563eb", buttonHoverColor: "#1f54c8" });
     const defaultColor = group("color").getByRole("button", { name: message("en", "Demo.defaultColor") });
@@ -174,6 +167,24 @@ describe("DemoLauncher live preview", () => {
     expect(live().options.buttonText).toBe("Teilen");
     fireEvent.change(input, { target: { value: "   " } });
     expect(live().options.buttonText).toBe("Share");
+  });
+
+  it.each(locales)("switches the share dialog, with its text in the page's language (%s)", async (locale) => {
+    loadShareLibrary();
+    openDemo(locale);
+    await waitFor(() => expect(live()).toBeDefined());
+    const copyLabels = { default: "ShareDialog.copy", preview: "ShareDialog.copyLink" };
+    for (const style of modalStyles) {
+      const option = group("modalStyle", locale).getByRole("button", { name: message(locale, `Demo.modalStyles.${style}`) });
+      fireEvent.click(option);
+      expect(option.getAttribute("aria-pressed")).toBe("true");
+      expect(group("modalStyle", locale).getAllByRole("button", { pressed: true })).toEqual([option]);
+      expect(live().options.modalStyle).toBe(style);
+      expect(live().options.labels).toMatchObject({
+        linkTitle: message(locale, "ShareDialog.linkTitle"),
+        copy: message(locale, copyLabels[style]),
+      });
+    }
   });
 
   it("removes the button when no platform is selected", async () => {

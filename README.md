@@ -603,7 +603,7 @@ new SocialShareButton({
 });
 ```
 
-The dialog shows the page's title, its description and its [Open Graph](https://ogp.me) image. If `url` points to another page, it shows only what you pass, because this page's image would be the wrong one.
+The dialog shows the page's title, its description and its [Open Graph](https://ogp.me) image. If `url` points to another page, pass its `title` too; otherwise the heading is this page's title. The dialog then has no description or image unless you pass them, because this page's would be the wrong ones.
 
 To share part of a page, such as one answer in a chat app, choose what the preview shows:
 

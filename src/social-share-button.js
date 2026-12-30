@@ -76,7 +76,7 @@ class SocialShareButton {
       buttonStyle: options.buttonStyle || "default",
       modalPosition: options.modalPosition || "center",
       modalStyle: options.modalStyle || "default", // "preview" shows what is being shared
-      preview: options.preview || {}, // { text, image, element }, used by the preview modal
+      preview: { ...options.preview }, // { text, image, element }, used by the preview modal
       // Analytics — the library emits events but never collects or sends data itself.
       // Website owners wire up their own analytics tools via these options.
       analytics: options.analytics !== false, // set to false to disable all event emission
@@ -261,7 +261,7 @@ class SocialShareButton {
   _renderPreview() {
     const card = this.previewCard;
     if (!card) return;
-    const { text, image, element } = this.options.preview || {};
+    const { text, image, element } = this.options.preview;
     const source = SocialShareButton._resolveContainer(element);
     const useMeta = this._sharesCurrentPage();
     const meta = (selector) => {
@@ -531,7 +531,10 @@ class SocialShareButton {
 
   /** The preview modal is an aria-modal dialog, so Tab must not leave it while it is open. */
   _keepFocusInPreview(e) {
-    if (!this.previewCard || !this.modal.classList.contains("active")) return;
+    if (!this.previewCard) return;
+    // Every open modal hears the key, but only the one on top of the others may move the focus
+    const openModals = document.querySelectorAll(".social-share-modal-overlay.active");
+    if (openModals[openModals.length - 1] !== this.modal) return;
     const dialog = this.modal.querySelector(".social-share-modal-content");
     const focusable = [...dialog.querySelectorAll("button:not([disabled]), input")].filter(
       (node) => !node.closest("[inert]")
@@ -807,6 +810,14 @@ class SocialShareButton {
       this.button.parentNode.removeChild(this.button);
     }
     if (this.modal && this.modal.parentNode) {
+      // As closeModal() does, unless the focus is elsewhere or its old place is gone too
+      if (
+        this.returnFocusTo &&
+        this.returnFocusTo.isConnected &&
+        this.modal.contains(document.activeElement)
+      ) {
+        this.returnFocusTo.focus({ preventScroll: true });
+      }
       this.modal.parentNode.removeChild(this.modal);
     }
 
@@ -867,8 +878,10 @@ class SocialShareButton {
     const labels = options.labels
       ? { ...this.options.labels, ...options.labels }
       : this.options.labels;
+    // A copy, so that a caller changing its own object still counts as a change below
+    const preview = "preview" in options ? { ...options.preview } : this.options.preview;
     const previous = this.options;
-    this.options = { ...this.options, ...options, labels };
+    this.options = { ...this.options, ...options, labels, preview };
     if (options.labels) this._applyLabels();
 
     if (this.previewCard) {
@@ -878,7 +891,7 @@ class SocialShareButton {
       if (
         this.isModalOpen &&
         (changed(previous, this.options, ["url", "description"]) ||
-          changed(previous.preview || {}, this.options.preview || {}, ["text", "image", "element"]))
+          changed(previous.preview, preview, ["text", "image", "element"]))
       ) {
         this._renderPreview();
       }

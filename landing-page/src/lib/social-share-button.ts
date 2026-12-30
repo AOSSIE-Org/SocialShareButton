@@ -1,6 +1,10 @@
 /** React bindings for the SocialShareButton library. Import only from Client Components. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ButtonStyle, ModalStyle, PlatformId } from "./platforms";
+
+/** Text of the share dialog. The library also has labels for its QR code extension, which this site does not load. */
+export type ShareLabels = Record<"share" | "close" | "copy" | "copied" | "copyFailed" | "urlLabel" | "linkTitle", string>;
 
 /** Subset of the library's options used by this site (see repository README for all options). */
 export interface SocialShareButtonOptions {
@@ -13,6 +17,7 @@ export interface SocialShareButtonOptions {
   platforms?: PlatformId[];
   theme?: "dark" | "light";
   buttonText?: string;
+  labels?: ShareLabels;
   buttonStyle?: ButtonStyle;
   modalStyle?: ModalStyle;
   buttonColor?: string;
@@ -56,6 +61,23 @@ export function useLibraryReady() {
   }, []);
 
   return ready;
+}
+
+/** The share dialog's text in the page's language, because the library's own defaults are English. */
+export function useShareLabels(modalStyle: ModalStyle): ShareLabels {
+  const t = useTranslations("ShareDialog");
+  return useMemo(
+    () => ({
+      share: t("share"),
+      close: t("close"),
+      copy: modalStyle === "preview" ? t("copyLink") : t("copy"),
+      copied: t("copied"),
+      copyFailed: t("copyFailed"),
+      urlLabel: t("urlLabel"),
+      linkTitle: t("linkTitle"),
+    }),
+    [t, modalStyle]
+  );
 }
 
 /**
