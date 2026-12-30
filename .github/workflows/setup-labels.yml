@@ -102,6 +102,13 @@ jobs:
                 description: 'CI/CD pipeline changes' 
               },
               
+              // ==================== STALE PR LABELS ====================
+              {
+                name: 'Keep Open',
+                color: '0E8A16',
+                description: 'Never close this PR automatically (see stale.yml)'
+              },
+
               // ==================== SIZE LABELS ====================
               { 
                 name: 'size/XS', 
