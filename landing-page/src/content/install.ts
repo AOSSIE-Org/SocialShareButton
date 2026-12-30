@@ -3,7 +3,7 @@ import { cdnBase } from "@/config/site";
 /**
  * Copy-paste installation snippets per framework. Code is intentionally not translated;
  * the surrounding prose lives in src/messages/*.json under Install.frameworks.<id>.
- * Keep these in sync with the "Quick Start Guide" section of the repository README.
+ * Keep these in sync with the "Framework guides" section of the repository README.
  */
 
 export const frameworkIds = ["cra", "next-app", "next-pages", "vite", "preact", "html"] as const;

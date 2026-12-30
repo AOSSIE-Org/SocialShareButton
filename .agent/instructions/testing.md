@@ -1,6 +1,6 @@
 # Testing
 
-New behavior needs tests, in both the library and the website. The [Testing Policy](../../README.md#testing-policy) in the README defines what is required.
+New behavior needs tests, in both the library and the website. The [testing policy](../../CONTRIBUTING.md#testing-policy) defines what is required.
 
 ## Commands
 
@@ -33,6 +33,13 @@ A change to `src/` can break the website, so run its tests and build as well.
 - For auto-init and container removal, use `await vi.advanceTimersByTimeAsync(20)`. The synchronous version does not let the DOM observer run.
 - Test that untrusted text stays text, and that values survive URL encoding.
 - For a bug fix, add a test that fails without the fix.
+
+## Writing website tests
+
+- Render components with React Testing Library in jsdom, inside `NextIntlClientProvider` with the real message catalogs.
+- Assert behavior (text, links, ARIA state, interactions) in both locales. Do not use snapshots.
+- Coverage is measured on all of `landing-page/src/**/*.{ts,tsx}`. The only exclusion is type declaration files, listed with its reason in [`vitest.config.mts`](../../landing-page/vitest.config.mts). Do not add exclusions to reach 90%.
+- The message-catalog tests check that `en.json` and `hi.json` keep the same keys, ICU arguments and tags.
 
 ## What the coverage gate does not cover
 
