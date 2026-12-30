@@ -67,7 +67,9 @@ Then render `<ShareButton share={{ url, title, platforms }} />`. Without `share`
 | `onShare` / `onCopy` | function | `null` | `(platform, url)` / `(url)` |
 | `analytics`, `onAnalytics`, `analyticsPlugins` | | | Privacy-first events; the library never sends data itself. |
 
-Instance methods: `openModal()`, `closeModal()`, `updateOptions(options)`, `destroy()`.
+Instance methods: `openModal()`, `closeModal()`, `updateOptions(options)`, `destroy()`, `share(platform)` (no dialog), `copyLink()` (needs a `container`), `getShareURL(platform)`. Call `share()` and `copyLink()` from a click.
+
+Static members: `SocialShareButton.instances` (a `Set` of all buttons) and `SocialShareButton.updateCurrentPage()` (runs by itself on route changes; call it if `document.title` changes later).
 
 ## Analytics
 
