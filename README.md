@@ -36,9 +36,9 @@
 Your visitors click **Share**, pick where to post, or copy the link. You don't need an account, an API key or a server, and it works with React, Next.js, Preact, Qwik, Vue, Angular and plain HTML.
 
 <div align="center">
-<img src="public/readme/share-dialog.png" alt="The share dialog in the light theme and the dark theme. Each has buttons for WhatsApp, Facebook, X, LinkedIn and Telegram, the page link, and a Copy button." width="860">
+<img src="public/readme/hero.webp" alt="A green Share button, and the share dialog it opens on two websites. On a travel journal, the light dialog shows the page's picture, description and link, with buttons for X, LinkedIn, Telegram, email and WhatsApp, and a Copy link button. On a phone, the dark dialog shows part of a chat answer, and its copy button says Copied!" width="860">
 <br>
-<sub>The share dialog in its light and dark themes.</sub>
+<sub>The <a href="#show-a-preview">preview dialog</a>, in light on a website and in dark on a phone. Turn it on with <code>modalStyle: "preview"</code>.</sub>
 </div>
 
 ## What you get
@@ -582,6 +582,12 @@ The built-in messages are in English and can't be changed yet.
 </div>
 
 > The `default`, `compact` and `icon-only` styles have white text on a see-through background, so they suit dark pages. On a light page, use `primary` or set `buttonColor`.
+
+<div align="center">
+<img src="public/readme/share-dialog.png" alt="The share dialog in the light theme and the dark theme. Each has buttons for WhatsApp, Facebook, X, LinkedIn and Telegram, the page link, and a Copy button." width="860">
+<br>
+<sub>The default dialog in its light and dark themes.</sub>
+</div>
 
 | Option             | Type    | Default     | Description                                                     |
 | ------------------ | ------- | ----------- | --------------------------------------------------------------- |
