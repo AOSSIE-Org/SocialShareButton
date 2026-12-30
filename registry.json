@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "social-share-button",
+  "homepage": "https://social-share-button.aossie.org",
+  "items": [
+    {
+      "name": "share-button",
+      "type": "registry:component",
+      "title": "Share Button",
+      "description": "Opens a dialog to share a page on WhatsApp, X, LinkedIn, Facebook, Telegram, Reddit and more, or copy its link. Uses your own Button.",
+      "author": "AOSSIE (https://aossie.org)",
+      "categories": ["share", "dialog"],
+      "dependencies": ["@aossie-org/social-share-button@^1.2.0"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/share-button.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Add <ShareButton /> to a page. Options: https://github.com/AOSSIE-Org/SocialShareButton#shadcnui. This component and the library are licensed under GPL-3.0."
+    }
+  ]
+}

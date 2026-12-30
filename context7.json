@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Social Share Button",
+  "description": "A zero-dependency share button and dialog for websites. It shares a page on WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Pinterest, Discord and email, or as a QR code. Plain JavaScript and CSS, with React, Preact and Qwik components.",
+  "folders": ["docs"],
+  "excludeFiles": ["Roadmap.md", "client-guide.md", "demo-video-instruction.md"],
+  "rules": [
+    "Load social-share-button.css as well as the script. Without it, the share dialog has no styling.",
+    "Leave out url and title to share the current page. The library then follows client-side navigation by itself.",
+    "In React, Vue, Angular and similar frameworks, create the button when the component mounts and call destroy() when it unmounts.",
+    "updateOptions() does not redraw theme, platforms, buttonStyle or buttonText. To change them, call destroy() and create a new instance.",
+    "The default buttonStyle is made for dark pages. Use \"primary\" on light pages.",
+    "email and qrcode are not shown by default, so list them in platforms. qrcode also needs social-share-button-qr.js, loaded after the library.",
+    "Pin CDN links to a release tag, not to a branch."
+  ]
+}

@@ -34,6 +34,7 @@ A change to `src/` can break the website, so run its tests and build as well.
 - Test that untrusted text stays text, and that values survive URL encoding.
 - `tests/social-share-button-wrappers.test.js` runs the same tests against the React and Preact wrappers, with the real library. Add wrapper behavior there, so that both stay the same.
 - `tests/social-share-button-qwik.test.js` covers the Qwik wrapper. It runs as a separate project in `vitest.config.js`, because it needs Qwik's own compiler, which breaks the other wrappers.
+- `tests/shadcn-registry.test.js` runs `registry/share-button.tsx` with a stand-in for the project's button. The types and the installation have no tests: after a change, run `npx shadcn@latest registry validate`, then add the component to a new shadcn project and build it.
 - For a bug fix, add a test that fails without the fix.
 
 ## Writing website tests
