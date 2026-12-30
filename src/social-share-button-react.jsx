@@ -13,6 +13,7 @@ export const SocialShareButton = ({
   description = "",
   hashtags = [],
   via = "",
+  message, // Replaces the default share text: a string, or one per platform, e.g. { email: "..." }
   platforms = [
     "whatsapp",
     "facebook",
@@ -70,6 +71,7 @@ export const SocialShareButton = ({
           description,
           hashtags,
           via,
+          message,
           platforms,
           theme,
           buttonText,
@@ -116,6 +118,7 @@ export const SocialShareButton = ({
         description,
         hashtags,
         via,
+        message,
         platforms,
         theme,
         buttonText,
@@ -144,6 +147,7 @@ export const SocialShareButton = ({
     description,
     hashtags,
     via,
+    message,
     platforms,
     theme,
     buttonText,

@@ -548,14 +548,15 @@ new SocialShareButton({
 
 ### What gets shared
 
-| Option        | Type   | Default                  | Description                           |
-| ------------- | ------ | ------------------------ | ------------------------------------- |
-| `url`         | string | The current page's URL   | Link to share                         |
-| `title`       | string | The current page's title | Headline                              |
-| `description` | string | `""`                     | Text after the headline               |
-| `hashtags`    | array  | `[]`                     | Hashtags without the `#`              |
-| `via`         | string | `""`                     | Your X username, without the `@`      |
-| `platforms`   | array  | All but email and QR     | Which platforms to show, in any order |
+| Option        | Type             | Default                  | Description                                       |
+| ------------- | ---------------- | ------------------------ | ------------------------------------------------- |
+| `url`         | string           | The current page's URL   | Link to share                                     |
+| `title`       | string           | The current page's title | Headline                                          |
+| `description` | string           | `""`                     | Text after the headline                           |
+| `hashtags`    | array            | `[]`                     | Hashtags without the `#`                          |
+| `via`         | string           | `""`                     | Your X username, without the `@`                  |
+| `message`     | string or object | `""`                     | [Your own share text](#write-your-own-share-text) |
+| `platforms`   | array            | All but email and QR     | Which platforms to show, in any order             |
 
 Platforms are `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit`, `pinterest`, `discord`, `email` and `qrcode`. The last one needs the [QR code extension](#qr-code).
 
@@ -563,23 +564,46 @@ Platforms are `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit
 <summary><b>What each platform receives</b></summary>
 <br>
 
-| Platform  | What is sent                                                                     |
-| --------- | -------------------------------------------------------------------------------- |
-| WhatsApp  | Title, description, hashtags and link, plus a short built-in message             |
-| Facebook  | Link, with the title, description and hashtags as a quote Facebook may not show  |
-| X         | Title, description, hashtags, link and `via`                                     |
-| LinkedIn  | Link only. LinkedIn builds the preview from your page's Open Graph tags          |
-| Telegram  | Title, description, hashtags and link, plus a short built-in message             |
-| Reddit    | Link, with the title and description as the post title                           |
-| Pinterest | Link, with the title and description as the pin's description                    |
-| Discord   | Nothing. The link is copied, and Discord opens so your visitor can paste it      |
-| Email     | Title as the subject. Title, description and link, plus a short built-in message |
+| Platform  | What is sent                                                                    |
+| --------- | ------------------------------------------------------------------------------- |
+| WhatsApp  | Title, description, hashtags and link                                           |
+| Facebook  | Link, with the title, description and hashtags as a quote Facebook may not show |
+| X         | Title, description, hashtags, link and `via`                                    |
+| LinkedIn  | Link only. LinkedIn builds the preview from your page's Open Graph tags         |
+| Telegram  | Title, description, hashtags and link                                           |
+| Reddit    | Link, with the title and description as the post title                          |
+| Pinterest | Link, with the title and description as the pin's description                   |
+| Discord   | Nothing. The link is copied, and Discord opens so your visitor can paste it     |
+| Email     | Title as the subject. Title, description and link                               |
 
 Facebook builds the link preview from your page's [Open Graph tags](https://developers.facebook.com/documentation/sharing/webmasters), so set them to control what people see.
 
-The built-in messages are in English and can't be changed yet.
-
 </details>
+
+#### Write your own share text
+
+By default, a share contains your title, description and hashtags. Set `message` to replace them with your own words. The link is always added.
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  message: "I thought you might like this:",
+});
+```
+
+To write a different text for each platform, pass an object. Platforms you leave out keep the default text.
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  message: {
+    twitter: "We just launched! #opensource",
+    email: "Hi,\n\nI thought you might like this:",
+  },
+});
+```
+
+On Reddit, the message becomes the title of the post. LinkedIn and Discord take only the link, so `message` has no effect there.
 
 ### How it looks
 

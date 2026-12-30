@@ -100,6 +100,7 @@ describe("Qwik wrapper", () => {
       description: "About this page",
       hashtags: ["aossie"],
       via: "aossie",
+      message: "Read this",
       platforms: ["reddit"],
       theme: "light",
       buttonText: "Send",
@@ -129,6 +130,14 @@ describe("Qwik wrapper", () => {
     expect(card.textContent).toBe("Second answer");
     expect(instance()).toBe(before);
     expect(before.isModalOpen).toBe(true);
+  });
+
+  it("updates a changed message on the same button", async () => {
+    const setProps = await mountInParent({ ...FIXED, message: "First" });
+    const before = instance();
+    await setProps({ ...FIXED, message: "Second" });
+    expect(instance()).toBe(before);
+    expect(before.options.message).toBe("Second");
   });
 
   it("recreates the button with the latest preview when the labels change", async () => {

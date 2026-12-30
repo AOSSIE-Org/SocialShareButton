@@ -38,6 +38,8 @@ Behavior that has surprised contributors or that is easy to break. Check the rel
 
 ## Sharing
 
+- **Share text holds only what the site owner wrote.** Never add greetings, emoji or promotional wording to `_getShareText()`.
+- **`message` replaces the whole default text, hashtags included.** On Reddit it becomes the post title. LinkedIn and Discord ignore it, because they take only a link.
 - **`social_share_success` means the share was started, not completed.** It fires even when the browser blocks the popup.
 - **A blocked popup cannot be detected from `window.open()` here.** The call uses `noopener`, which makes it return `null` every time. Do not remove `noopener` just to detect blocking: it stops the opened page from controlling the host page.
 - **Discord has no share URL.** The library copies the link and opens Discord, so clipboard failures matter there.

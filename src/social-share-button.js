@@ -49,6 +49,7 @@ class SocialShareButton {
       description: options.description || "",
       hashtags: options.hashtags || [],
       via: options.via || "",
+      message: options.message || "", // replaces the default share text: a string, or { [platform]: string }
       platforms: options.platforms || [
         "whatsapp",
         "facebook",
@@ -392,60 +393,47 @@ class SocialShareButton {
       .join("");
   }
 
-  getShareURL(platform) {
-    const { url, title, description, hashtags, via } = this.options;
-    const encodedUrl = encodeURIComponent(url);
-    const encodedTitle = encodeURIComponent(title);
-    // const encodedDesc = encodeURIComponent(description);
+  /**
+   * The text shared next to the link: the `message` option, or else the title, description and
+   * hashtags. It holds only what the site owner wrote; never add wording of our own.
+   */
+  _getShareText(platform) {
+    const { title, description, hashtags, message } = this.options;
+    const custom = typeof message === "string" ? message : message && message[platform];
+    if (custom) return custom;
+
     const hashtagString = hashtags.length ? "#" + hashtags.join(" #") : "";
+    const join = (separator, ...parts) => parts.filter(Boolean).join(separator);
+    switch (platform) {
+      case "twitter":
+        return join("\n", join("\n\n", title, description), hashtagString);
+      case "reddit": // The text becomes the title of the post
+      case "pinterest":
+        return join(" - ", title, description);
+      case "email":
+        return join("\n\n", title, description);
+      default:
+        return join("\n\n", title, description, hashtagString);
+    }
+  }
 
-    // Build platform-specific messages with customizable parameters
-    let whatsappMessage,
-      facebookMessage,
-      twitterMessage,
-      telegramMessage,
-      redditTitle,
-      emailBody,
-      pinterestText;
-
-    // WhatsApp: Casual with emoji
-    whatsappMessage = `\u{1F680} ${title}${description ? "\n\n" + description : ""}${hashtagString ? "\n\n" + hashtagString : ""}\n\nLive on the site \u{1F440}\nClean UI, smooth flow \u{2014} worth peeking\n\u{1F447}`;
-
-    // Facebook: Title + Description
-    facebookMessage = `${title}${description ? "\n\n" + description : ""}${hashtagString ? "\n\n" + hashtagString : ""}`;
-
-    // Twitter: Title + Description + Hashtags + Via
-    twitterMessage = `${title}${description ? "\n\n" + description : ""}${hashtagString ? "\n" + hashtagString : ""}`;
-
-    // Telegram: Casual with emoji
-    telegramMessage = `\u{1F517} ${title}${description ? "\n\n" + description : ""}${hashtagString ? "\n\n" + hashtagString : ""}\n\nLive + working\nClean stuff, take a look \u{1F447}`;
-
-    // Reddit: Title + Description
-    redditTitle = `${title}${description ? " - " + description : ""}`;
-
-    // Email: Friendly greeting
-    emailBody = `Hey \u{1F44B}\n\nSharing a clean project I came across:\n${title}${description ? "\n\n" + description : ""}\n\nLive, simple, and usable \u{2014} take a look \u{1F447}`;
-
-    // Pinterest: Title + Description
-    pinterestText = `${title || ""}${description ? " - " + description : ""}`;
-
-    const encodedWhatsapp = encodeURIComponent(whatsappMessage);
-    const encodedFacebook = encodeURIComponent(facebookMessage);
-    const encodedTwitter = encodeURIComponent(twitterMessage);
-    const encodedTelegram = encodeURIComponent(telegramMessage);
-    const encodedReddit = encodeURIComponent(redditTitle);
-    const encodedEmail = encodeURIComponent(emailBody);
-    const encodedPinterest = encodeURIComponent(pinterestText);
+  getShareURL(platform) {
+    const { url, title, via } = this.options;
+    const text = this._getShareText(platform);
+    const encodedUrl = encodeURIComponent(url);
+    const encodedText = encodeURIComponent(text);
+    // WhatsApp and email have no field for the link, so it goes below the text
+    const encodedTextAndUrl = encodeURIComponent([text, url].filter(Boolean).join("\n\n"));
 
     const urls = {
-      whatsapp: `https://wa.me/?text=${encodedWhatsapp}%20${encodedUrl}`,
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedFacebook}`,
-      twitter: `https://twitter.com/intent/tweet?text=${encodedTwitter}&url=${encodedUrl}${via ? "&via=" + encodeURIComponent(via) : ""}`,
+      whatsapp: `https://wa.me/?text=${encodedTextAndUrl}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`,
+      twitter: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}${via ? "&via=" + encodeURIComponent(via) : ""}`,
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-      telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTelegram}`,
-      reddit: `https://reddit.com/submit?url=${encodedUrl}&title=${encodedReddit}`,
-      email: `mailto:?subject=${encodedTitle}&body=${encodedEmail}%20${encodedUrl}`,
-      pinterest: `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodedPinterest}`,
+      telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+      reddit: `https://reddit.com/submit?url=${encodedUrl}&title=${encodedText}`,
+      email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodedTextAndUrl}`,
+      pinterest: `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodedText}`,
       discord: "https://discord.com/channels/@me",
     };
 
@@ -1194,6 +1182,7 @@ SocialShareButton.instances = new Set();
       title: "data-title",
       description: "data-description",
       via: "data-via",
+      message: "data-message",
       theme: "data-theme",
       buttonText: "data-button-text",
       customClass: "data-custom-class",
