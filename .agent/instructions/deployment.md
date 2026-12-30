@@ -12,6 +12,8 @@ The website always runs the library code from the current commit, but its instal
 
 ## Releasing a version
 
+> **Do not release until [#291](https://github.com/AOSSIE-Org/SocialShareButton/pull/291) is merged.** Without it, `version-release.yml` creates the tag and the GitHub release, then fails before the package reaches npm. Remove this note once it is merged.
+
 1. Choose the version using [semantic versioning](https://semver.org). Existing CDN and npm users must not break in a minor or patch release.
 2. In one PR, update every place that holds the version:
    - `VERSION`, as `X.Y.Z` with no `v`
@@ -39,7 +41,15 @@ The website always runs the library code from the current commit, but its instal
 
 ## If something goes wrong
 
-- **The workflow fails before tagging:** fix the cause and re-run it.
+- **The workflow fails before tagging:** if the failure was temporary, re-run it. If you fixed it with a new commit, start a new run on `main` instead. A re-run uses the original commit, and pushing a fix does not start the workflow unless `VERSION` changes.
+
+  ```bash
+  gh workflow run version-release.yml --ref main
+  ```
+
+- **`build` or `publish` fails after tagging:** the tag and GitHub release exist, but there is nothing on npm to approve.
+  - If the failure was temporary, such as npm being down, choose "Re-run failed jobs" within one day. The packed file expires after that. Do not re-run all jobs, because that tries to create the same GitHub release again.
+  - If the fix needs a commit, merge it and release the next patch version. A re-run uses the original commit and workflow file, and a new run stops at the existing tag.
 - **"Tag already exists but points to a different commit":** that version was already released. Choose the next version; do not move the tag, because CDN users rely on it.
 - **A bad version is live:** release a fixed patch version. Also deprecate the bad one with `npm deprecate`.
 - **The website deployment fails:** the previous version stays online. Fix the build and push again, or re-run `nextjs.yml`.

@@ -9,8 +9,11 @@ The [README](../../README.md#-project-structure) shows the directory tree. This 
    - `getShareURL()`: add the share URL. A platform missing here renders a button that only emits `social_share_error`.
    - Constructor defaults: add it only if it should appear when `platforms` is not set. Then update the default list in all three wrappers too.
 2. `tests/social-share-button.test.js`: add it to `PLATFORMS` and cover its URL.
-3. `landing-page/src/lib/platforms.ts`: add it to `platformIds` and `platformLabels`.
-4. Docs: the platform list and per-platform message list in `README.md`, and `landing-page/public/llms.txt`.
+3. `landing-page/src/`: the build fails if the label or color is missing.
+   - `lib/platforms.ts`: add it to `platformIds` and `platformLabels`.
+   - `components/sections/Features.tsx`: add it to `platformColors`.
+   - `messages/en.json` and `messages/hi.json`: add its name where the platforms are listed.
+4. Docs: the platform list and per-platform message list in `README.md`, plus `llms.txt` and `.well-known/ai-plugin.json` in `landing-page/public/`.
 
 ## Adding or changing an option
 
@@ -21,7 +24,7 @@ The [README](../../README.md#-project-structure) shows the directory tree. This 
 2. Wrappers:
    - React: the prop, the constructor call, the `updateOptions` call and the effect's dependency array.
    - Preact: the prop, `latestOptionsRef`, the `updateOptions` call and the dependency array.
-   - Qwik: the `Props` interface and the constructor call.
+   - Qwik: the `Props` interface and the constructor call. If a change must reach a live button, also add `track(() => props.<option>)` next to the one for `labels`. A tracked change recreates the instance; without it, the button keeps the old value.
 3. `tests/social-share-button.test.js`: cover the default, a custom value and invalid input.
 4. Docs: the options table in `README.md`, `landing-page/public/llms.txt`, and `landing-page/src/content/install.ts` if a snippet changes.
 5. `landing-page/src/lib/social-share-button.ts`: extend the types if the website uses the option.
