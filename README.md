@@ -490,6 +490,12 @@ The package has an entry point for each part. These need version 1.2.0 or later:
 | `@aossie-org/social-share-button/qr`        | [QR code](#qr-code) button                              |
 | `@aossie-org/social-share-button/analytics` | [Analytics](#analytics) adapters                        |
 
+TypeScript types are included in versions after 1.2.0, so your editor suggests the options and reports misspelled ones. The names are exported too:
+
+```ts
+import SocialShareButton, { type SocialShareButtonOptions } from "@aossie-org/social-share-button";
+```
+
 ### React component
 
 Import the library before the component, which uses it:

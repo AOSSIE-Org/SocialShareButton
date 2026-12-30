@@ -33,7 +33,7 @@ Update the guide in the same PR when a change makes it wrong.
 
 ## 🛠️ Stack & Commands
 
-- **Library:** no build step. `npm run format` / `npm run format:check` at the repo root. Tests: `npm test` / `npm run test:coverage` (Vitest + jsdom + fast-check in `tests/`, 90% coverage gate in CI and before npm publish). Try it manually by opening `index.html` in a browser.
+- **Library:** no build step. `npm run format` / `npm run format:check` at the repo root. Tests: `npm test` / `npm run test:coverage` (Vitest + jsdom + fast-check in `tests/`, 90% coverage gate in CI and before npm publish) and `npm run test:types` (TypeScript types in `src/*.d.ts`). Try it manually by opening `index.html` in a browser.
 - **Website stack:** Next.js 16.5 App Router (Turbopack, `output: "export"`), React 19, Tailwind CSS v4, `next-intl` (i18n), `next-themes` (light/dark; first visit follows the OS preference), `lenis` (smooth scroll), `sugar-high` (syntax highlighting).
 - **Website commands** (run inside `landing-page/`): `npm run dev`, `npm run build`, `npm run lint`, `npm test` / `npm run test:coverage` (Vitest + React Testing Library + jsdom + fast-check in `landing-page/tests/`, 90% coverage gate on the whole website source `src/**/*.{ts,tsx}`, run in CI; shared mocks in `tests/setup.tsx`). New website logic needs tests there (see the testing policy in CONTRIBUTING.md).
 - `predev`/`prebuild` run `scripts/sync-library.mjs`, which copies `../src/social-share-button.{js,css}` into `public/vendor/` (git-ignored) and re-pins the CDN version in `public/llms.txt`. The site always demos the library code of the current commit.

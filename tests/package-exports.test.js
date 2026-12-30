@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { describe, expect, it } from "vitest";
@@ -81,8 +81,9 @@ describe("package entry points", () => {
   });
 
   it("ships every file that package.json points to", () => {
-    const targets = Object.values(pkg.exports)
-      .flatMap((entry) => (typeof entry === "string" ? [entry] : Object.values(entry)))
+    const paths = (entry) =>
+      typeof entry === "string" ? [entry] : Object.values(entry).flatMap(paths);
+    const targets = paths(pkg.exports)
       .concat(pkg.main, pkg.module)
       .filter((target) => !target.includes("*") && target !== "./package.json");
 
@@ -90,6 +91,39 @@ describe("package entry points", () => {
       expect(existsSync(`${root}/${target}`), `${target} exists`).toBe(true);
       expect(pkg.files, `${target} is in "files"`).toContain(target.replace("./", ""));
     }
+  });
+});
+
+// What the types accept is tested in tests/types, with the TypeScript compiler
+describe("type declarations", () => {
+  const read = (file) => readFileSync(`${root}/src/${file}`, "utf8");
+  const members = (name) => {
+    const [, body] = read("social-share-types.d.ts").match(
+      new RegExp(`interface ${name} \\{\\n(.*?)\\n\\}`, "s")
+    );
+    return [...body.matchAll(/^ {2}(\w+)\?:/gm)].map(([, key]) => key).sort();
+  };
+
+  it("ships every declaration file", () => {
+    const declarations = readdirSync(`${root}/src`).filter((file) => /\.d\.m?ts$/.test(file));
+    expect(pkg.files).toEqual(expect.arrayContaining(declarations.map((file) => `src/${file}`)));
+  });
+
+  it("declares every option and label of the library", () => {
+    const { options } = JSON.parse(
+      node(
+        "commonjs",
+        `const SocialShareButton = require("${pkg.name}");
+         console.log(JSON.stringify({ options: new SocialShareButton().options }));`
+      )
+    );
+    expect(members("SocialShareButtonOptions")).toEqual(Object.keys(options).sort());
+    expect(members("SocialShareLabels")).toEqual(Object.keys(options.labels).sort());
+  });
+
+  it("declares every analytics adapter", () => {
+    const classes = [...read("social-share-analytics.d.ts").matchAll(/^export class (\w+)/gm)];
+    expect(classes.map(([, name]) => name).sort()).toEqual(ADAPTERS);
   });
 });
 
