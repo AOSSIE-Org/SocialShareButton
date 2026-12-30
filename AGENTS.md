@@ -35,7 +35,7 @@ Update the guide in the same PR when a change makes it wrong.
 
 - **Library:** no build step. `npm run format` / `npm run format:check` at the repo root. Tests: `npm test` / `npm run test:coverage` (Vitest + jsdom + fast-check in `tests/`, 90% coverage gate in CI and before npm publish). Try it manually by opening `index.html` in a browser.
 - **Website stack:** Next.js 16.4 App Router (Turbopack, `output: "export"`), React 19, Tailwind CSS v4, `next-intl` (i18n), `next-themes` (light/dark; first visit follows the OS preference), `lenis` (smooth scroll), `sugar-high` (syntax highlighting).
-- **Website commands** (run inside `landing-page/`): `npm run dev`, `npm run build`, `npm run lint`, `npm test` / `npm run test:coverage` (Vitest + React Testing Library + jsdom + fast-check in `landing-page/tests/`, 90% coverage gate on the whole website source `src/**/*.{ts,tsx}`, run in CI; shared mocks in `tests/setup.tsx`). New website logic needs tests there (see README.md "Testing Policy").
+- **Website commands** (run inside `landing-page/`): `npm run dev`, `npm run build`, `npm run lint`, `npm test` / `npm run test:coverage` (Vitest + React Testing Library + jsdom + fast-check in `landing-page/tests/`, 90% coverage gate on the whole website source `src/**/*.{ts,tsx}`, run in CI; shared mocks in `tests/setup.tsx`). New website logic needs tests there (see the testing policy in CONTRIBUTING.md).
 - `predev`/`prebuild` run `scripts/sync-library.mjs`, which copies `../src/social-share-button.{js,css}` into `public/vendor/` (git-ignored) and re-pins the CDN version in `public/llms.txt`. The site always demos the library code of the current commit.
 
 ---
@@ -46,7 +46,7 @@ Update the guide in the same PR when a change makes it wrong.
 - New options, platforms or events need tests in `tests/social-share-button.test.js`. The library is a classic script: tests import it for its side effect and use `window.SocialShareButton`.
 - The library must work from a plain `<script>` tag and expose `window.SocialShareButton`.
 - **Privacy by design:** the library never collects or sends data. It only emits events (DOM `social-share` CustomEvent, `onAnalytics`, `analyticsPlugins`).
-- When you change options or behavior, update the README "Configuration" table, `landing-page/src/content/install.ts` (copy-paste snippets) and `landing-page/public/llms.txt`.
+- When you change options or behavior, update the README "Configuration" and "Analytics" tables, `landing-page/src/content/install.ts` (copy-paste snippets) and `landing-page/public/llms.txt`.
 - `updateOptions()` does **not** re-render theme, style or platforms. To reflect those, destroy and recreate the instance (see `landing-page/src/lib/social-share-button.ts`).
 - The library modal uses `z-index: 99999` and locks `body` scroll. Do not render it inside a native top-layer `<dialog>`, or it will appear underneath.
 

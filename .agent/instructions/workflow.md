@@ -1,12 +1,13 @@
 # Contribution Workflow
 
-This is the path from issue to merged PR in this repository. The organization-wide rules are in [AOSSIE's contribution guidelines](https://github.com/AOSSIE-Org/Info/blob/main/CONTRIBUTING.md), and the project-specific ones are in the [README](../../README.md#-contributing).
+This is the path from issue to merged PR in this repository. The organization-wide rules are in [AOSSIE's contribution guidelines](https://github.com/AOSSIE-Org/Info/blob/main/CONTRIBUTING.md), and the project-specific ones are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## 1. Agree on the change
 
 - Join the [AOSSIE Discord](https://discord.gg/hjUhu33uAn) and use the [project channel](https://discord.com/channels/1022871757289422898/1479012884209078365).
 - Search the open issues **and** open PRs. Several bugs already have a PR; reviewing it helps more than opening a second one.
-- Small fixes can go straight to a PR. For anything larger, comment on the issue and wait to be assigned.
+- Small fixes can go straight to a PR. For anything larger, comment on the issue and wait to be assigned. Unrelated PRs may be closed.
+- One contributor per issue, unless stated otherwise. Inactive issues may be reassigned.
 - Report security problems privately, as described in [SECURITY.md](../../SECURITY.md).
 
 ## 2. Create a branch
@@ -43,5 +44,5 @@ pnpm prettier --write path/to/changed-file.js
 
 - Fix failing checks with the help of [ci-cd.md](ci-cd.md).
 - Address each CodeRabbit comment, or reply with why it does not apply, before you ask a maintainer for a review.
-- Post the PR in the project channel. The [maintainers](../../MAINTAINERS.md) follow Discord more closely than GitHub notifications.
+- Post the PR in the project channel. The [maintainers](../../MAINTAINERS.md) follow Discord more closely than GitHub notifications. If nobody has reviewed it after 1–2 weeks, politely follow up there.
 - A PR with no activity for 14 days is marked stale, and it is closed 7 days later. A push or a comment resets this.

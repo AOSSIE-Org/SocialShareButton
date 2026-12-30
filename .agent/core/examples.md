@@ -1,6 +1,6 @@
 # Coding Patterns
 
-Patterns to follow in `src/` and `tests/`. The [README](../../README.md#-quick-start-guide) has full integration examples for each framework.
+Patterns to follow in `src/` and `tests/`. The [README](../../README.md#framework-guides) has full integration examples for each framework.
 
 ## Load the library
 
