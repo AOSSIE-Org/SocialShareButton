@@ -332,6 +332,11 @@
             <p>Minimal footprint</p>
             <div id="demo-icon"></div>
           </div>
+          <div class="demo-item" id="demo-preview-card">
+            <h3>Preview Dialog</h3>
+            <p>Shows what is being shared</p>
+            <div id="demo-preview"></div>
+          </div>
         </div>
       </div>
 
@@ -626,6 +631,17 @@
           title: demoTitle,
           buttonStyle: "primary",
           buttonText: "Share Now",
+        });
+
+        // Preview dialog
+        new SocialShareButton({
+          container: "#demo-preview",
+          url: demoUrl,
+          title: demoTitle,
+          description: demoDescription,
+          buttonStyle: "primary",
+          modalStyle: "preview",
+          preview: { image: "landing-page/public/brand/og-image.png" },
         });
 
         // Light

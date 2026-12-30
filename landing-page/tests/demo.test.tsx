@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DemoLauncher } from "@/components/demo/DemoLauncher";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { localeUrl } from "@/config/site";
-import { buttonStyles, platformIds, platformLabels, type PlatformId } from "@/lib/platforms";
-import { FakeShareButton, lenis, loadShareLibrary, message, renderWithIntl, translate } from "./helpers";
+import { buttonStyles, modalStyles, platformIds, platformLabels, type PlatformId } from "@/lib/platforms";
+import { FakeShareButton, lenis, loadShareLibrary, locales, message, renderWithIntl, translate, type TestLocale } from "./helpers";
 
 const defaultPlatforms: PlatformId[] = ["whatsapp", "facebook", "twitter", "linkedin", "telegram", "reddit"];
 
@@ -30,7 +30,7 @@ const live = () => {
 };
 const pressed = (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
 /** A control group of the configuration panel, by its legend. */
-const group = (key: string) => within(screen.getByRole("group", { name: message("en", `Demo.${key}`) }));
+const group = (key: string, locale: TestLocale = "en") => within(screen.getByRole("group", { name: message(locale, `Demo.${key}`) }));
 
 describe("DemoLauncher dialog", () => {
   it("opens a labelled modal dialog, locks scrolling and focuses the close button", () => {
@@ -123,6 +123,7 @@ describe("DemoLauncher live preview", () => {
       description: message("en", "Demo.shareDescription"),
       theme: "dark",
       buttonStyle: "primary",
+      modalStyle: "preview",
       platforms: defaultPlatforms,
       buttonText: "Share",
       buttonColor: "",
@@ -166,6 +167,24 @@ describe("DemoLauncher live preview", () => {
     expect(live().options.buttonText).toBe("Teilen");
     fireEvent.change(input, { target: { value: "   " } });
     expect(live().options.buttonText).toBe("Share");
+  });
+
+  it.each(locales)("switches the share dialog, with its text in the page's language (%s)", async (locale) => {
+    loadShareLibrary();
+    openDemo(locale);
+    await waitFor(() => expect(live()).toBeDefined());
+    const copyLabels = { default: "ShareDialog.copy", preview: "ShareDialog.copyLink" };
+    for (const style of modalStyles) {
+      const option = group("modalStyle", locale).getByRole("button", { name: message(locale, `Demo.modalStyles.${style}`) });
+      fireEvent.click(option);
+      expect(option.getAttribute("aria-pressed")).toBe("true");
+      expect(group("modalStyle", locale).getAllByRole("button", { pressed: true })).toEqual([option]);
+      expect(live().options.modalStyle).toBe(style);
+      expect(live().options.labels).toMatchObject({
+        linkTitle: message(locale, "ShareDialog.linkTitle"),
+        copy: message(locale, copyLabels[style]),
+      });
+    }
   });
 
   it("removes the button when no platform is selected", async () => {
@@ -217,18 +236,21 @@ describe("DemoLauncher code tab", () => {
         '  container: "#share-button",',
         '  theme: "dark",',
         '  buttonStyle: "primary",',
+        '  modalStyle: "preview",',
         `  platforms: ${JSON.stringify(defaultPlatforms)},`,
         "});",
       ].join("\n"),
     );
   });
 
-  it("adds custom text and colors to the snippet only when they differ from the defaults", () => {
+  it("adds custom text, colors and dialog to the snippet only when they differ from the defaults", () => {
     openDemo();
+    fireEvent.click(group("modalStyle").getByRole("button", { name: message("en", "Demo.modalStyles.default") }));
     fireEvent.change(screen.getByLabelText(message("en", "Demo.buttonText")), { target: { value: "Spread it" } });
     fireEvent.click(screen.getByRole("button", { name: translate("en", "Demo.colorLabel", { color: "#030712" }) }));
     fireEvent.click(screen.getByRole("tab", { name: message("en", "Demo.code") }));
     expect(codeText()).toContain('  buttonText: "Spread it",\n  buttonColor: "#030712",\n  buttonHoverColor: "#03060f",');
+    expect(codeText()).not.toContain("modalStyle");
 
     fireEvent.click(screen.getByRole("tab", { name: message("en", "Demo.preview") }));
     fireEvent.change(screen.getByLabelText(message("en", "Demo.buttonText")), { target: { value: "Share" } });

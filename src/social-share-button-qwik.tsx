@@ -10,10 +10,13 @@ interface Props {
   theme?: 'dark' | 'light';
   buttonText?: string;
   /** Translated UI text; missing keys keep the English defaults. */
-  labels?: Partial<Record<'share' | 'close' | 'copy' | 'copied' | 'copyFailed' | 'urlLabel', string>>;
+  labels?: Partial<Record<'share' | 'close' | 'copy' | 'copied' | 'copyFailed' | 'urlLabel' | 'linkTitle', string>>;
   customClass?: string;
   buttonStyle?: 'default' | 'primary' | 'compact' | 'icon-only';
   modalPosition?: 'center' | 'top' | 'bottom';
+  modalStyle?: 'default' | 'preview';
+  /** Content of the preview modal. `element` is a CSS selector, read each time the modal opens. */
+  preview?: { text?: string; image?: string; element?: string };
   onShare?: QRL<(platform: string, url: string) => void>;
   onCopy?: QRL<(url: string) => void>;
 }
@@ -41,6 +44,8 @@ export const SocialShareButton = component$<Props>((props) => {
         customClass: props.customClass || '',
         buttonStyle: props.buttonStyle || 'default',
         modalPosition: props.modalPosition || 'center',
+        modalStyle: props.modalStyle || 'default',
+        preview: props.preview,
         onShare: props.onShare,
         onCopy: props.onCopy,
       });
@@ -52,6 +57,12 @@ export const SocialShareButton = component$<Props>((props) => {
         }
       });
     }
+  });
+
+  // A changed preview goes to the existing instance: recreating it would close an open popup
+  useVisibleTask$(({ track }) => {
+    const preview = track(() => props.preview);
+    (containerRef.value as any)?._socialShareButtonInstance?.updateOptions({ preview });
   });
 
   return <div ref={containerRef} class="qwik-social-share-wrapper"></div>;

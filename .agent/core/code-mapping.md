@@ -67,7 +67,7 @@ This guide shows where things are, and lists the files that must change together
 2. Wrappers:
    - React: the prop, the constructor call, the `updateOptions` call and the effect's dependency array.
    - Preact: the prop, `latestOptionsRef`, the `updateOptions` call and the dependency array.
-   - Qwik: the `Props` interface and the constructor call. If a change must reach a live button, also add `track(() => props.<option>)` next to the one for `labels`. A tracked change recreates the instance; without it, the button keeps the old value.
+   - Qwik: the `Props` interface and the constructor call. If a change must reach a live button, also add `track(() => props.<option>)` next to the one for `labels`. A tracked change recreates the instance; without it, the button keeps the old value. `preview` has its own task that calls `updateOptions()` instead, so an open popup stays open.
 3. `tests/social-share-button.test.js`: cover the default, a custom value and invalid input. If the wrappers do more than pass the option on, cover that in `tests/social-share-button-wrappers.test.js`.
 4. Docs: the options tables under "Configuration" and "Analytics" in `README.md`, `landing-page/public/llms.txt`, and `landing-page/src/content/install.ts` if a snippet changes.
 5. `landing-page/src/lib/social-share-button.ts`: extend the types if the website uses the option.

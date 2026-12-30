@@ -151,6 +151,22 @@ describe.each([
     expect(document.body.style.overflow).toBe("hidden");
   });
 
+  it("shows the preview modal and redraws it while open only when its content changes", async () => {
+    const withText = (text) => ({ ...FIXED, modalStyle: "preview", preview: { text } });
+    await render(withText("First answer"));
+    instance().openModal();
+    await advance(10);
+    const card = document.querySelector(".social-share-preview");
+    const drawn = card.firstChild;
+    expect(card.textContent).toBe("First answer");
+
+    await render(withText("First answer")); // the same content in a new object
+    expect(card.firstChild).toBe(drawn);
+
+    await render(withText("Second answer"));
+    expect(card.textContent).toBe("Second answer");
+  });
+
   it("removes the button, the popup and the scroll lock on unmount", async () => {
     await render();
     instance().openModal();

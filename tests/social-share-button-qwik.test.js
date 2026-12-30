@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
-import { getPlatform, jsx, render, setPlatform } from "@builder.io/qwik";
+import {
+  componentQrl,
+  getPlatform,
+  inlinedQrl,
+  jsx,
+  render,
+  setPlatform,
+  useSignal,
+} from "@builder.io/qwik";
 import { SocialShareButton as QwikShareButton } from "../src/social-share-button-qwik.tsx";
 
 const FIXED = { url: "https://example.org/fixed", title: "Fixed title" };
@@ -21,11 +29,27 @@ describe("Qwik wrapper", () => {
   const shared = () => ({ url: instance().options.url, title: instance().options.title });
   const currentPage = () => ({ url: window.location.href, title: document.title });
 
-  async function mount(props = {}) {
-    const rendering = render(host, jsx(QwikShareButton, props));
+  async function mount(props = {}, Component = QwikShareButton) {
+    const rendering = render(host, jsx(Component, props));
     await vi.advanceTimersByTimeAsync(50);
     mounted = await rendering;
     await vi.advanceTimersByTimeAsync(50);
+  }
+
+  /** Mounts the wrapper inside a parent component. Returns a function that changes its props. */
+  async function mountInParent(initialProps) {
+    let current;
+    const Parent = componentQrl(
+      inlinedQrl(() => {
+        current = useSignal(initialProps);
+        return jsx(QwikShareButton, { ...current.value });
+      }, "Parent")
+    );
+    await mount({}, Parent);
+    return async (props) => {
+      current.value = props;
+      await vi.advanceTimersByTimeAsync(50);
+    };
   }
 
   async function navigate(path, title) {
@@ -82,10 +106,41 @@ describe("Qwik wrapper", () => {
       customClass: "mine",
       buttonStyle: "primary",
       modalPosition: "bottom",
+      modalStyle: "preview",
+      preview: { text: "One answer" },
     };
     await mount(props);
     expect(instance().options).toMatchObject(props);
     expect(button().textContent.trim()).toBe("Send");
+
+    instance().openModal();
+    expect(document.querySelector(".social-share-preview").textContent).toBe("One answer");
+  });
+
+  it("shows a changed preview in the open popup without closing it", async () => {
+    const withText = (text) => ({ ...FIXED, modalStyle: "preview", preview: { text } });
+    const setProps = await mountInParent(withText("First answer"));
+    const before = instance();
+    before.openModal();
+    const card = document.querySelector(".social-share-preview");
+    expect(card.textContent).toBe("First answer");
+
+    await setProps(withText("Second answer"));
+    expect(card.textContent).toBe("Second answer");
+    expect(instance()).toBe(before);
+    expect(before.isModalOpen).toBe(true);
+  });
+
+  it("recreates the button with the latest preview when the labels change", async () => {
+    const withText = (text, share) => ({ ...FIXED, preview: { text }, labels: { share } });
+    const setProps = await mountInParent(withText("First answer", "Share"));
+    const before = instance();
+    await setProps(withText("Second answer", "Teilen"));
+    expect(instance()).not.toBe(before);
+    expect(instance().options).toMatchObject({
+      preview: { text: "Second answer" },
+      labels: { share: "Teilen" },
+    });
   });
 
   it("removes the button and the popup on unmount", async () => {
