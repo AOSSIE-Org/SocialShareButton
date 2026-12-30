@@ -138,6 +138,7 @@ class SocialShareButton {
 
   createButton() {
     const button = document.createElement("button");
+    button.type = "button"; // The default, "submit", would submit a form around the button
     button.className = `social-share-btn ${this.options.buttonStyle} ${this.options.customClass}`;
     button.setAttribute("aria-label", this.options.labels.share);
     button.innerHTML = `
