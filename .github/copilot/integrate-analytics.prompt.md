@@ -60,9 +60,8 @@ forwards to whatever tool they choose.
 > no error shows. In React and Preact, pass the options as props instead. The Qwik component has no
 > analytics props, so use Path A there.
 >
-> To add an adapter to a running button, call
-> `button.updateOptions({ analyticsPlugins: [...button.options.analyticsPlugins, adapter] })`.
-> The new array replaces the old one, so include the adapters that are already there.
+> To add an adapter to a running button, call `button.updateOptions({ analyticsPlugins: [...] })`
+> with every adapter it should use. The new array replaces the old one.
 
 ### Path A — DOM CustomEvent (best for CDN / vanilla / any framework)
 
