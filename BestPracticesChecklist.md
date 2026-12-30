@@ -43,13 +43,13 @@
   - *Evidence URL:* https://github.com/AOSSIE-Org/SocialShareButton/blob/main/CONTRIBUTING.md
 
 - [x] 🟡 **contribution_requirements** — `CONTRIBUTING.md` references acceptable contribution standards (coding style, tests required, etc.).
-  - *Evidence URL:* https://github.com/AOSSIE-Org/SocialShareButton/blob/main/CONTRIBUTING.md#3️⃣-follow-project-standards
+  - *Evidence URL:* https://github.com/AOSSIE-Org/SocialShareButton/blob/main/CONTRIBUTING.md#project-standards
 
 - [x] 🔴 **documentation_basics** — Basic documentation exists for the software (README, Wiki, or docs folder).
   - *Evidence URL:* https://github.com/AOSSIE-Org/SocialShareButton#readme
 
 - [x] 🔴 **documentation_interface** — Reference documentation describes the external interface (API inputs/outputs, CLI flags, config schema, etc.).
-  - *Note:* Every library option, event and framework wrapper is documented in the README Configuration and Advanced Usage sections; the website configuration is documented in [README](https://github.com/AOSSIE-Org/SocialShareButton#readme) and [AGENTS.md](https://github.com/AOSSIE-Org/SocialShareButton/blob/main/AGENTS.md).
+  - *Note:* Every library option, event and framework wrapper is documented in the README Configuration, Analytics and npm sections; the website configuration is documented in [README](https://github.com/AOSSIE-Org/SocialShareButton#readme) and [AGENTS.md](https://github.com/AOSSIE-Org/SocialShareButton/blob/main/AGENTS.md).
 
 ### Other Basics
 
@@ -227,3 +227,26 @@
 
 - [-] 🔵 **dynamic_analysis_unsafe** — Memory safety tools used. *(SUGGESTED)*
   - *Note:* `[~]` N/A: memory-safe TypeScript/JavaScript; no native code.
+
+---
+
+## 📋 AOSSIE Project Checklist
+
+Status of the GSoC / AOSSIE project checklist. These items are not part of the OpenSSF score above.
+
+- [x] The project has a logo (`public/socialshare.png`, `landing-page/public/brand/icons/social-share-button-mark.svg`).
+- [x] The project has a favicon (`landing-page/public/brand/icons/favicon.ico`).
+- [x] The library has unit and property tests (Vitest + fast-check) with a 90% coverage gate in CI and before every npm release (`npm run test:coverage`).
+- [x] OpenSSF Scorecard analysis (`.github/workflows/scorecard.yml`) and a security policy (`SECURITY.md`).
+- [x] The web frontend:
+  - [x] Has proper title and metadata.
+  - [x] Has proper open graph metadata, to ensure that it is shown well when shared in social media.
+  - [x] Has a footer and header with AOSSIE logos and social handles.
+  - [x] Uses React Server Components by default, introducing Client Components (`"use client"`) only when interactivity or client hooks are required.
+  - [x] Is deployed to GitHub Pages via a GitHub Workflow (`.github/workflows/nextjs.yml`).
+  - [x] Has automated CI build and lint validation (`.github/workflows/ci.yml`).
+  - [x] Has a `sitemap.xml` and a `robots.txt` that blocks `/pr-preview/`.
+  - [x] Has CodeRabbit automated AI code review (`.coderabbit.yaml`).
+  - [x] Has open-source legal compliance (`DCO.md`, `COPYRIGHT.md`, `LICENSE`).
+  - [x] Is available in more than one language (English and Hindi).
+  - [ ] Features real testimonials from adopters.

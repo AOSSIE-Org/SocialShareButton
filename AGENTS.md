@@ -14,11 +14,28 @@ A lightweight, zero-dependency social share button library (vanilla JS + CSS) an
 | `src/` (repo root) | The library published to npm and jsDelivr             | Plain JS/CSS, Prettier (`pnpm`/`npm run format`)                     |
 | `landing-page/`    | The website at https://social-share-button.aossie.org | Next.js 16, React 19, Tailwind CSS v4, next-intl, next-themes, Lenis |
 
+## 🧭 Contributor Guides
+
+The rules in this file always apply. Read the guide that matches the task before you start:
+
+| Task                                   | Guide                                                                                                             |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Understand how the library works       | [`.agent/core/architecture.md`](.agent/core/architecture.md)                                                      |
+| Find every file a change must touch    | [`.agent/core/code-mapping.md`](.agent/core/code-mapping.md)                                                      |
+| Edit `src/`                            | [`.agent/core/edge-cases.md`](.agent/core/edge-cases.md) and [`.agent/core/examples.md`](.agent/core/examples.md) |
+| Set up the repository                  | [`.agent/instructions/setup.md`](.agent/instructions/setup.md)                                                    |
+| Write or run tests                     | [`.agent/instructions/testing.md`](.agent/instructions/testing.md)                                                |
+| Take a change from issue to merged PR  | [`.agent/instructions/workflow.md`](.agent/instructions/workflow.md)                                              |
+| Fix a failing check or edit a workflow | [`.agent/instructions/ci-cd.md`](.agent/instructions/ci-cd.md)                                                    |
+| Release a version (maintainers only)   | [`.agent/instructions/deployment.md`](.agent/instructions/deployment.md)                                          |
+
+Update the guide in the same PR when a change makes it wrong.
+
 ## 🛠️ Stack & Commands
 
 - **Library:** no build step. `npm run format` / `npm run format:check` at the repo root. Tests: `npm test` / `npm run test:coverage` (Vitest + jsdom + fast-check in `tests/`, 90% coverage gate in CI and before npm publish). Try it manually by opening `index.html` in a browser.
 - **Website stack:** Next.js 16.4 App Router (Turbopack, `output: "export"`), React 19, Tailwind CSS v4, `next-intl` (i18n), `next-themes` (light/dark; first visit follows the OS preference), `lenis` (smooth scroll), `sugar-high` (syntax highlighting).
-- **Website commands** (run inside `landing-page/`): `npm run dev`, `npm run build`, `npm run lint`, `npm test` / `npm run test:coverage` (Vitest + React Testing Library + jsdom + fast-check in `landing-page/tests/`, 90% coverage gate on the whole website source `src/**/*.{ts,tsx}`, run in CI; shared mocks in `tests/setup.tsx`). New website logic needs tests there (see CONTRIBUTING.md "Testing Policy").
+- **Website commands** (run inside `landing-page/`): `npm run dev`, `npm run build`, `npm run lint`, `npm test` / `npm run test:coverage` (Vitest + React Testing Library + jsdom + fast-check in `landing-page/tests/`, 90% coverage gate on the whole website source `src/**/*.{ts,tsx}`, run in CI; shared mocks in `tests/setup.tsx`). New website logic needs tests there (see the testing policy in CONTRIBUTING.md).
 - `predev`/`prebuild` run `scripts/sync-library.mjs`, which copies `../src/social-share-button.{js,css}` into `public/vendor/` (git-ignored) and re-pins the CDN version in `public/llms.txt`. The site always demos the library code of the current commit.
 
 ---
@@ -29,7 +46,7 @@ A lightweight, zero-dependency social share button library (vanilla JS + CSS) an
 - New options, platforms or events need tests in `tests/social-share-button.test.js`. The library is a classic script: tests import it for its side effect and use `window.SocialShareButton`.
 - The library must work from a plain `<script>` tag and expose `window.SocialShareButton`.
 - **Privacy by design:** the library never collects or sends data. It only emits events (DOM `social-share` CustomEvent, `onAnalytics`, `analyticsPlugins`).
-- When you change options or behavior, update the README "Configuration" table, `landing-page/src/content/install.ts` (copy-paste snippets) and `landing-page/public/llms.txt`.
+- When you change options or behavior, update the README "Configuration" and "Analytics" tables, `landing-page/src/content/install.ts` (copy-paste snippets) and `landing-page/public/llms.txt`.
 - `updateOptions()` does **not** re-render theme, style or platforms. To reflect those, destroy and recreate the instance (see `landing-page/src/lib/social-share-button.ts`).
 - The library modal uses `z-index: 99999` and locks `body` scroll. Do not render it inside a native top-layer `<dialog>`, or it will appear underneath.
 
