@@ -1,4 +1,7 @@
 import { defineConfig } from "vitest/config";
+import { qwikVite } from "@builder.io/qwik/optimizer";
+
+const QWIK_TESTS = "tests/social-share-button-qwik.test.js";
 
 /** The wrappers contain JSX without naming a runtime, and one Vite config has only one default. */
 const preactJsx = {
@@ -11,22 +14,35 @@ const preactJsx = {
 };
 
 export default defineConfig({
-  plugins: [preactJsx],
-  esbuild: { jsx: "automatic" },
   test: {
-    environment: "jsdom",
-    include: ["tests/**/*.test.js"],
+    projects: [
+      {
+        plugins: [preactJsx],
+        esbuild: { jsx: "automatic" },
+        test: {
+          name: "library",
+          environment: "jsdom",
+          include: ["tests/**/*.test.js"],
+          exclude: [QWIK_TESTS],
+        },
+      },
+      {
+        // Separate, because Qwik's compiler also changes how the other wrappers are compiled
+        plugins: [qwikVite({ csr: true, srcDir: "src" })],
+        test: { name: "qwik", environment: "jsdom", include: [QWIK_TESTS] },
+      },
+    ],
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary", "lcov"],
-      // The published library files (see "files" in package.json). The Qwik wrapper is left out:
-      // it only runs after Qwik's own compiler, which these tests do not use.
+      // The published library files (see "files" in package.json)
       include: [
         "src/social-share-button.js",
         "src/social-share-analytics.js",
         "src/social-share-button-qr.js",
         "src/social-share-button-react.jsx",
         "src/social-share-button-preact.jsx",
+        "src/social-share-button-qwik.tsx",
       ],
       thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
     },
