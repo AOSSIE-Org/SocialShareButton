@@ -17,16 +17,21 @@ const platformColors: Record<PlatformId, string> = {
   discord: "#5865F2",
 };
 
-const adapters = ["Google Analytics 4", "Google Tag Manager", "Mixpanel", "Segment", "Plausible", "PostHog"];
-
-function Cell({ title, description, children, className = "" }: {
+function Cell({
+  title,
+  description,
+  children,
+  className = "",
+}: {
   title: string;
   description: string;
   children?: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col rounded-2xl bg-card-bg p-6 ring-1 ring-line transition-colors hover:ring-border-default ${className}`}>
+    <div
+      className={`flex flex-col rounded-2xl bg-card-bg p-6 ring-1 ring-line transition-colors hover:ring-border-default ${className}`}
+    >
       {children && <div className="mb-6 flex-1">{children}</div>}
       <h3 className="text-base font-medium tracking-tight text-foreground-primary">{title}</h3>
       <p className="mt-1.5 text-sm/6 text-foreground-secondary">{description}</p>
@@ -73,14 +78,22 @@ export function Features() {
                 key={id}
                 className="flex items-center gap-2 rounded-lg bg-card-bg px-2.5 py-2 text-xs font-medium text-foreground-primary ring-1 ring-line"
               >
-                <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: platformColors[id] }} />
+                <span
+                  aria-hidden
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: platformColors[id] }}
+                />
                 {platformLabels[id]}
               </li>
             ))}
           </ul>
         </Cell>
 
-        <Cell className="sm:col-span-2 sm:row-span-2" title={t("themes.title")} description={t("themes.description")}>
+        <Cell
+          className="sm:col-span-2 sm:row-span-2"
+          title={t("themes.title")}
+          description={t("themes.description")}
+        >
           <div className="grid grid-cols-2 gap-2" aria-hidden>
             <span className="grid h-9 place-items-center rounded-full bg-button-primary-bg text-xs font-semibold text-button-primary-text">
               {t("themes.styles.primary")}
@@ -97,9 +110,20 @@ export function Features() {
           </div>
         </Cell>
 
-        <Cell className="sm:col-span-3" title={t("analytics.title")} description={t("analytics.description")}>
+        <Cell
+          className="sm:col-span-3"
+          title={t("analytics.title")}
+          description={t("analytics.description")}
+        >
           <ul className="flex flex-wrap gap-1.5">
-            {adapters.map((adapter) => (
+            {[
+              "Google Analytics 4",
+              t("analytics.gtmLabel"),
+              "Mixpanel",
+              "Segment",
+              "Plausible",
+              "PostHog",
+            ].map((adapter) => (
               <li
                 key={adapter}
                 className="rounded-full px-2.5 py-1 font-mono text-[11px] text-foreground-secondary ring-1 ring-line"
