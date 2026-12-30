@@ -170,6 +170,17 @@ describe("getShareURL", () => {
 });
 
 describe("rendering", () => {
+  it("opens the modal without submitting a form around the button", () => {
+    const form = document.createElement("form");
+    const onSubmit = vi.fn((event) => event.preventDefault());
+    form.addEventListener("submit", onSubmit);
+    document.body.appendChild(form);
+    const btn = create({ container: form });
+    form.querySelector(".social-share-btn").click();
+    expect(btn.isModalOpen).toBe(true);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("renders the trigger button in the container and a hidden modal with one button per platform", () => {
     create({ platforms: ["whatsapp", "linkedin"], buttonText: "Spread the word" });
     const button = container.querySelector(".social-share-btn");
