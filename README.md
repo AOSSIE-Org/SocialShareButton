@@ -542,7 +542,7 @@ Platforms are `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit
 | Platform  | What is sent                                                                     |
 | --------- | -------------------------------------------------------------------------------- |
 | WhatsApp  | Title, description, hashtags and link, plus a short built-in message             |
-| Facebook  | Link, with the title, description and hashtags as a quote                        |
+| Facebook  | Link, with the title, description and hashtags as a quote Facebook may not show  |
 | X         | Title, description, hashtags, link and `via`                                     |
 | LinkedIn  | Link only. LinkedIn builds the preview from your page's Open Graph tags          |
 | Telegram  | Title, description, hashtags and link, plus a short built-in message             |
@@ -550,6 +550,8 @@ Platforms are `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit
 | Pinterest | Link, with the title and description as the pin's description                    |
 | Discord   | Nothing. The link is copied, and Discord opens so your visitor can paste it      |
 | Email     | Title as the subject. Title, description and link, plus a short built-in message |
+
+Facebook builds the link preview from your page's [Open Graph tags](https://developers.facebook.com/documentation/sharing/webmasters), so set them to control what people see.
 
 The built-in messages are in English and can't be changed yet.
 
