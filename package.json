@@ -4,6 +4,7 @@
   "description": "Lightweight social sharing component for web applications",
   "main": "./src/social-share-button.js",
   "module": "./src/social-share-button.mjs",
+  "types": "./src/social-share-button.d.ts",
   "exports": {
     ".": {
       "import": "./src/social-share-button.mjs",
@@ -16,10 +17,25 @@
       "default": "./src/social-share-analytics.mjs"
     },
     "./qr": "./src/social-share-button-qr.js",
-    "./react": "./src/social-share-button-react.jsx",
-    "./preact": "./src/social-share-button-preact.jsx",
+    "./react": {
+      "types": {
+        "import": "./src/social-share-button-react.d.mts",
+        "default": "./src/social-share-button-react.d.ts"
+      },
+      "default": "./src/social-share-button-react.jsx"
+    },
+    "./preact": {
+      "types": {
+        "import": "./src/social-share-button-preact.d.mts",
+        "default": "./src/social-share-button-preact.d.ts"
+      },
+      "default": "./src/social-share-button-preact.jsx"
+    },
     "./qwik": "./src/social-share-button-qwik.tsx",
-    "./css": "./src/social-share-button.css",
+    "./css": {
+      "types": "./src/social-share-button.css.d.ts",
+      "default": "./src/social-share-button.css"
+    },
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
@@ -34,14 +50,26 @@
     "src/social-share-button-qr.js",
     "src/social-share-analytics.js",
     "src/social-share-analytics.mjs",
+    "src/social-share-types.d.ts",
+    "src/social-share-button.d.ts",
+    "src/social-share-button.d.mts",
+    "src/social-share-button.css.d.ts",
+    "src/social-share-button-react.d.ts",
+    "src/social-share-button-react.d.mts",
+    "src/social-share-button-preact.d.ts",
+    "src/social-share-button-preact.d.mts",
+    "src/social-share-button-qr.d.ts",
+    "src/social-share-analytics.d.ts",
+    "src/social-share-analytics.d.mts",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "format": "prettier --write \"**/*.{js,jsx,json,css,md,html}\"",
-    "format:check": "prettier --check \"**/*.{js,jsx,json,css,md,html}\"",
+    "format": "prettier --write \"**/*.{js,jsx,json,css,md,html}\" \"src/**/*.{ts,mts}\" \"tests/**/*.{ts,tsx,mts,cts}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,json,css,md,html}\" \"src/**/*.{ts,mts}\" \"tests/**/*.{ts,tsx,mts,cts}\"",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:types": "tsc -p tests/types && tsc -p tests/types/node"
   },
   "repository": {
     "type": "git",
@@ -68,6 +96,7 @@
   "homepage": "https://github.com/AOSSIE-Org/SocialShareButton#readme",
   "devDependencies": {
     "@builder.io/qwik": "^1.20.5",
+    "@types/react": "^19.3.0",
     "@vitest/coverage-v8": "3.2.7",
     "fast-check": "^4.10.2",
     "jsdom": "^31.0.0",
@@ -75,6 +104,7 @@
     "prettier": "^3.2.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
     "vitest": "3.2.7"
   },
   "type": "module",

@@ -24,7 +24,7 @@ The website always runs the library code from the current commit, but its instal
 4. Optional: write release notes in a draft GitHub release with `vX.Y.Z` in its name. Without a draft, GitHub generates the notes from the merged PRs.
 5. Merge the PR. The change to `VERSION` starts `version-release.yml`, which:
    - checks that the person who merged has write access
-   - runs the library tests
+   - runs the library tests and checks the TypeScript types
    - creates the tag `vX.Y.Z` and publishes the GitHub release
    - uploads the package to npm's staging area
 6. Approve the staged package on npmjs.com, or with npm 11.15.0 or later:

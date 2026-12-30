@@ -28,12 +28,12 @@ Last checked on 2026-12-30. The latest release is v1.2.0.
 
 - The MIT license. npm versions up to 1.2.0 are GPL-3.0.
 - The preview dialog, `modalStyle: "preview"`
+- TypeScript types for the library, the React and Preact components, and the adapters
 - The Google Tag Manager adapter
 
 **Known gaps**
 
 - WhatsApp, Telegram and email shares include a built-in promotional message that site owners can't change.
-- There are no TypeScript types.
 - The React and Preact components are JSX source, so they fail in bundlers that don't compile JSX inside `node_modules`.
 - There is no Vue component.
 - The default dialog lacks a dialog role and focus handling. The preview dialog has both.
@@ -58,7 +58,7 @@ Last checked on 2026-12-30. The latest release is v1.2.0.
 
 **Goal:** React, Vue and TypeScript developers can install the package and use it without workarounds.
 
-- [ ] Add TypeScript types for the library, the components and the adapters ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233)). They also become the written record of the public API.
+- [x] Add TypeScript types for the library, the components and the adapters ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233)). They also become the written record of the public API.
 - [ ] Publish the React and Preact components as plain JavaScript. The old import paths keep working.
 - [ ] Add a Vue component that also works in Nuxt ([#48](https://github.com/AOSSIE-Org/SocialShareButton/issues/48))
 - [ ] Let `updateOptions()` change the theme, and add `theme: "auto"` to follow the visitor's system
@@ -121,7 +121,6 @@ Pick an unchecked item from the **earliest** unfinished release, and ask on Disc
 | If you know              | Good places to start                                        |
 | ------------------------ | ----------------------------------------------------------- |
 | JavaScript               | The `message` option and theme changes                      |
-| TypeScript               | Types for the library and components                        |
 | React or Vue             | The components, and opening the dialog from your own button |
 | Accessibility            | The default dialog, and the checks in CI                    |
 | Writing or making videos | Examples, guides and the tutorial video                     |

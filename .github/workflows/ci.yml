@@ -49,6 +49,9 @@ jobs:
       - name: Run tests with coverage (90% threshold)
         run: pnpm run test:coverage
 
+      - name: Check the type declarations
+        run: pnpm run test:types
+
   # Website (landing-page/): lint, unit + property tests with a 90% coverage gate, then build
   build:
     runs-on: ubuntu-latest

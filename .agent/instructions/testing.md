@@ -8,6 +8,7 @@ New behavior needs tests, in both the library and the website. The [testing poli
 | --------------- | ----------------------- | --------------------------------------- | ----- |
 | Repository root | `pnpm test`             | Library tests                           | No    |
 | Repository root | `pnpm test:coverage`    | Library tests with a 90% coverage gate  | Yes   |
+| Repository root | `pnpm test:types`       | Checks the TypeScript types             | Yes   |
 | Repository root | `pnpm format:check`     | Prettier check                          | No    |
 | `landing-page/` | `npm run lint`          | ESLint                                  | Yes   |
 | `landing-page/` | `npm run test:coverage` | Website tests with a 90% coverage gate  | Yes   |
@@ -34,7 +35,8 @@ A change to `src/` can break the website, so run its tests and build as well.
 - Test that untrusted text stays text, and that values survive URL encoding.
 - `tests/social-share-button-wrappers.test.js` runs the same tests against the React and Preact wrappers, with the real library. Add wrapper behavior there, so that both stay the same.
 - `tests/social-share-button-qwik.test.js` covers the Qwik wrapper. It runs as a separate project in `vitest.config.js`, because it needs Qwik's own compiler, which breaks the other wrappers.
-- `tests/shadcn-registry.test.js` runs `registry/share-button.tsx` with a stand-in for the project's button. The types and the installation have no tests: after a change, run `npx shadcn@latest registry validate`, then add the component to a new shadcn project and build it.
+- `tests/shadcn-registry.test.js` runs `registry/share-button.tsx` with a stand-in for the project's button. Installing it has no test: after a change, run `npx shadcn@latest registry validate`, then add the component to a new shadcn project and build it.
+- `tests/types/` holds code that is only type-checked, never run. It imports the package by name, as users do. Put `// @ts-expect-error` above code that must be rejected: the check fails if TypeScript accepts it.
 - For a bug fix, add a test that fails without the fix.
 
 ## Writing website tests
