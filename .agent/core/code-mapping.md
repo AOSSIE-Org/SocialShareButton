@@ -12,7 +12,7 @@ The [README](../../README.md#-project-structure) shows the directory tree. This 
 3. `landing-page/src/`: the build fails if the label or color is missing.
    - `lib/platforms.ts`: add it to `platformIds` and `platformLabels`.
    - `components/sections/Features.tsx`: add it to `platformColors`.
-   - `messages/en.json` and `messages/hi.json`: add its name where the platforms are listed.
+   - `messages/en.json` and `messages/hi.json`: add its name where the platforms are listed, and update the count in `Features.platforms.title`.
 4. Docs: the platform list and per-platform message list in `README.md`, plus `llms.txt` and `.well-known/ai-plugin.json` in `landing-page/public/`.
 
 ## Adding or changing an option

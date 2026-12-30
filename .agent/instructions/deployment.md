@@ -12,8 +12,6 @@ The website always runs the library code from the current commit, but its instal
 
 ## Releasing a version
 
-> **Do not release until [#291](https://github.com/AOSSIE-Org/SocialShareButton/pull/291) is merged.** Without it, `version-release.yml` creates the tag and the GitHub release, then fails before the package reaches npm. Remove this note once it is merged.
-
 1. Choose the version using [semantic versioning](https://semver.org). Existing CDN and npm users must not break in a minor or patch release.
 2. In one PR, update every place that holds the version:
    - `VERSION`, as `X.Y.Z` with no `v`
