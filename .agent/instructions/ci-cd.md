@@ -19,6 +19,7 @@ All workflows are in [.github/workflows/](../../.github/workflows/).
 | Workflow                             | Runs on                            | Purpose                                                                                              |
 | ------------------------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `version-release.yml`                | A change to `VERSION` on `main`    | Tags, releases and stages the npm package. See [deployment.md](deployment.md)                        |
+| `release-drafter.yml`                | Pushes to `main`                   | Adds the merged PRs to the draft of the next release. PRs that change its files get a dry run        |
 | `seo-audit.yml`, job `update-badges` | `main`, after the audit passes     | Commits the new Lighthouse scores to `badges/`. Pushes to `main` audit the live site, not the commit |
 | `scorecard.yml`                      | Weekly, and pushes to `main`       | OpenSSF supply-chain analysis                                                                        |
 | `stale.yml`                          | Daily                              | Reminds authors of inactive PRs, then closes the PRs. Issues are left alone                          |

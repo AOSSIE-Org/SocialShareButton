@@ -1,0 +1,41 @@
+# Release Drafter keeps the draft of the next release up to date with the merged PRs.
+# Options: https://github.com/release-drafter/release-drafter
+
+# version-release.yml finds the draft by this name
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+
+# Text that maintainers write around the generated part of the draft is kept
+preserve-manual-content: true
+
+# The next version, from the PR titles
+categories:
+  - type: version-resolver
+    semver-increment: major
+    when:
+      conventional:
+        breaking: true
+  - type: version-resolver
+    semver-increment: minor
+    when:
+      conventional:
+        type: feat
+  - type: version-resolver
+    semver-increment: patch
+
+# The same format that GitHub uses for generated notes
+sort-direction: ascending
+change-template: "* $CHANGE_TITLE by @$CHANGE_AUTHOR in $CHANGE_URL"
+new-contributor-template: "* @$AUTHOR made their first contribution in $CHANGE_URL"
+replacers:
+  # Bot names arrive as links: "@[dependabot[bot]](url)"
+  - search: '/@\[([\w-]+\[bot\])\]\([^)]*\)/g'
+    replace: "@$1"
+template: |
+  ## What's Changed
+  $CHANGES
+
+  ## New Contributors
+  $NEW_CONTRIBUTORS
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG

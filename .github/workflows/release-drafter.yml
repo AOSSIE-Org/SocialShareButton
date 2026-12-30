@@ -1,0 +1,49 @@
+name: Release Drafter
+
+on:
+  push:
+    branches:
+      - main
+  # To refresh the draft by hand
+  workflow_dispatch:
+  # A dry run that shows the result in the log, without changing the draft
+  pull_request:
+    paths:
+      - ".github/release-drafter.yml"
+      - ".github/workflows/release-drafter.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-draft:
+    if: ${{ github.repository_owner == 'AOSSIE-Org' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # required: create and update the draft release
+      pull-requests: read
+
+    steps:
+      # Merging a release PR changes VERSION, and version-release.yml then publishes the draft.
+      # Updating the draft at that moment could turn the published release back into a draft.
+      - name: Check that no release is in progress
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/VERSION?ref=$GITHUB_SHA" | tr -d '[:space:]')
+          if gh api --silent "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION"; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::v$VERSION is not published yet, so the draft stays as it is."
+          fi
+
+      - name: Update the draft release
+        if: steps.check.outputs.update == 'true'
+        uses: release-drafter/release-drafter@a8c0645c9a394340fc4c35b945a4c5d227fd82da # v8.1.0
+        with:
+          dry-run: ${{ github.event_name == 'pull_request' }}

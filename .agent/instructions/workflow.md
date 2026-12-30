@@ -35,6 +35,7 @@ pnpm prettier --write path/to/changed-file.js
 ## 5. Open the PR
 
 - Use [conventional commits](https://www.conventionalcommits.org/), such as `fix: keep page scroll locked until the last modal closes`. `git commit -s` signs off under the [DCO](../../DCO.md).
+- Use the same format for the PR title. It appears in the release notes, and `feat:` or `feat!:` decides the next version.
 - Rebase on `upstream/main`, then push to your fork.
 - Fill in the whole PR template. Write `Fixes #123` with a real issue number; without one, the PR is labeled `no-issue-linked`.
 - Under "Additional Notes", say which AI tools you used, for what, and how you checked the result. The AOSSIE guidelines require this.
