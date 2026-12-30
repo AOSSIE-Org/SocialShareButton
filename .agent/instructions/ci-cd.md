@@ -12,7 +12,7 @@ All workflows are in [.github/workflows/](../../.github/workflows/).
 | `seo-audit.yml`                | Broken links, Lighthouse scores, canonical tag, single `<h1>`, JSON-LD | In `landing-page/`: `npm run build && npx serve -s out`                                |
 | `dependency-review-action.yml` | License and known vulnerabilities of new dependencies                  | Compare the package's license with the list in the workflow                            |
 
-`sync-pr-labels.yml` and `label-merge-conflicts.yml` only add labels and comments.
+`sync-pr-labels.yml` and `label-merge-conflicts.yml` only add labels and comments. They start after `pr-event.yml` completes and always run the version on `main`, so a PR that changes them shows no effect until it is merged.
 
 ## Other automation
 
@@ -50,4 +50,5 @@ Fix the cause instead of lowering a threshold or skipping a check. If a check is
 
 - Pin third-party actions to a full commit SHA, with the version in a comment.
 - Give each job only the permissions it needs.
-- Never check out or run PR code in a `pull_request_target` workflow. It runs with write access to this repository.
+- Do not use `pull_request_target`: GitHub blocks it in public repositories, and the run ends as a startup failure. To write to a PR, listen to `pr-event.yml` through `workflow_run`, as `sync-pr-labels.yml` does.
+- Never check out or run PR code in a `workflow_run` workflow. It runs with write access to this repository.
