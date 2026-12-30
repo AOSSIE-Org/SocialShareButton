@@ -1,4 +1,5 @@
 /** @jsxImportSource preact */
+import { h } from "preact";
 import SocialShareButton from "@aossie-org/social-share-button/preact";
 
 export const Valid = () => (
@@ -9,6 +10,8 @@ export const Valid = () => (
     onShare={(platform, url) => console.log(platform.length, url.length)}
   />
 );
+
+export const withoutJsx = [h(SocialShareButton, {}), h(SocialShareButton, { theme: "light" })];
 
 // @ts-expect-error a misspelled theme
 export const WrongTheme = () => <SocialShareButton theme="drak" />;

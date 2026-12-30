@@ -81,8 +81,9 @@ describe("package entry points", () => {
   });
 
   it("ships every file that package.json points to", () => {
-    const targets = Object.values(pkg.exports)
-      .flatMap((entry) => (typeof entry === "string" ? [entry] : Object.values(entry)))
+    const paths = (entry) =>
+      typeof entry === "string" ? [entry] : Object.values(entry).flatMap(paths);
+    const targets = paths(pkg.exports)
       .concat(pkg.main, pkg.module)
       .filter((target) => !target.includes("*") && target !== "./package.json");
 

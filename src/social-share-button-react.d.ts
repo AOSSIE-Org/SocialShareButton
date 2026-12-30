@@ -1,5 +1,5 @@
 /**
- * Types of social-share-button-react.jsx.
+ * Types of social-share-button-react.jsx, for CommonJS files and the src/ path.
  * @license MIT
  */
 import type { FC } from "react";

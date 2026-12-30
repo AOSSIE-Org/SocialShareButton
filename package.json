@@ -17,8 +17,20 @@
       "default": "./src/social-share-analytics.mjs"
     },
     "./qr": "./src/social-share-button-qr.js",
-    "./react": "./src/social-share-button-react.jsx",
-    "./preact": "./src/social-share-button-preact.jsx",
+    "./react": {
+      "types": {
+        "import": "./src/social-share-button-react.d.mts",
+        "default": "./src/social-share-button-react.d.ts"
+      },
+      "default": "./src/social-share-button-react.jsx"
+    },
+    "./preact": {
+      "types": {
+        "import": "./src/social-share-button-preact.d.mts",
+        "default": "./src/social-share-button-preact.d.ts"
+      },
+      "default": "./src/social-share-button-preact.jsx"
+    },
     "./qwik": "./src/social-share-button-qwik.tsx",
     "./css": {
       "types": "./src/social-share-button.css.d.ts",
@@ -43,7 +55,9 @@
     "src/social-share-button.d.mts",
     "src/social-share-button.css.d.ts",
     "src/social-share-button-react.d.ts",
+    "src/social-share-button-react.d.mts",
     "src/social-share-button-preact.d.ts",
+    "src/social-share-button-preact.d.mts",
     "src/social-share-button-qr.d.ts",
     "src/social-share-analytics.d.ts",
     "src/social-share-analytics.d.mts",

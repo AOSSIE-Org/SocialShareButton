@@ -92,7 +92,7 @@ The wrappers do not support every option today. React has no `showButton`. Qwik 
 ## Adding a file to `src/`
 
 - Add it to `files` in `package.json`, or npm will not ship it. If users import it, add it to `exports` too.
-- If users import it, add its types next to it: `.d.ts` for a `.js` or `.jsx` file, `.d.mts` for an `.mjs` file. TypeScript finds them by that name, not through `types` in `package.json`. Then use it in `tests/types/`.
+- If users import it, add its types next to it: `.d.ts` for a `.js` or `.jsx` file, `.d.mts` for an `.mjs` file. A component needs both, as in the `./react` entry of `exports`: its `.jsx` file is an ES module, but TypeScript takes a lone `.d.ts` in `src/` for CommonJS. Otherwise, TypeScript finds them by that name, not through `types` in `package.json`. Then use it in `tests/types/`.
 - Add it to `coverage.include` in `vitest.config.js`, or the 90% gate will not measure it.
 - If the website needs it, add it to `landing-page/scripts/sync-library.mjs`, which copies only the core JS and CSS.
 
