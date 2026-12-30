@@ -1,0 +1,20 @@
+name: PR Event
+
+# Starts sync-pr-labels.yml and label-merge-conflicts.yml, which listen to this
+# workflow through workflow_run. They cannot listen to PRs directly: GitHub blocks
+# pull_request_target in public repositories, and pull_request has no write access
+# for PRs from forks. This workflow needs no access at all.
+# The label workflows read the PR number and the action from this title
+run-name: PR ${{ github.event.number }} ${{ github.event.action }}
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The label workflows start when this run completes."
