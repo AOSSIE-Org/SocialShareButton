@@ -54,4 +54,4 @@ The website always runs the library code from the current commit, but its instal
 
 ## Template-sync PRs
 
-`template-sync.yml` opens PRs that copy files from the AOSSIE template, and these can include `VERSION`. Restore this repository's `VERSION` before merging one, or the merge starts a release with the template's version.
+`.templatesyncignore` currently excludes every file, so `template-sync.yml` opens no PRs. If syncing is turned on again, its PRs copy files from the AOSSIE template, and these can include `VERSION`. Restore this repository's `VERSION` before merging one, or the merge starts a release with the template's version.
