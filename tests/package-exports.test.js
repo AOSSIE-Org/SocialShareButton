@@ -51,7 +51,7 @@ describe("package entry points", () => {
       "module",
       `import { createRequire } from "node:module";
        import SocialShareButton from "${pkg.name}";
-       const require = createRequire(process.cwd() + "/package.json");
+       const require = createRequire(import.meta.url);
        console.log(require("${pkg.name}") === SocialShareButton);`
     );
     expect(out).toBe("true");
