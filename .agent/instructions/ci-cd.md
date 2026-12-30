@@ -22,7 +22,7 @@ All workflows are in [.github/workflows/](../../.github/workflows/).
 | `seo-audit.yml`, job `update-badges` | `main`, after the audit passes     | Commits the new Lighthouse scores to `badges/`. Pushes to `main` audit the live site, not the commit |
 | `scorecard.yml`                      | Weekly, and pushes to `main`       | OpenSSF supply-chain analysis                                                                        |
 | `stale.yml`                          | Daily                              | Marks and closes inactive issues and PRs                                                             |
-| `template-sync.yml`                  | Monthly                            | Opens a PR with changes from the AOSSIE template                                                     |
+| `template-sync.yml`                  | Monthly                            | Syncs nothing for now, because `.templatesyncignore` excludes every file                             |
 | `setup-labels.yml`                   | Manually, or when the file changes | Creates the repository's labels                                                                      |
 
 ## Finding the cause of a failure
