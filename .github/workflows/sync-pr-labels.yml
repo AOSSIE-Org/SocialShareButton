@@ -79,6 +79,14 @@ jobs:
                 break;
               }
             }
+
+            // The number can belong to a PR. Its labels describe that PR, so do not copy them.
+            if (issueNumber) {
+              const issue = await github.rest.issues
+                .get({ owner: context.repo.owner, repo: context.repo.repo, issue_number: Number(issueNumber) })
+                .catch(() => null);
+              if (!issue || issue.data.pull_request) issueNumber = null;
+            }
             
             core.setOutput('issue_number', issueNumber || '');
             return issueNumber;
