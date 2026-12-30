@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify actor is a maintainer
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -101,7 +101,7 @@ jobs:
 
       - name: Find and Publish Draft Release
         id: publish_release
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -188,15 +188,6 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
 
-      - name: Upgrade npm CLI
-        run: npm install --global npm@11.15.0
-
-      - name: Verify npm version
-        run: |
-          node --version
-          npm --version
-          npm stage --help
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -208,7 +199,10 @@ jobs:
           echo "✓ package.json version set to $VERSION"
 
       - name: Pack package
-        run: npm pack --pack-destination /tmp/pack
+        # npm pack does not create the destination directory
+        run: |
+          mkdir -p /tmp/pack
+          npm pack --pack-destination /tmp/pack
 
       - name: Upload package tarball
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -239,11 +233,13 @@ jobs:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Update npm for Trusted Publishing
-        run: npm install -g npm@11.5.1
+      # Trusted publishing needs npm >= 11.5.1, "npm stage" needs npm >= 11.15.0
+      - name: Update npm for trusted and staged publishing
+        run: npm install -g npm@11.15.0
 
-      - name: Publish to npm
-        run: npm stage publish --provenance --access public
+      # Stages the tarball from the build job. A maintainer must approve it with 2FA before it goes live.
+      - name: Stage package on npm
+        run: npm stage publish /tmp/pack/*.tgz --provenance --access public
 
       - name: Publish Summary
         run: |
