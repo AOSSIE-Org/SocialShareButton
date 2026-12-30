@@ -15,7 +15,8 @@ This guide shows where things are, and lists the files that must change together
 │   ├── social-share-button.css          # Styles
 │   ├── social-share-analytics.js        # Optional analytics adapters (.mjs is its npm entry point)
 │   ├── social-share-button-qr.js        # Optional QR code extension
-│   └── social-share-button-{react,preact,qwik}.*  # Optional framework wrappers
+│   ├── social-share-button-{react,preact,qwik}.*  # Optional framework wrappers
+│   └── *.d.ts, *.d.mts                  # TypeScript types; options and events are in social-share-types.d.ts
 ├── registry/share-button.tsx    # React component that `npx shadcn add` copies into a project
 ├── registry.json                # Describes that component to the shadcn CLI
 ├── context7.json                # What Context7 indexes for AI coding agents: the README and new files in docs/
@@ -54,12 +55,13 @@ This guide shows where things are, and lists the files that must change together
    - `getPlatformsHTML()`: add the name, color and SVG path. A platform missing here is silently dropped.
    - `getShareURL()`: add the share URL. A platform missing here renders a button that only emits `social_share_error`.
    - Constructor defaults: add it only if it should appear when `platforms` is not set. Then update the default list in all three wrappers too.
-2. `tests/social-share-button.test.js`: add it to `PLATFORMS` and cover its URL.
-3. `landing-page/src/`: the build fails if the label or color is missing.
+2. `src/social-share-types.d.ts`: add it to `SocialSharePlatform`.
+3. `tests/social-share-button.test.js`: add it to `PLATFORMS` and cover its URL.
+4. `landing-page/src/`: the build fails if the label or color is missing.
    - `lib/platforms.ts`: add it to `platformIds` and `platformLabels`.
    - `components/sections/Features.tsx`: add it to `platformColors`.
    - `messages/en.json` and `messages/hi.json`: add its name where the platforms are listed, and update the count in `Features.platforms.title`.
-4. Docs: the platform list and the "What each platform receives" table in `README.md`, plus `llms.txt` and `.well-known/ai-plugin.json` in `landing-page/public/`.
+5. Docs: the platform list and the "What each platform receives" table in `README.md`, plus `llms.txt` and `.well-known/ai-plugin.json` in `landing-page/public/`.
 
 ## Adding or changing an option
 
@@ -67,14 +69,15 @@ This guide shows where things are, and lists the files that must change together
    - Constructor: set the default.
    - `updateOptions()`: decide whether the change should appear on a live instance, and implement it if so.
    - `autoInitElement()`: add a `data-*` attribute if the value can be written as a string.
-2. Wrappers:
+2. `src/social-share-types.d.ts`: add it to `SocialShareButtonOptions`. This covers the React and Preact components too.
+3. Wrappers:
    - React: the prop, the constructor call, the `updateOptions` call and the effect's dependency array.
    - Preact: the prop, `latestOptionsRef`, the `updateOptions` call and the dependency array.
    - Qwik: the `Props` interface and the constructor call. If a change must reach a live button, also add `track(() => props.<option>)` next to the one for `labels`. A tracked change recreates the instance; without it, the button keeps the old value. `preview` has its own task that calls `updateOptions()` instead, so an open popup stays open.
-3. `tests/social-share-button.test.js`: cover the default, a custom value and invalid input. If the wrappers do more than pass the option on, cover that in `tests/social-share-button-wrappers.test.js`.
-4. Docs: the options tables under "Configuration" and "Analytics" in `README.md`, `landing-page/public/llms.txt`, and `landing-page/src/content/install.ts` if a snippet changes.
-5. `landing-page/src/lib/social-share-button.ts`: extend the types if the website uses the option.
-6. `registry/share-button.tsx`: add it to `ShareOptions` after it is released. The component runs the version on npm, not the code in `src/`.
+4. `tests/social-share-button.test.js`: cover the default, a custom value and invalid input. If the wrappers do more than pass the option on, cover that in `tests/social-share-button-wrappers.test.js`.
+5. Docs: the options tables under "Configuration" and "Analytics" in `README.md`, `landing-page/public/llms.txt`, and `landing-page/src/content/install.ts` if a snippet changes.
+6. `landing-page/src/lib/social-share-button.ts`: extend the types if the website uses the option.
+7. `registry/share-button.tsx`: add it to `ShareOptions` after it is released. The component runs the version on npm, not the code in `src/`.
 
 The wrappers do not support every option today. React has no `showButton`. Qwik has no `showButton`, custom colors or analytics options.
 
@@ -82,12 +85,14 @@ The wrappers do not support every option today. React has no `showButton`. Qwik 
 
 1. `src/social-share-button.js`: call `_emit()`. If the payload shape changes, increase `ANALYTICS_SCHEMA_VERSION`.
 2. `src/social-share-analytics.js`: update the event list in the header comment, and any adapter that should forward a new field.
-3. `tests/`: cover the event and its payload.
-4. `.github/copilot/integrate-analytics.prompt.md`: update the event reference.
+3. `src/social-share-types.d.ts`: update `SocialShareAnalyticsPayload`. New adapters go in `src/social-share-analytics.d.ts`.
+4. `tests/`: cover the event and its payload.
+5. `.github/copilot/integrate-analytics.prompt.md`: update the event reference.
 
 ## Adding a file to `src/`
 
 - Add it to `files` in `package.json`, or npm will not ship it. If users import it, add it to `exports` too.
+- If users import it, add its types next to it: `.d.ts` for a `.js` or `.jsx` file, `.d.mts` for an `.mjs` file. TypeScript finds them by that name, not through `types` in `package.json`. Then use it in `tests/types/`.
 - Add it to `coverage.include` in `vitest.config.js`, or the 90% gate will not measure it.
 - If the website needs it, add it to `landing-page/scripts/sync-library.mjs`, which copies only the core JS and CSS.
 

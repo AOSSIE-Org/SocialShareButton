@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-// @ts-expect-error The package does not include type declarations
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore Versions up to 1.2.0 have no type declarations
 import SocialShareButton from "@aossie-org/social-share-button";
 import "@aossie-org/social-share-button/src/social-share-button.css";
 

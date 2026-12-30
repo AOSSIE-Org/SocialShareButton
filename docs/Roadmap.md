@@ -47,13 +47,12 @@ This section is the ground truth before any planning. It was last checked on 202
 | React, Preact and Qwik components  | ✅     | Installable from the main package, published as JSX / TSX source                                                     |
 | shadcn/ui component                | ✅     | `npx shadcn@latest add AOSSIE-Org/SocialShareButton/share-button`                                                    |
 | Automated tests                    | ✅     | Library, wrappers and package entry points, with a 90% coverage gate in CI                                           |
-| TypeScript types                   | ❌     | None shipped ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233))                                    |
+| TypeScript types                   | ✅     | For every entry point; merged after v1.2.0                                                                           |
 | Separate scoped packages           | ❌     | Not yet (`@social-share/core` etc.)                                                                                  |
 | Vue and Solid components           | ❌     | Vue apps call the library directly; Solid is open ([#54](https://github.com/AOSSIE-Org/SocialShareButton/issues/54)) |
 
 ### ⚠️ Known Issues to Fix Before Any New Features
 
-- **No TypeScript types:** The npm package ships no `.d.ts` files — TypeScript users get no autocomplete or type safety.
 - **Framework components are not compiled:** `/react`, `/preact` and `/qwik` are JSX and TSX source. Bundlers that don't compile JSX inside `node_modules` can't use them, so those users still have to copy the file.
 - **Bundle size is above target:** JS and CSS are about 21 KB gzipped together. Phase 1 aims for less than 10 KB and Phase 6 for less than 8 KB.
 
@@ -136,7 +135,7 @@ social-share-button/               ← Turborepo monorepo root
   import SocialShareButton from "@aossie-org/social-share-button";
   import "@aossie-org/social-share-button/css";
   ```
-- [ ] Write and publish TypeScript declaration file (`social-share-button.d.ts`) covering all config options, `updateOptions()`, `onShare`, `onCopy` ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233))
+- [x] Write TypeScript declaration files for every entry point, covering all config options, `updateOptions()`, `onShare` and `onCopy` ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233))
 - [x] Fill README gaps — every option listed with its type, default and purpose
 - [x] Write integration tests for every platform (WhatsApp URL format, Twitter `via` param, etc.)
 - [x] Write regression tests for `updateOptions()` in SPA mode
@@ -448,7 +447,6 @@ new SocialShareButton({
 
 | Area                                      | Skills Needed                 | Phase   |
 | ----------------------------------------- | ----------------------------- | ------- |
-| Write `.d.ts` TypeScript declarations     | TypeScript                    | 0       |
 | Core engine extraction                    | TypeScript, DOM APIs          | 1       |
 | Turborepo + pnpm workspace setup          | Monorepo tooling              | 1       |
 | `@social-share/react` (from existing jsx) | React                         | 2       |

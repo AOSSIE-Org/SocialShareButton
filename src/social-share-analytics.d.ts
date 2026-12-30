@@ -1,89 +1,41 @@
 /**
- * TypeScript definitions for SocialShareButton Analytics Adapters
- * @license GPL-3.0
+ * Types of social-share-analytics.js, for `require()` and the src/ path.
+ * social-share-analytics.d.mts has the types for `import`.
+ * @license MIT
  */
+import type {
+  SocialShareAnalyticsPayload,
+  SocialShareAnalyticsTracker,
+} from "./social-share-types.js";
 
-export interface SocialShareAnalyticsPayload {
-  /** Schema version, e.g. '1.0' */
-  version: string;
-  /** Fixed identifier for the component: 'social-share-button' */
-  source: string;
-  /** Event name, e.g. 'social_share_click', 'social_share_copy', etc. */
-  eventName:
-    | "social_share_click"
-    | "social_share_success"
-    | "social_share_copy"
-    | "social_share_popup_open"
-    | "social_share_popup_close"
-    | "social_share_error"
-    | (string & {});
-  /** Interaction category */
-  interactionType: "share" | "copy" | "popup_open" | "popup_close" | "error" | (string & {});
-  /** Target platform name or null for non-platform interactions */
-  platform: string | null;
-  /** Canonical share target URL */
-  url: string;
-  /** Share title */
-  title: string;
-  /** Millisecond timestamp */
-  timestamp: number;
-  /** Optional identifier for the button instance */
-  componentId: string | null;
-  /** Error message string, present on error interactions */
-  errorMessage?: string;
+export type { SocialShareAnalyticsPayload, SocialShareAnalyticsTracker };
+
+/** Base class for your own adapter: override `track`, which does nothing here. */
+export class SocialShareAnalyticsPlugin implements SocialShareAnalyticsTracker {
+  track(payload: SocialShareAnalyticsPayload): void;
 }
 
-export abstract class SocialShareAnalyticsPlugin {
-  constructor();
-  abstract track(payload: SocialShareAnalyticsPayload): void;
-}
-
+/** Sends events to Google Analytics 4 through the `gtag` function on your page. */
 export class GoogleAnalyticsAdapter extends SocialShareAnalyticsPlugin {
-  constructor(eventName?: string);
-  track(payload: SocialShareAnalyticsPayload): void;
+  constructor(config?: {
+    /** Default: "social_share" */
+    eventCategory?: string;
+  });
 }
 
-export class MixpanelAdapter extends SocialShareAnalyticsPlugin {
-  constructor(eventName?: string);
-  track(payload: SocialShareAnalyticsPayload): void;
-}
+/** Sends events to the Mixpanel script on your page. */
+export class MixpanelAdapter extends SocialShareAnalyticsPlugin {}
 
-export class SegmentAdapter extends SocialShareAnalyticsPlugin {
-  constructor(eventName?: string);
-  track(payload: SocialShareAnalyticsPayload): void;
-}
+/** Sends events to the Segment script on your page. */
+export class SegmentAdapter extends SocialShareAnalyticsPlugin {}
 
-export class PlausibleAdapter extends SocialShareAnalyticsPlugin {
-  constructor(eventName?: string);
-  track(payload: SocialShareAnalyticsPayload): void;
-}
+/** Sends events to the Plausible script on your page. */
+export class PlausibleAdapter extends SocialShareAnalyticsPlugin {}
 
-export class PostHogAdapter extends SocialShareAnalyticsPlugin {
-  constructor(eventName?: string);
-  track(payload: SocialShareAnalyticsPayload): void;
-}
+/** Sends events to the PostHog script on your page. */
+export class PostHogAdapter extends SocialShareAnalyticsPlugin {}
 
+/** Passes events to your own function. */
 export class CustomAdapter extends SocialShareAnalyticsPlugin {
   constructor(onTrack: (payload: SocialShareAnalyticsPayload) => void);
-  track(payload: SocialShareAnalyticsPayload): void;
-}
-
-export interface SocialShareAnalyticsAdapters {
-  SocialShareAnalyticsPlugin: typeof SocialShareAnalyticsPlugin;
-  GoogleAnalyticsAdapter: typeof GoogleAnalyticsAdapter;
-  MixpanelAdapter: typeof MixpanelAdapter;
-  SegmentAdapter: typeof SegmentAdapter;
-  PlausibleAdapter: typeof PlausibleAdapter;
-  PostHogAdapter: typeof PostHogAdapter;
-  CustomAdapter: typeof CustomAdapter;
-}
-
-declare const adapters: SocialShareAnalyticsAdapters;
-
-export default adapters;
-
-declare global {
-  interface Window {
-    SocialShareAnalytics?: SocialShareAnalyticsAdapters;
-  }
 }

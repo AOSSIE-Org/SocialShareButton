@@ -6,7 +6,7 @@ All workflows are in [.github/workflows/](../../.github/workflows/).
 
 | Workflow                       | What it checks                                                         | Reproduce locally                                                                      |
 | ------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `ci.yml`, job `library`        | Library tests with 90% coverage                                        | `pnpm install --frozen-lockfile && pnpm test:coverage`                                 |
+| `ci.yml`, job `library`        | Library tests with 90% coverage, and TypeScript types                  | `pnpm install --frozen-lockfile && pnpm test:coverage && pnpm test:types`              |
 | `ci.yml`, job `build`          | Website lint, tests with 90% coverage, and build                       | In `landing-page/`: `npm ci && npm run lint && npm run test:coverage && npm run build` |
 | `nextjs.yml`                   | Website build; it deploys only from `main`                             | In `landing-page/`: `npm run build`                                                    |
 | `seo-audit.yml`                | Broken links, Lighthouse scores, canonical tag, single `<h1>`, JSON-LD | In `landing-page/`: `npm run build && npx serve -s out`                                |

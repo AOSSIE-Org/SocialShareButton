@@ -35,4 +35,4 @@ All new functionality, in both the library and the website, must include tests i
 - **Website:** new pages, components, hooks and logic need tests in [`landing-page/tests/`](landing-page/tests/).
 - Use [fast-check](https://fast-check.dev) property tests where the input space is large, such as URLs, titles and combinations of options.
 
-[CI](.github/workflows/ci.yml) runs both suites on every pull request, and fails if a test fails or coverage drops below 90%. Releases run the library suite again before publishing to npm. Styling is not unit-tested; it is checked by lint, build and review.
+[CI](.github/workflows/ci.yml) runs both suites on every pull request, and fails if a test fails or coverage drops below 90%. CI also checks the library's TypeScript types. Releases run the library suite again before publishing to npm. Styling is not unit-tested; it is checked by lint, build and review.
