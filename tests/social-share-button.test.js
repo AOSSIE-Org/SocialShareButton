@@ -90,6 +90,47 @@ describe("getShareURL", () => {
     expect(btn.getShareURL("twitter")).not.toContain("&via=");
   });
 
+  // WhatsApp has no parameter for the link: it has to be part of the message
+  describe("whatsapp", () => {
+    /** The message a visitor would send, after checking that nothing else is in the link. */
+    const messageFor = (options) => {
+      const btn = create({ container: null, ...options }); // no container, so no dialog to build
+      const shareUrl = new URL(btn.getShareURL("whatsapp"));
+      btn.destroy();
+      expect(shareUrl.origin + shareUrl.pathname).toBe("https://wa.me/");
+      expect([...shareUrl.searchParams.keys()]).toEqual(["text"]);
+      return shareUrl.searchParams.get("text");
+    };
+
+    it("sends the title, description, hashtags and link in one message", () => {
+      const message = messageFor({ description: "50% off & more", hashtags: ["oss", "gsoc"] });
+      expect(message).toContain("Hello & welcome\n\n50% off & more\n\n#oss #gsoc\n");
+      expect(message).toMatch(/ https:\/\/example\.org\/page\?a=1&b=2$/);
+    });
+
+    it("leaves no gap when there is no description or hashtag", () => {
+      const message = messageFor();
+      expect(message).toContain("Hello & welcome\n\n");
+      expect(message).not.toMatch(/undefined|#|\n{3}/);
+    });
+
+    it("property: any title, description and link arrive unchanged", () => {
+      fc.assert(
+        fc.property(
+          fc.webUrl({ withQueryParameters: true, withFragments: true }),
+          fc.string({ unit: "binary", minLength: 1 }),
+          fc.string({ unit: "binary" }),
+          (url, title, description) => {
+            const message = messageFor({ url, title, description });
+            expect(message).toContain(description ? `${title}\n\n${description}` : title);
+            expect(message.endsWith(` ${url}`)).toBe(true); // the space keeps the link clickable
+          }
+        ),
+        { numRuns: 60 }
+      );
+    });
+  });
+
   it("property: the shared page URL survives encoding round-trip on every http platform", () => {
     fc.assert(
       fc.property(
