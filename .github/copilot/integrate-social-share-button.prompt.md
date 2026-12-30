@@ -58,7 +58,7 @@ Target the frontend app directory (`./`, `apps/*`, `packages/*`). Ignore backend
 - **Install Package**: Run `npm i` | `pnpm add` | `yarn add` | `bun add` `@aossie-org/social-share-button`.
 - **Target Component**:
   - Import implementation: `@aossie-org/social-share-button/src/social-share-button.js` (resolve via `const SocialShareButton = SocialShareButtonModule?.default || SocialShareButtonModule;`).
-  - Import styles: `@aossie-org/social-share-button/src/social-share-button.css` (do not use unverified subpaths like `/css`).
+  - Import styles: `@aossie-org/social-share-button/src/social-share-button.css`.
   - Inject framework lifecycle hooks directly into existing target components.
 - 🛑 **Prohibitions**:
   - ❌ DO NOT add CDN `<link>` or `<script>` tags to root layouts or HTML.

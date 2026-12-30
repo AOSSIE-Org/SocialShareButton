@@ -12,6 +12,7 @@ This guide covers the library in `src/`. For the website's architecture (routing
 | `src/social-share-button-qr.js`              | Optional QR extension; patches methods on the core's prototype         | The core, plus `qrcode-generator` loaded on first use |
 | `src/social-share-button-{react,preact}.jsx` | Optional wrappers                                                      | The framework, plus `window.SocialShareButton`        |
 | `src/social-share-button-qwik.tsx`           | Optional wrapper                                                       | The framework, plus `window.SocialShareButton`        |
+| `src/*.mjs`                                  | npm entry points for `import`; they only re-export the `.js` files     | The matching `.js` file                               |
 
 Dependencies point one way: wrappers and extensions know about the core, and the core never knows about them. Framework-specific behavior belongs in a wrapper.
 
@@ -19,7 +20,7 @@ Dependencies point one way: wrappers and extensions know about the core, and the
 
 1. **No runtime dependencies.** `package.json` has no `dependencies`, and `src/` must not import npm packages. The wrappers import only their own framework.
 2. **No build step.** The files in `src/` are what jsDelivr and npm serve. Write JavaScript that browsers run as is.
-3. **The core is a classic script.** It must work from a plain `<script>` tag and set `window.SocialShareButton`. An `export` statement is a syntax error in a classic script, so it would break every CDN user.
+3. **The core is a classic script.** It must work from a plain `<script>` tag and set `window.SocialShareButton`. An `export` statement is a syntax error in a classic script, so it would break every CDN user. Exports for npm go in the `.mjs` files. `src/package.json` marks the `.js` files as CommonJS, which makes their `module.exports` work.
 4. **Safe to load without a DOM.** Server rendering can evaluate the file, so guard `window` and `document` at load time and in the constructor.
 5. **No data collection.** The core emits events and never sends them anywhere. Only the host site forwards data.
 
