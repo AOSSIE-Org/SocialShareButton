@@ -1,11 +1,27 @@
 /**
  * SocialShareButton - A lightweight, customizable social sharing component
- * @version 1.0.4
+ * @version 1.1.0
  * @license GPL-3.0
  */
 
 /** Analytics event schema version. Increment when the payload shape changes. */
 const ANALYTICS_SCHEMA_VERSION = "1.0";
+
+/** Modal positions with matching CSS; anything else falls back to "center". */
+const SAFE_MODAL_POSITIONS = ["center", "bottom"];
+
+/** Built-in UI text. Pass `labels` to translate any of it; missing keys keep these defaults. */
+const DEFAULT_LABELS = {
+  share: "Share",
+  close: "Close",
+  copy: "Copy",
+  copied: "Copied!",
+  copyFailed: "Failed",
+  urlLabel: "URL to share",
+  qrcode: "QR Code",
+  qrScanTitle: "Scan QR Code",
+  qrDownload: "Download QR",
+};
 
 class SocialShareButton {
   constructor(options = {}) {
@@ -34,6 +50,7 @@ class SocialShareButton {
       ],
       theme: options.theme || "dark",
       buttonText: options.buttonText || "Share",
+      labels: { ...DEFAULT_LABELS, ...options.labels },
       customClass: options.customClass || "",
       buttonColor: options.buttonColor || "",
       buttonHoverColor: options.buttonHoverColor || "",
@@ -103,13 +120,16 @@ class SocialShareButton {
   createButton() {
     const button = document.createElement("button");
     button.className = `social-share-btn ${this.options.buttonStyle} ${this.options.customClass}`;
-    button.setAttribute("aria-label", "Share");
+    button.setAttribute("aria-label", this.options.labels.share);
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="share-icon">
         <path d="M18 16.08C17.24 16.08 16.56 16.38 16.04 16.85L8.91 12.7C8.96 12.47 9 12.24 9 12C9 11.76 8.96 11.53 8.91 11.3L15.96 7.19C16.5 7.69 17.21 8 18 8C19.66 8 21 6.66 21 5C21 3.34 19.66 2 18 2C16.34 2 15 3.34 15 5C15 5.24 15.04 5.47 15.09 5.7L8.04 9.81C7.5 9.31 6.79 9 6 9C4.34 9 3 10.34 3 12C3 13.66 4.34 15 6 15C6.79 15 7.5 14.69 8.04 14.19L15.16 18.35C15.11 18.56 15.08 18.78 15.08 19C15.08 20.61 16.39 21.92 18 21.92C19.61 21.92 20.92 20.61 20.92 19C20.92 17.39 19.61 16.08 18 16.08Z" fill="currentColor"/>
       </svg>
-      <span>${this.options.buttonText}</span>
     `;
+    // buttonText can come from data-button-text or user content, so it is set as text, never parsed as HTML
+    const label = document.createElement("span");
+    label.textContent = this.options.buttonText;
+    button.appendChild(label);
 
     this.button = button;
     if (this._containerEl) {
@@ -120,11 +140,15 @@ class SocialShareButton {
     const modal = document.createElement("div");
     modal.className = `social-share-modal-overlay ${this.options.theme}`;
     modal.style.display = "none";
+    // modalPosition is interpolated into markup, so only known positions are accepted
+    const modalPosition = SAFE_MODAL_POSITIONS.includes(this.options.modalPosition)
+      ? this.options.modalPosition
+      : "center";
     modal.innerHTML = `
-      <div class="social-share-modal-content ${this.options.modalPosition}">
+      <div class="social-share-modal-content ${modalPosition}">
         <div class="social-share-modal-header">
-          <h3>Share</h3>
-          <button class="social-share-modal-close" aria-label="Close">✕</button>
+          <h3></h3>
+          <button class="social-share-modal-close">✕</button>
         </div>
         <div class="social-share-platforms">
           ${this.getPlatformsHTML()}
@@ -132,7 +156,7 @@ class SocialShareButton {
         <div class="social-share-link-container">
           <div class="social-share-link-input">
           </div>
-          <button class="social-share-copy-btn">Copy</button>
+          <button class="social-share-copy-btn"></button>
         </div>
       </div>
     `;
@@ -142,10 +166,10 @@ class SocialShareButton {
     urlInput.type = "text";
     urlInput.value = this.options.url;
     urlInput.readOnly = true;
-    urlInput.setAttribute("aria-label", "URL to share");
     urlInputContainer.appendChild(urlInput);
 
     this.modal = modal;
+    this._applyLabels();
     document.body.appendChild(modal);
   }
 
@@ -195,6 +219,11 @@ class SocialShareButton {
         name: "Discord",
         color: "#5865F2",
         icon: '<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 11.756 11.756 0 0 0-.617-1.25.077.077 0 0 0-.079-.037 19.736 19.736 0 0 0-4.885 1.515.069.069 0 0 0-.032.027C.533 9.048-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.419-2.157 2.419z"/>',
+      },
+      qrcode: {
+        name: "QR Code",
+        color: "#000000",
+        icon: '<path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h-3v2h3v-2zm-3 2v2h-2v-2h2zm0 2h3v2h-3v-2zm-2 2v2h-2v-2h2zm4 0h3v2h-3v-2zm-2-4h2v2h-2v-2z"/>',
       },
     };
 
@@ -473,7 +502,7 @@ class SocialShareButton {
           // Guard against async callback after destroy
           if (this.isDestroyed) return;
 
-          copyBtn.textContent = "Copied!";
+          copyBtn.textContent = this.options.labels.copied;
           copyBtn.classList.add("copied");
           this._emit("social_share_copy", "copy");
 
@@ -489,7 +518,7 @@ class SocialShareButton {
           // Track feedback timeout to prevent callback after destroy
           this.feedbackTimeout = setTimeout(() => {
             if (this.isDestroyed || !copyBtn) return; // Safety check
-            copyBtn.textContent = "Copy";
+            copyBtn.textContent = this.options.labels.copy;
             copyBtn.classList.remove("copied");
             this.feedbackTimeout = null;
           }, 2000);
@@ -513,7 +542,7 @@ class SocialShareButton {
       input.setSelectionRange(0, 99999); // For mobile devices
       document.execCommand("copy");
 
-      copyBtn.textContent = "Copied!";
+      copyBtn.textContent = this.options.labels.copied;
       copyBtn.classList.add("copied");
       this._emit("social_share_copy", "copy");
 
@@ -529,12 +558,12 @@ class SocialShareButton {
       // Track feedback timeout to prevent callback after destroy
       this.feedbackTimeout = setTimeout(() => {
         if (this.isDestroyed || !copyBtn) return; // Safety check
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = this.options.labels.copy;
         copyBtn.classList.remove("copied");
         this.feedbackTimeout = null;
       }, 2000);
     } catch (_err) {
-      copyBtn.textContent = "Failed";
+      copyBtn.textContent = this.options.labels.copyFailed;
 
       // Clear any existing feedback timeout
       if (this.feedbackTimeout) {
@@ -544,7 +573,7 @@ class SocialShareButton {
       // Track feedback timeout to prevent callback after destroy
       this.feedbackTimeout = setTimeout(() => {
         if (this.isDestroyed || !copyBtn) return; // Safety check
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = this.options.labels.copy;
         this.feedbackTimeout = null;
       }, 2000);
     }
@@ -639,7 +668,11 @@ class SocialShareButton {
       }
     }
 
-    this.options = { ...this.options, ...options };
+    const labels = options.labels
+      ? { ...this.options.labels, ...options.labels }
+      : this.options.labels;
+    this.options = { ...this.options, ...options, labels };
+    if (options.labels) this._applyLabels();
 
     // Update URL in modal if it exists
     if (this.modal) {
@@ -652,6 +685,25 @@ class SocialShareButton {
     // Reapply custom colors if color option changed
     if ("buttonColor" in options || "buttonHoverColor" in options) {
       this.applyCustomColors();
+    }
+  }
+
+  /** Puts the (possibly translated) labels on the button and modal. Text is never parsed as HTML. */
+  _applyLabels() {
+    const { labels } = this.options;
+    if (this.button) this.button.setAttribute("aria-label", labels.share);
+    if (!this.modal) return;
+    this.modal.querySelector(".social-share-modal-header h3").textContent = labels.share;
+    this.modal.querySelector(".social-share-modal-close").setAttribute("aria-label", labels.close);
+    this.modal.querySelector(".social-share-copy-btn").textContent = labels.copy;
+    this.modal
+      .querySelector(".social-share-link-input input")
+      .setAttribute("aria-label", labels.urlLabel);
+    const qrSpan = this.modal.querySelector(
+      '.social-share-platform-btn[data-platform="qrcode"] span'
+    );
+    if (qrSpan) {
+      qrSpan.textContent = labels.qrcode || "QR Code";
     }
   }
 

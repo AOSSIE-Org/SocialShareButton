@@ -26,13 +26,13 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Verify actor is a maintainer
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -41,7 +41,7 @@ jobs:
               repo: context.repo.repo,
               username: context.actor,
             }).catch(() => ({ data: { permission: 'none' } }));
-            
+
             if (permission.permission !== 'admin' && permission.permission !== 'write') {
               core.setFailed(`Actor '${context.actor}' does not have write access to this repository. Aborting release.`);
             } else {
@@ -58,6 +58,25 @@ jobs:
           fi
           echo "✓ Version format is valid: $VERSION"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      # Tests gate the release: nothing is tagged, released or published if they fail
+      - name: Setup pnpm
+        uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
+        with:
+          # Version comes from "packageManager" in package.json
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests before releasing
+        run: pnpm run test:coverage
 
       - name: Create and push tag
         run: |
@@ -82,7 +101,7 @@ jobs:
 
       - name: Find and Publish Draft Release
         id: publish_release
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -123,6 +142,8 @@ jobs:
                 body: `## Release ${version}\n\nThis release was automatically created when the VERSION file was updated.`,
                 draft: false,
                 prerelease: false,
+                // GitHub appends a human-readable summary of the PRs merged since the previous release
+                generate_release_notes: true,
               });
 
               console.log(`✓ Created and published release ${version}`);
@@ -141,39 +162,34 @@ jobs:
             echo "- **GitHub Release:** ✗ (no draft found)" >> $GITHUB_STEP_SUMMARY
           fi
 
-  publish:
+  build:
     needs: release
     if: ${{ github.repository_owner == 'AOSSIE-Org' && needs.release.outputs.released == 'true' }}
     runs-on: ubuntu-latest
 
     permissions:
       contents: read
-      id-token: write
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
         with:
-          version: 10
+          # Version comes from "packageManager" in package.json
           run_install: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Run linting
-        run: pnpm run lint
 
       - name: Sync version from VERSION file
         run: |
@@ -182,13 +198,48 @@ jobs:
           npm version "$VERSION" --no-git-tag-version --allow-same-version
           echo "✓ package.json version set to $VERSION"
 
-      - name: Verify package contents
-        run: npm pack --dry-run
+      - name: Pack package
+        # npm pack does not create the destination directory
+        run: |
+          mkdir -p /tmp/pack
+          npm pack --pack-destination /tmp/pack
 
-      - name: Publish to npm
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
+      - name: Upload package tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: /tmp/pack/*.tgz
+          retention-days: 1
+
+  publish:
+    needs: [release, build]
+    if: ${{ github.repository_owner == 'AOSSIE-Org' && needs.release.outputs.released == 'true' }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download package tarball
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm-package
+          path: /tmp/pack
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      # Trusted publishing needs npm >= 11.5.1, "npm stage" needs npm >= 11.15.0
+      - name: Update npm for trusted and staged publishing
+        run: npm install -g npm@11.15.0
+
+      # Stages the tarball from the build job. A maintainer must approve it with 2FA before it goes live.
+      - name: Stage package on npm
+        run: npm stage publish /tmp/pack/*.tgz --provenance --access public
 
       - name: Publish Summary
         run: |
