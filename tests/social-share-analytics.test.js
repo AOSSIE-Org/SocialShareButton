@@ -72,8 +72,18 @@ describe("analytics adapters", () => {
         interaction_type: "share",
         component_id: "hero",
         timestamp: 1700000000000,
+        error_message: null,
       },
     ]);
+  });
+
+  it("GoogleTagManagerAdapter clears error_message on subsequent non-error events", () => {
+    window.dataLayer = [];
+    const adapter = new A.GoogleTagManagerAdapter();
+    adapter.track({ ...payload, eventName: "social_share_error", errorMessage: "boom" });
+    adapter.track({ ...payload, eventName: "social_share_success" });
+    expect(window.dataLayer[0].error_message).toBe("boom");
+    expect(window.dataLayer[1].error_message).toBeNull();
   });
 
   it("GoogleTagManagerAdapter supports custom dataLayerName, blank fallback, and errorMessage", () => {

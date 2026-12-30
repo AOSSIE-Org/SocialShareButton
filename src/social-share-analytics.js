@@ -1,4 +1,4 @@
-/**
+/ WI**
  * SocialShareButton — Analytics Adapters
  * @version 1.0.0
  * @license GPL-3.0
@@ -178,7 +178,7 @@ class GoogleTagManagerAdapter extends SocialShareAnalyticsPlugin {
       interaction_type: payload.interactionType,
       component_id: payload.componentId,
       timestamp: payload.timestamp,
-      ...(payload.errorMessage ? { error_message: payload.errorMessage } : {}),
+      error_message: payload.errorMessage || null,
     });
   }
 }
