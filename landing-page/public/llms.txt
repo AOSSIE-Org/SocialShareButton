@@ -34,6 +34,8 @@ Add a container and initialize once the DOM is ready:
 
 In React, Next.js, Preact, Vue or Angular: add the container to an existing layout/header component and call `new window.SocialShareButton({ container: "#share-button" })` inside `useEffect`, `mounted()` or `ngAfterViewInit()`. Do not create a new wrapper file. In the Next.js App Router the component must be a Client Component (`"use client"`).
 
+In Solid.js: load the core script and stylesheet, copy `src/social-share-button-solid.jsx` into your app, and import it with `import SocialShareButton from "./social-share-button-solid"`. Render `<SocialShareButton />` in your component. The wrapper creates its container, initializes on mount, and follows client-side navigation when `url` and `title` are omitted.
+
 ## Options
 
 | Option | Type | Default | Notes |

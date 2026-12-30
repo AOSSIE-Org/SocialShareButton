@@ -111,6 +111,11 @@
         "container": "Open an existing component that renders on every page (for example <code>{file}</code>) and add the container to its JSX.",
         "init": "Initialize the button in a <code>useEffect</code> from <code>preact/hooks</code>."
       },
+      "solid": {
+        "label": "Solid.js",
+        "container": "Copy <code>src/social-share-button-solid.jsx</code> next to your component (for example <code>{file}</code>). The wrapper creates its own container.",
+        "init": "Import the wrapper from your local copy. It initializes after mount; omit <code>url</code> and <code>title</code> to share the current page."
+      },
       "html": {
         "label": "Plain HTML",
         "container": "Add the container to <code>{file}</code> wherever you want the button to appear.",

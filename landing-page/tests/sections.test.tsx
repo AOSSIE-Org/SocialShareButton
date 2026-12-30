@@ -164,7 +164,7 @@ describe("Installation", () => {
     fireEvent.keyDown(list, { key: "ArrowDown" });
     expect(active()).toMatch(/-html$/);
     fireEvent.keyDown(list, { key: "ArrowUp" });
-    expect(active()).toMatch(/-preact$/);
+    expect(active()).toMatch(/-solid$/);
     fireEvent.keyDown(list, { key: "Home" });
     fireEvent.keyDown(list, { key: "ArrowUp" });
     expect(active()).toMatch(/-cra$/);

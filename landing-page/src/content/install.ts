@@ -6,7 +6,15 @@ import { cdnBase } from "@/config/site";
  * Keep these in sync with the "Quick Start Guide" section of the repository README.
  */
 
-export const frameworkIds = ["cra", "next-app", "next-pages", "vite", "preact", "html"] as const;
+export const frameworkIds = [
+  "cra",
+  "next-app",
+  "next-pages",
+  "vite",
+  "preact",
+  "solid",
+  "html",
+] as const;
 export type FrameworkId = (typeof frameworkIds)[number];
 
 export interface Snippet {
@@ -302,6 +310,32 @@ export default function Header() {
   return (
     <header>
       <div id="share-button" ref={containerRef}></div>
+    </header>
+  );
+}`,
+    },
+  },
+  solid: {
+    loadFile: "index.html",
+    head: { file: "index.html", code: htmlHead },
+    body: {
+      file: "index.html",
+      code: htmlBody(`<div id="root"></div>`),
+      tag: "<script>",
+      parent: "<body>",
+    },
+    container: {
+      file: "src/components/Header.jsx",
+      code: `<SocialShareButton />`,
+    },
+    init: {
+      file: "src/components/Header.jsx",
+      code: `import SocialShareButton from "./social-share-button-solid";
+
+export default function Header() {
+  return (
+    <header>
+      <SocialShareButton />
     </header>
   );
 }`,
