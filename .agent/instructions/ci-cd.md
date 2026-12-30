@@ -21,7 +21,7 @@ All workflows are in [.github/workflows/](../../.github/workflows/).
 | `version-release.yml`                | A change to `VERSION` on `main`    | Tags, releases and stages the npm package. See [deployment.md](deployment.md)                        |
 | `seo-audit.yml`, job `update-badges` | `main`, after the audit passes     | Commits the new Lighthouse scores to `badges/`. Pushes to `main` audit the live site, not the commit |
 | `scorecard.yml`                      | Weekly, and pushes to `main`       | OpenSSF supply-chain analysis                                                                        |
-| `stale.yml`                          | Daily                              | Marks and closes inactive issues and PRs                                                             |
+| `stale.yml`                          | Daily                              | Reminds authors of inactive PRs, then closes the PRs. Issues are left alone                          |
 | `template-sync.yml`                  | Monthly                            | Syncs nothing for now, because `.templatesyncignore` excludes every file                             |
 | `setup-labels.yml`                   | Manually, or when the file changes | Creates the repository's labels                                                                      |
 
