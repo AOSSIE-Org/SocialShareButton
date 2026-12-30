@@ -21,36 +21,41 @@ Transform SocialShareButton from a CDN-first widget into a **production-grade, f
 
 ---
 
-## 📍 Actual Current State (v1.0.4)
+## 📍 Actual Current State
 
-This section is the ground truth before any planning.
+This section is the ground truth before any planning. It was last checked on 2026-12-30, when the latest release was v1.2.0.
 
 ### ✅ What Already Exists
 
-| Feature                            | Status | Notes                                                           |
-| ---------------------------------- | ------ | --------------------------------------------------------------- |
-| CDN distribution (jsDelivr)        | ✅     | `v1.0.4`                                                        |
-| npm package                        | ✅     | Published as `@aossie-org/social-share-button` (scoped)         |
-| 7 share platforms                  | ✅     | WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Email        |
-| `onShare` callback                 | ✅     | `(platform, url) => {}`                                         |
-| `onCopy` callback                  | ✅     | `(url) => {}`                                                   |
-| `theme: 'dark' \| 'light'`         | ✅     | Basic two-mode theming                                          |
-| `buttonColor` / `buttonHoverColor` | ✅     | Programmatic color overrides                                    |
-| `customClass`                      | ✅     | Escape hatch for custom CSS                                     |
-| `modalPosition`                    | ✅     | Modal placement config                                          |
-| `updateOptions()`                  | ✅     | SPA dynamic URL updates                                         |
-| React wrapper                      | ✅     | Exists as `src/social-share-button-react.jsx` (copy-paste only) |
-| TypeScript types                   | ❌     | None shipped                                                    |
-| Scoped npm package                 | ❌     | Not yet (`@social-share/core` etc.)                             |
-| Framework packages                 | ❌     | No installable Vue / Qwik / Solid packages                      |
-| Proper CSS build artifact          | ❌     | CSS imported from `src/` path — breaks in most bundlers         |
+| Feature                            | Status | Notes                                                                                                                |
+| ---------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| CDN distribution (jsDelivr)        | ✅     | Script tag, set up in code or with `data-social-share` attributes                                                    |
+| npm package                        | ✅     | Published as `@aossie-org/social-share-button` (scoped)                                                              |
+| Package entry points (`exports`)   | ✅     | Library, `/css`, `/react`, `/preact`, `/qwik`, `/qr` and `/analytics`                                                |
+| 9 share platforms                  | ✅     | WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Email, Pinterest, Discord                                         |
+| QR code                            | ✅     | Optional extension: `/qr`                                                                                            |
+| `onShare` callback                 | ✅     | `(platform, url) => {}`                                                                                              |
+| `onCopy` callback                  | ✅     | `(url) => {}`                                                                                                        |
+| `theme: 'dark' \| 'light'`         | ✅     | Basic two-mode theming                                                                                               |
+| `buttonColor` / `buttonHoverColor` | ✅     | Programmatic color overrides                                                                                         |
+| `customClass`                      | ✅     | Escape hatch for custom CSS                                                                                          |
+| `modalPosition`                    | ✅     | Modal placement config                                                                                               |
+| `modalStyle: 'preview'`            | ✅     | Dialog that shows what is being shared; merged after v1.2.0                                                          |
+| `labels`                           | ✅     | Translated button and dialog text                                                                                    |
+| `updateOptions()`                  | ✅     | SPA dynamic URL updates; an unset `url` or `title` follows route changes by itself                                   |
+| Analytics events and adapters      | ✅     | GA4, Mixpanel, Segment, Plausible, PostHog and custom: `/analytics`                                                  |
+| React, Preact and Qwik components  | ✅     | Installable from the main package, published as JSX / TSX source                                                     |
+| shadcn/ui component                | ✅     | `npx shadcn@latest add AOSSIE-Org/SocialShareButton/share-button`                                                    |
+| Automated tests                    | ✅     | Library, wrappers and package entry points, with a 90% coverage gate in CI                                           |
+| TypeScript types                   | ❌     | None shipped ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233))                                    |
+| Separate scoped packages           | ❌     | Not yet (`@social-share/core` etc.)                                                                                  |
+| Vue and Solid components           | ❌     | Vue apps call the library directly; Solid is open ([#54](https://github.com/AOSSIE-Org/SocialShareButton/issues/54)) |
 
 ### ⚠️ Known Issues to Fix Before Any New Features
 
-- **CSS import path:** `import "@aossie-org/social-share-button/src/social-share-button.css"` — `src/` is not a valid published path. Must export CSS from `dist/` via a `package.json` `exports` field.
 - **No TypeScript types:** The npm package ships no `.d.ts` files — TypeScript users get no autocomplete or type safety.
-- **React wrapper is copy-paste:** `src/social-share-button-react.jsx` is not installable — users copy it manually, making updates impossible.
-- **No `exports` field in `package.json`:** No named exports, no ESM/CJS split, no tree-shaking support.
+- **Framework components are not compiled:** `/react`, `/preact` and `/qwik` are JSX and TSX source. Bundlers that don't compile JSX inside `node_modules` can't use them, so those users still have to copy the file.
+- **Bundle size is above target:** JS and CSS are about 21 KB gzipped together. Phase 1 aims for less than 10 KB and Phase 6 for less than 8 KB.
 
 ---
 
@@ -90,7 +95,7 @@ social-share-button/               ← Turborepo monorepo root
 │   │   │   └── export.ts          ← JSON/CSS/URL export logic
 │   │   └── package.json
 │   │
-│   ├── react/                     ← @social-share/react  (replaces copy-paste jsx)
+│   ├── react/                     ← @social-share/react  (replaces the /react entry point)
 │   ├── vue/                       ← @social-share/vue
 │   ├── qwik/                      ← @social-share/qwik
 │   ├── solid/                     ← @social-share/solid
@@ -126,22 +131,18 @@ social-share-button/               ← Turborepo monorepo root
 
 **Goal:** Fix the broken npm package experience and document the full API surface. No new features.
 
-- [ ] Fix CSS export path — move build output to `dist/`, add `package.json` `exports` field:
-  ```json
-  {
-    "exports": {
-      ".": "./dist/social-share-button.js",
-      "./style": "./dist/social-share-button.css"
-    }
-  }
+- [x] Fix CSS export path and add a `package.json` `exports` field. The files are served from `src/`, without a build step, and the older `src/` import paths still work:
+  ```js
+  import SocialShareButton from "@aossie-org/social-share-button";
+  import "@aossie-org/social-share-button/css";
   ```
-- [ ] Write and publish TypeScript declaration file (`social-share-button.d.ts`) covering all config options, `updateOptions()`, `onShare`, `onCopy`
-- [ ] Fill README gaps — every config key typed, defaulted, and exampled
-- [ ] Write integration tests for every platform (WhatsApp URL format, Twitter `via` param, etc.)
-- [ ] Write regression tests for `updateOptions()` in SPA mode
+- [ ] Write and publish TypeScript declaration file (`social-share-button.d.ts`) covering all config options, `updateOptions()`, `onShare`, `onCopy` ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233))
+- [x] Fill README gaps — every option listed with its type, default and purpose
+- [ ] Write integration tests for every platform. Only the WhatsApp URL format is still untested
+- [x] Write regression tests for `updateOptions()` in SPA mode
 - [ ] Create `BACKWARD_COMPAT.md` — the locked API surface that must not change across versions
 
-**Exit Criteria:** `npm install @aossie-org/social-share-button` + `import "@aossie-org/social-share-button/style"` works in Vite, Next.js, and CRA without path errors.
+**Exit Criteria:** `npm install @aossie-org/social-share-button` + `import "@aossie-org/social-share-button/css"` works in Vite, Next.js, and CRA without path errors.
 
 ---
 
@@ -170,7 +171,7 @@ export function executeShare(platform: Platform, config: ShareConfig): void { ..
 - Runtime config validated via `zod`
 - Existing `onShare` / `onCopy` / `updateOptions` API preserved in the CDN shim layer
 - CDN artifact (`apps/cdn-build`) generates IIFE bundle from core — same output as today
-- `bundlesize` CI check — CDN bundle must stay < 10KB gzipped
+- `bundlesize` CI check — CDN bundle must get below 10KB gzipped and stay there
 
 **Exit Criteria:** CDN artifact generated from `@social-share/core`. No user-facing behavior change. `npm install @social-share/core` works.
 
@@ -178,13 +179,13 @@ export function executeShare(platform: Platform, config: ShareConfig): void { ..
 
 ### 📦 Phase 2 — npm SDK + Framework Wrappers
 
-**Goal:** Replace the copy-paste React wrapper with installable framework packages. React first since it already exists as `.jsx`.
+**Goal:** Turn the React, Preact and Qwik components, which ship as source inside the main package, into compiled framework packages. React first since it already exists as `.jsx`.
 
 **Priority order:**
 
-1. `@social-share/react` — replaces `src/social-share-button-react.jsx`
+1. `@social-share/react` — replaces `@aossie-org/social-share-button/react`
 2. `@social-share/vue` — Composition API component
-3. `@social-share/qwik` — Resumable, SSR-safe (open issue)
+3. `@social-share/qwik` — Resumable, SSR-safe; replaces `@aossie-org/social-share-button/qwik`
 4. `@social-share/solid` — Signal-based (open issue)
 5. `@social-share/wc` — Lit-based custom element (open issue)
 
@@ -214,10 +215,10 @@ interface SocialShareButtonProps {
 **Migration for existing React wrapper users:**
 
 ```tsx
-// Before (copy-paste)
-import { SocialShareButton } from "./components/SocialShareButton";
+// Before (source inside the main package)
+import { SocialShareButton } from "@aossie-org/social-share-button/react";
 
-// After (installable)
+// After (compiled package)
 import { SocialShareButton } from "@social-share/react";
 // Props interface identical — zero breaking change
 ```
@@ -231,6 +232,8 @@ import { SocialShareButton } from "@social-share/react";
 ### 🔬 Phase 3 — Analytics Module
 
 **Goal:** Ship `@social-share/analytics` — a privacy-first, pluggable analytics layer that uses the existing `onShare` / `onCopy` callbacks as its internal trigger mechanism.
+
+> **Already shipped:** the main package emits a `social-share` DOM event, calls `onAnalytics` and supports `analyticsPlugins`, with adapters for all six rows below in `@aossie-org/social-share-button/analytics` (the GA4 one is named `GoogleAnalyticsAdapter`). Its event names start with `social_share_`, not `ssb:`. The consent API, `sessionId` and the separate package are still to do.
 
 #### Three Delivery Paths
 
@@ -445,7 +448,6 @@ new SocialShareButton({
 
 | Area                                      | Skills Needed                 | Phase   |
 | ----------------------------------------- | ----------------------------- | ------- |
-| Fix CSS export path + `exports` field     | npm packaging                 | 0       |
 | Write `.d.ts` TypeScript declarations     | TypeScript                    | 0       |
 | Core engine extraction                    | TypeScript, DOM APIs          | 1       |
 | Turborepo + pnpm workspace setup          | Monorepo tooling              | 1       |
@@ -466,7 +468,6 @@ new SocialShareButton({
 
 - **Remote caching:** Turborepo remote cache (Vercel or self-hosted) to cut CI time as packages scale
 - **Automated CDN/SDK sync:** Single Changesets release flow publishes npm + regenerates CDN artifact simultaneously
-- **i18n:** Button labels and modal copy localized via lightweight key/value config
 - **Analytics dashboard:** Optional self-hostable micro-service aggregating `@social-share/analytics` events into a share insights view
 - **Figma design tokens sync:** Export Theme Designer tokens to Figma via Tokens Studio plugin format
 
@@ -474,15 +475,15 @@ new SocialShareButton({
 
 ## 📊 Distribution Strategy
 
-| Path                  | Audience                           | Package                           | Status                 |
-| --------------------- | ---------------------------------- | --------------------------------- | ---------------------- |
-| CDN (`<script>` tag)  | No-build / CMS / quick integration | IIFE bundle                       | ✅ v1.0.4              |
-| npm (scoped)          | Current npm users                  | `@aossie-org/social-share-button` | ✅ Needs fix (Phase 0) |
-| npm (scoped core)     | Framework-agnostic use             | `@social-share/core`              | 🚧 Phase 1             |
-| npm (framework)       | React / Vue / Next.js apps         | `@social-share/react` etc.        | 🎯 Phase 2             |
-| npm (analytics)       | Apps needing share tracking        | `@social-share/analytics`         | 🎯 Phase 3             |
-| npm (theme)           | Theme Designer consumers           | `@social-share/theme`             | 🎯 Phase 4             |
-| Server-side templates | Rails, Django, Laravel, WP         | CDN + thin wrapper                | 🎯 Phase 5             |
+| Path                  | Audience                           | Package                           | Status       |
+| --------------------- | ---------------------------------- | --------------------------------- | ------------ |
+| CDN (`<script>` tag)  | No-build / CMS / quick integration | IIFE bundle                       | ✅ Available |
+| npm (scoped)          | Current npm users                  | `@aossie-org/social-share-button` | ✅ Available |
+| npm (scoped core)     | Framework-agnostic use             | `@social-share/core`              | 🚧 Phase 1   |
+| npm (framework)       | React / Vue / Next.js apps         | `@social-share/react` etc.        | 🎯 Phase 2   |
+| npm (analytics)       | Apps needing share tracking        | `@social-share/analytics`         | 🎯 Phase 3   |
+| npm (theme)           | Theme Designer consumers           | `@social-share/theme`             | 🎯 Phase 4   |
+| Server-side templates | Rails, Django, Laravel, WP         | CDN + thin wrapper                | 🎯 Phase 5   |
 
 ---
 
