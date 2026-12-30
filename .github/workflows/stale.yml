@@ -1,9 +1,8 @@
-name: Mark stale issues and pull requests
+name: Close stale pull requests
 
 on:
   schedule:
-    # Runs every hour at minute 35.
-    # `@maintainer`: For most repos a daily schedule is sufficient, e.g. '0 1 * * *'
+    # Every day at 01:00 UTC
     - cron: "0 1 * * *"
 
 permissions:
@@ -23,12 +22,12 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
           # ── Stale & close timing ────────────────────────────────────────────
-          # Issues inactive for 90 days are marked stale
-          days-before-issue-stale: 90
+          # Issues are never marked stale or closed (-1 = off).
+          # To include them, set both issue values, for example to 90 and 7.
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
           # PRs inactive for 14 days are marked stale
           days-before-pr-stale: 14
-          # Close stale issues after 7 more days of inactivity
-          days-before-issue-close: 7
           # Close stale PRs after 7 more days of inactivity
           days-before-pr-close: 7
 
@@ -40,10 +39,11 @@ jobs:
             This issue will be automatically closed in **7 days** if there is no further activity.
 
           stale-pr-message: >
-            Hello 👋 This PR has had no activity for more than 2 weeks.
+            Hello 👋 This PR has had no activity for 14 days.
             If you are still working on it, please push an update or leave a comment.
-            Ping a maintainer if you believe it is ready for review or merge!
-            This PR will be automatically closed in **7 days** if there is no further activity.
+            If it is ready for review or merge, ping a maintainer.
+            It will be automatically closed in **7 days** if there is no further activity.
+            Maintainers can add the `Keep Open` label to prevent that.
 
           # Message posted when a stale issue is actually closed
           close-issue-message: >
@@ -53,8 +53,8 @@ jobs:
 
           # Message posted when a stale PR is actually closed
           close-pr-message: >
-            This PR was automatically closed after being stale for 7 days with no activity. 😔
-            If you would like to continue, please reopen it and ping a maintainer for a review.
+            This PR was automatically closed because there was no activity for 7 days after the reminder. 😔
+            If you would like to continue, leave a comment and a maintainer can reopen it.
             Thank you for your contribution to AOSSIE! 🙏
 
           # ── Labels ──────────────────────────────────────────────────────────
@@ -74,9 +74,8 @@ jobs:
           # @maintainer: Adjust the list to match your project's label conventions.
           exempt-issue-labels: 'Keep Open,Accepted,In Progress,help wanted,good first issue'
 
-          # PRs carrying ANY of these labels are never marked stale.
-          # @maintainer: Adjust as needed (e.g. add 'ready for review').
-          exempt-pr-labels: 'Keep Open,Work In Progress,WIP'
+          # PRs carrying this label are never marked stale. setup-labels.yml creates it.
+          exempt-pr-labels: 'Keep Open'
 
           # ── Draft PR protection ──────────────────────────────────────────────
           # Draft PRs are always excluded — they are explicitly works in progress.
@@ -123,7 +122,7 @@ jobs:
 
           # Cap GitHub API calls per run to stay within rate limits.
           # @maintainer: Raise this (e.g. 100–200) if your repo has many open items.
-          operations-per-run: 30
+          operations-per-run: 100
 
           # Print a statistics summary at the end of each run (useful for debugging).
           enable-statistics: true

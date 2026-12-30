@@ -45,4 +45,4 @@ pnpm prettier --write path/to/changed-file.js
 - Fix failing checks with the help of [ci-cd.md](ci-cd.md).
 - Address each CodeRabbit comment, or reply with why it does not apply, before you ask a maintainer for a review.
 - Post the PR in the project channel. The [maintainers](../../MAINTAINERS.md) follow Discord more closely than GitHub notifications. If nobody has reviewed it after 1–2 weeks, politely follow up there.
-- A PR with no activity for 14 days is marked stale, and it is closed 7 days later. A push or a comment resets this.
+- A PR with no activity for 14 days gets a reminder and the `Stale` label, and it is closed 7 days later. A push or a comment resets this. Drafts and PRs with the `Keep Open` label are never closed.
