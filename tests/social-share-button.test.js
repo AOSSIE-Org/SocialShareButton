@@ -450,6 +450,53 @@ describe("updateOptions and SPA routing", () => {
     expect(fixed.options.url).toBe("https://fixed.org");
     expect(fixed.options.title).toBe("Fixed");
   });
+
+  // The framework wrappers pass every option on each update, with undefined for the ones that are not set
+  it("goes back to following the page when url and title are updated to undefined", () => {
+    const btn = create();
+    document.title = "Current page";
+    btn.updateOptions({ url: undefined, title: undefined });
+    expect(btn.options.url).toBe(window.location.href);
+    expect(btn.options.title).toBe("Current page");
+    expect(btn.modal.querySelector(".social-share-link-input input").value).toBe(
+      window.location.href
+    );
+
+    window.history.pushState({}, "", "/after-reset");
+    document.title = "Next page";
+    vi.advanceTimersByTime(60);
+    expect(btn.options.url).toBe(window.location.href);
+    expect(btn.options.title).toBe("Next page");
+  });
+
+  it("keeps url and title unchanged when an update leaves them out", () => {
+    const btn = create();
+    btn.updateOptions({ description: "New" });
+    window.history.pushState({}, "", "/unrelated-update");
+    vi.advanceTimersByTime(60);
+    expect(btn.options.url).toBe("https://example.org/page?a=1&b=2");
+    expect(btn.options.title).toBe("Hello & welcome");
+  });
+
+  it("clears url and title instead of throwing when they are updated to undefined without a DOM", () => {
+    const btn = new SocialShareButton({ url: "https://example.org", title: "Title" });
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    try {
+      btn.updateOptions({ url: undefined, title: undefined });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(btn.options.url).toBe("");
+    expect(btn.options.title).toBe("");
+  });
+
+  it("does not change the options object passed to updateOptions", () => {
+    const options = { url: undefined, title: undefined };
+    create().updateOptions(options);
+    expect(options).toEqual({ url: undefined, title: undefined });
+    expect(options.url).toBeUndefined();
+  });
 });
 
 describe("labels", () => {

@@ -44,14 +44,15 @@ export default function SocialShareButton({
   // Storage for the latest options to avoid stale closures during async initialization
   const latestOptionsRef = useRef(null);
 
-  // Fallback to current browser location/title if not explicitly provided
-  const resolvedUrl = url || (typeof window !== "undefined" ? window.location.href : "");
-  const resolvedTitle = title || (typeof document !== "undefined" ? document.title : "");
+  // Current page values. They only re-run the update effect after a navigation; when url/title
+  // are unset the library gets undefined, so it shares the current page and follows route changes.
+  const currentUrl = url || (typeof window !== "undefined" ? window.location.href : "");
+  const currentTitle = title || (typeof document !== "undefined" ? document.title : "");
 
   // Update latestOptionsRef on every render so the async init loop uses current values
   latestOptionsRef.current = {
-    url: resolvedUrl,
-    title: resolvedTitle,
+    url: url || undefined,
+    title: title || undefined,
     description,
     hashtags,
     via,
@@ -147,8 +148,8 @@ export default function SocialShareButton({
     if (shareButtonRef.current) {
       // Pass all updated props into the updateOptions method
       shareButtonRef.current.updateOptions({
-        url: resolvedUrl,
-        title: resolvedTitle,
+        url: url || undefined,
+        title: title || undefined,
         description,
         hashtags,
         via,
@@ -172,8 +173,10 @@ export default function SocialShareButton({
       });
     }
   }, [
-    resolvedUrl,
-    resolvedTitle,
+    url,
+    title,
+    currentUrl,
+    currentTitle,
     description,
     hashtagsDep,
     via,

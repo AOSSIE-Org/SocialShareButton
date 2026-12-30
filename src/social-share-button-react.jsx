@@ -47,7 +47,8 @@ export const SocialShareButton = ({
   // Reference to the vanilla JS class instance
   const shareButtonRef = useRef(null);
 
-  // Resolve fallback values when props are not provided (client-side only)
+  // Current page values. They only re-run the update effect after a navigation; when url/title
+  // are unset the library gets undefined, so it shares the current page and follows route changes.
   const currentUrl = url || (typeof window !== "undefined" ? window.location.href : "");
   const currentTitle = title || (typeof document !== "undefined" ? document.title : "");
 
@@ -62,8 +63,8 @@ export const SocialShareButton = ({
       if (typeof window !== "undefined" && window.SocialShareButton) {
         shareButtonRef.current = new window.SocialShareButton({
           container: containerRef.current,
-          url: currentUrl,
-          title: currentTitle,
+          url: url || undefined,
+          title: title || undefined,
           description,
           hashtags,
           via,
@@ -106,8 +107,8 @@ export const SocialShareButton = ({
     if (shareButtonRef.current) {
       // Use the library's built-in update method
       shareButtonRef.current.updateOptions({
-        url: currentUrl,
-        title: currentTitle,
+        url: url || undefined,
+        title: title || undefined,
         description,
         hashtags,
         via,
@@ -130,6 +131,8 @@ export const SocialShareButton = ({
       });
     }
   }, [
+    url,
+    title,
     currentUrl,
     currentTitle,
     description,

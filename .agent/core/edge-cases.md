@@ -13,6 +13,7 @@ Behavior that has surprised contributors or that is easy to break. Check the rel
 
 - **`updateOptions()` does not redraw.** Changing `theme`, `platforms`, `buttonText`, `buttonStyle`, `customClass`, `modalPosition` or `showButton` updates `options` but not the page. Only the URL field, `labels`, `buttonColor` and `buttonHoverColor` refresh.
 - **Passing `url` or `title` turns off route tracking for that field.** An instance follows client-side navigation only for fields that were left out.
+- **`updateOptions({ url: undefined })` turns route tracking back on** and shares the current page. The same works for `title`. The wrappers rely on this, so they pass `undefined` for an unset `url` or `title`, never `window.location.href`.
 - **`updateOptions({ url: "" })` shares an empty URL** until the next route change turns tracking back on.
 - **The default platforms are not all platforms.** `email` and `qrcode` must be requested. The Preact and Qwik defaults also leave out `pinterest`.
 - **Unknown platform names are dropped silently**, and an unknown `modalPosition` (including `top`) falls back to `center`.
@@ -47,7 +48,6 @@ Behavior that has surprised contributors or that is easy to break. Check the rel
 
 Check whether these are fixed before you build on the affected code:
 
-| Issue                                                              | Effect                                                                               |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| [#266](https://github.com/AOSSIE-Org/SocialShareButton/issues/266) | The wrappers always pass a URL, so they keep sharing the first page after navigation |
-| [#161](https://github.com/AOSSIE-Org/SocialShareButton/issues/161) | Discord reports success even if copying the link failed                              |
+| Issue                                                              | Effect                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------- |
+| [#161](https://github.com/AOSSIE-Org/SocialShareButton/issues/161) | Discord reports success even if copying the link failed |
