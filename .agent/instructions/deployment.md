@@ -21,11 +21,13 @@ The website always runs the library code from the current commit, but its instal
    - `landing-page/public/llms.txt`, by running `npm run sync-library` in `landing-page/`
    - For a major version, the package range in `registry.json`
 3. Run the checks in [testing.md](testing.md), and check the package contents with `npm pack --dry-run`.
-4. Optional: write release notes in a draft GitHub release with `vX.Y.Z` in its name. Without a draft, GitHub generates the notes from the merged PRs.
+4. Check the draft on the [releases page](https://github.com/AOSSIE-Org/SocialShareButton/releases). `release-drafter.yml` adds every merged PR to it.
+   - Write your own notes above `<!-- release-drafter:start -->` or below `<!-- release-drafter:end -->`. Everything between these two lines is replaced after each merge. If you delete them, the next merge replaces the whole draft.
+   - The draft's title must contain `vX.Y.Z`, or the release does not use it. Release Drafter works out the version from the PR titles: `feat!:` raises the major version, `feat:` the minor version, and anything else the patch version. If you chose another version, change the title and tag of the draft just before you merge the release PR, because each merge sets them again.
 5. Merge the PR. The change to `VERSION` starts `version-release.yml`, which:
    - checks that the person who merged has write access
    - runs the library tests and checks the TypeScript types
-   - creates the tag `vX.Y.Z` and publishes the GitHub release
+   - creates the tag `vX.Y.Z` and publishes the draft. Without a matching draft, GitHub generates the notes
    - uploads the package to npm's staging area
 6. Approve the staged package on npmjs.com, or with npm 11.15.0 or later:
 
