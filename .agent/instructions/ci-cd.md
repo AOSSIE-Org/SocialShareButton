@@ -16,13 +16,14 @@ All workflows are in [.github/workflows/](../../.github/workflows/).
 
 ## Other automation
 
-| Workflow              | Runs on                            | Purpose                                                                       |
-| --------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
-| `version-release.yml` | A change to `VERSION` on `main`    | Tags, releases and stages the npm package. See [deployment.md](deployment.md) |
-| `scorecard.yml`       | Weekly, and pushes to `main`       | OpenSSF supply-chain analysis                                                 |
-| `stale.yml`           | Daily                              | Marks and closes inactive issues and PRs                                      |
-| `template-sync.yml`   | Monthly                            | Opens a PR with changes from the AOSSIE template                              |
-| `setup-labels.yml`    | Manually, or when the file changes | Creates the repository's labels                                               |
+| Workflow                             | Runs on                            | Purpose                                                                                              |
+| ------------------------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `version-release.yml`                | A change to `VERSION` on `main`    | Tags, releases and stages the npm package. See [deployment.md](deployment.md)                        |
+| `seo-audit.yml`, job `update-badges` | `main`, after the audit passes     | Commits the new Lighthouse scores to `badges/`. Pushes to `main` audit the live site, not the commit |
+| `scorecard.yml`                      | Weekly, and pushes to `main`       | OpenSSF supply-chain analysis                                                                        |
+| `stale.yml`                          | Daily                              | Marks and closes inactive issues and PRs                                                             |
+| `template-sync.yml`                  | Monthly                            | Opens a PR with changes from the AOSSIE template                                                     |
+| `setup-labels.yml`                   | Manually, or when the file changes | Creates the repository's labels                                                                      |
 
 ## Finding the cause of a failure
 
@@ -39,6 +40,7 @@ gh run view <run-id> --repo AOSSIE-Org/SocialShareButton --log-failed
 | The message-catalog test fails                  | A key, argument or tag differs between `en.json` and `hi.json`                                                  |
 | The link check fails                            | Open the reported URL. If an external site is down, re-run the job and mention it in the PR                     |
 | Lighthouse fails                                | A score is below the limit in [.lighthouserc.json](../../.lighthouserc.json). Open the report linked in the log |
+| `update-badges` fails at `git push`             | `main` moved during the job: re-run it. If `main` is now protected, let GitHub Actions bypass the rule          |
 | Dependency review fails                         | The license is not on the allowed list, or the package has a known vulnerability. Choose another package        |
 | The PR is labeled as having merge conflicts     | Rebase on `upstream/main`, resolve the conflicts and push with `--force-with-lease`                             |
 

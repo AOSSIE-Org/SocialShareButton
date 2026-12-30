@@ -46,9 +46,9 @@ The wrappers do not support every option today. React has no `showButton`. Qwik 
 
 ## Files you should not edit by hand
 
-| Path                          | Why                                                       |
-| ----------------------------- | --------------------------------------------------------- |
-| `landing-page/public/vendor/` | Copied from `src/` before every website dev run and build |
-| `skills/`                     | Verbatim copies from the AOSSIE template repository       |
-| `security-reviews/`, `DCO.md` | Published verbatim                                        |
-| `badges/`                     | Written by the Lighthouse audit workflow                  |
+| Path                          | Why                                                               |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `landing-page/public/vendor/` | Copied from `src/` before every website dev run and build         |
+| `skills/`                     | Verbatim copies from the AOSSIE template repository               |
+| `security-reviews/`, `DCO.md` | Published verbatim                                                |
+| `badges/`                     | Committed to `main` by the `update-badges` job in `seo-audit.yml` |
