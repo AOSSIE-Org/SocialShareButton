@@ -20,6 +20,7 @@ const node = (type, code) =>
 const ADAPTERS = [
   "CustomAdapter",
   "GoogleAnalyticsAdapter",
+  "GoogleTagManagerAdapter",
   "MixpanelAdapter",
   "PlausibleAdapter",
   "PostHogAdapter",

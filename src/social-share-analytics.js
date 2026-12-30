@@ -144,6 +144,54 @@ class GoogleAnalyticsAdapter extends SocialShareAnalyticsPlugin {
 }
 
 // -----------------------------------------------------------------------------
+// Google Tag Manager (GTM)
+// Requires: window.dataLayer (or custom dataLayerName) initialized by the host.
+// Docs: https://developers.google.com/tag-platform/tag-manager/datalayer
+//
+// Data layer keys are shared by the whole page, and a push overwrites a key that
+// already exists. Everything is therefore under one `social_share` key, so that a
+// share cannot replace the site's own `title` or `url`. In GTM, read the values
+// with Data Layer Variables such as `social_share.platform`.
+// -----------------------------------------------------------------------------
+class GoogleTagManagerAdapter extends SocialShareAnalyticsPlugin {
+  /**
+   * @param {Object} [config]
+   * @param {string} [config.dataLayerName='dataLayer'] - Global dataLayer variable name on window.
+   */
+  constructor(config = {}) {
+    super();
+    const opts = config && typeof config === "object" ? config : {};
+    this.dataLayerName =
+      typeof opts.dataLayerName === "string" && opts.dataLayerName.trim()
+        ? opts.dataLayerName.trim()
+        : "dataLayer";
+  }
+
+  track(payload) {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const dataLayer = window[this.dataLayerName];
+    if (!dataLayer || typeof dataLayer.push !== "function") {
+      return;
+    }
+    dataLayer.push({
+      event: payload.eventName,
+      social_share: {
+        platform: payload.platform,
+        url: payload.url,
+        title: payload.title,
+        interaction_type: payload.interactionType,
+        component_id: payload.componentId,
+        timestamp: payload.timestamp,
+        // Always set: GTM keeps the last value, so a missing key would repeat an old error
+        error_message: payload.errorMessage || null,
+      },
+    });
+  }
+}
+
+// -----------------------------------------------------------------------------
 // Mixpanel
 // Requires: window.mixpanel loaded by the host.
 // Docs: https://developer.mixpanel.com/docs/javascript
@@ -274,6 +322,7 @@ class CustomAdapter extends SocialShareAnalyticsPlugin {
 const adapters = {
   SocialShareAnalyticsPlugin,
   GoogleAnalyticsAdapter,
+  GoogleTagManagerAdapter,
   MixpanelAdapter,
   SegmentAdapter,
   PlausibleAdapter,

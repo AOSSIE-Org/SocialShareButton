@@ -9,6 +9,7 @@ import SocialShareButton, {
 import {
   CustomAdapter,
   GoogleAnalyticsAdapter,
+  GoogleTagManagerAdapter,
   MixpanelAdapter,
   PlausibleAdapter,
   PostHogAdapter,
@@ -62,6 +63,8 @@ const everyOption: Required<SocialShareButtonOptions> = {
   analyticsPlugins: [
     new GoogleAnalyticsAdapter(),
     new GoogleAnalyticsAdapter({ eventCategory: "share" }),
+    new GoogleTagManagerAdapter(),
+    new GoogleTagManagerAdapter({ dataLayerName: "myDataLayer" }),
     new MixpanelAdapter(),
     new SegmentAdapter(),
     new PlausibleAdapter(),
@@ -112,3 +115,5 @@ new SocialShareButton({ hashtags: "opensource" });
 new CustomAdapter();
 // @ts-expect-error the category goes in an object
 new GoogleAnalyticsAdapter("share");
+// @ts-expect-error the name goes in an object
+new GoogleTagManagerAdapter("myDataLayer");

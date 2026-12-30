@@ -29,6 +29,7 @@ Last checked on 2026-12-30. The latest release is v1.2.0.
 - The MIT license. npm versions up to 1.2.0 are GPL-3.0.
 - The preview dialog, `modalStyle: "preview"`
 - TypeScript types for the library, the React and Preact components, and the adapters
+- The Google Tag Manager adapter
 
 **Known gaps**
 
@@ -48,7 +49,7 @@ Last checked on 2026-12-30. The latest release is v1.2.0.
 - [ ] Remove the promotional text from the default messages
 - [ ] Add a `message` option to set the text, for all platforms or for each one
 - [ ] Link to jsDelivr's minified files in the README, the website and the integration prompt. For the current code, this cuts JS and CSS from about 22 KB to 14 KB gzipped.
-- [ ] Add a Google Tag Manager adapter ([#270](https://github.com/AOSSIE-Org/SocialShareButton/issues/270))
+- [x] Add a Google Tag Manager adapter ([#270](https://github.com/AOSSIE-Org/SocialShareButton/issues/270))
 - [ ] Publish to npm under MIT
 
 **Done when:** npm shows the MIT license, and a share contains no text that the site owner didn't choose.

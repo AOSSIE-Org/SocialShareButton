@@ -58,6 +58,7 @@ describe.each(locales)("Features (%s)", (locale) => {
     for (const style of ["primary", "default", "compact"]) {
       expect(screen.getByText(message(locale, `Features.themes.styles.${style}`))).toBeTruthy();
     }
+    expect(screen.getByText("Google Tag Manager")).toBeTruthy();
     expect(screen.getByText("PostHog")).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(4);
   });

@@ -23,6 +23,17 @@ export class GoogleAnalyticsAdapter extends SocialShareAnalyticsPlugin {
   });
 }
 
+/**
+ * Pushes events to the Google Tag Manager data layer on your page. The values are under
+ * `social_share`, such as `social_share.platform`.
+ */
+export class GoogleTagManagerAdapter extends SocialShareAnalyticsPlugin {
+  constructor(config?: {
+    /** Name of the global data layer. Default: "dataLayer" */
+    dataLayerName?: string;
+  });
+}
+
 /** Sends events to the Mixpanel script on your page. */
 export class MixpanelAdapter extends SocialShareAnalyticsPlugin {}
 

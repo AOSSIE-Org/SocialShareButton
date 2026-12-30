@@ -73,7 +73,7 @@ Static members: `SocialShareButton.instances` (a `Set` of all buttons) and `Soci
 
 ## Analytics
 
-Events are emitted three ways: a bubbling `social-share` DOM `CustomEvent`, the `onAnalytics(payload)` callback, and `analyticsPlugins` adapters (Google Analytics 4, Mixpanel, Segment, Plausible, PostHog, custom) from `src/social-share-analytics.js`.
+Events are emitted three ways: a bubbling `social-share` DOM `CustomEvent`, the `onAnalytics(payload)` callback, and `analyticsPlugins` adapters (Google Analytics 4, Google Tag Manager, Mixpanel, Segment, Plausible, PostHog, custom) from `src/social-share-analytics.js`.
 
 ---
 
