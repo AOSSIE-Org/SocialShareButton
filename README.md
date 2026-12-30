@@ -137,6 +137,7 @@ The website in [`landing-page/`](landing-page/) is built from the [AOSSIE Next.j
 ## 📂 Project Structure
 
 ```text
+├── .agent/                      # Contributor guides: architecture, setup, testing, CI, releases
 ├── .github/
 │   ├── ISSUE_TEMPLATE/          # Bug, feature and good-first-issue templates
 │   ├── copilot/                 # AI-agent prompts for integrating the library
@@ -978,7 +979,7 @@ Tutorial: https://youtu.be/cLJaT-8rEvQ?si=CLipA0Db4WL0EqKM
 
 ## 🛠️ Development
 
-AI coding agents should read [`AGENTS.md`](AGENTS.md) first.
+AI coding agents should read [`AGENTS.md`](AGENTS.md) first. The guides it links to in [`.agent/`](.agent/) are for human contributors too: start with [setup](.agent/instructions/setup.md), the [contribution workflow](.agent/instructions/workflow.md) and the [edge cases](.agent/core/edge-cases.md).
 
 ### Library
 

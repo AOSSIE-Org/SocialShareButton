@@ -1,0 +1,51 @@
+# CI Workflows
+
+All workflows are in [.github/workflows/](../../.github/workflows/).
+
+## Checks on pull requests
+
+| Workflow                       | What it checks                                                         | Reproduce locally                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `ci.yml`, job `library`        | Library tests with 90% coverage                                        | `pnpm install --frozen-lockfile && pnpm test:coverage`                                 |
+| `ci.yml`, job `build`          | Website lint, tests with 90% coverage, and build                       | In `landing-page/`: `npm ci && npm run lint && npm run test:coverage && npm run build` |
+| `nextjs.yml`                   | Website build; it deploys only from `main`                             | In `landing-page/`: `npm run build`                                                    |
+| `seo-audit.yml`                | Broken links, Lighthouse scores, canonical tag, single `<h1>`, JSON-LD | In `landing-page/`: `npm run build && npx serve -s out`                                |
+| `dependency-review-action.yml` | License and known vulnerabilities of new dependencies                  | Compare the package's license with the list in the workflow                            |
+
+`sync-pr-labels.yml` and `label-merge-conflicts.yml` only add labels and comments.
+
+## Other automation
+
+| Workflow              | Runs on                            | Purpose                                                                       |
+| --------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
+| `version-release.yml` | A change to `VERSION` on `main`    | Tags, releases and stages the npm package. See [deployment.md](deployment.md) |
+| `scorecard.yml`       | Weekly, and pushes to `main`       | OpenSSF supply-chain analysis                                                 |
+| `stale.yml`           | Daily                              | Marks and closes inactive issues and PRs                                      |
+| `template-sync.yml`   | Monthly                            | Opens a PR with changes from the AOSSIE template                              |
+| `setup-labels.yml`    | Manually, or when the file changes | Creates the repository's labels                                               |
+
+## Finding the cause of a failure
+
+```bash
+gh pr checks <pr-number> --repo AOSSIE-Org/SocialShareButton
+gh run view <run-id> --repo AOSSIE-Org/SocialShareButton --log-failed
+```
+
+| Symptom                                         | Likely cause and fix                                                                                            |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ERR_PNPM_OUTDATED_LOCKFILE`                    | `package.json` changed without `pnpm-lock.yaml`. Run `pnpm install` and commit the lockfile                     |
+| `npm ci` reports that the files are not in sync | The same problem in `landing-page/`. Run `npm install` there and commit `package-lock.json`                     |
+| Coverage is below 90%                           | New code has no tests. Add tests; do not add exclusions                                                         |
+| The message-catalog test fails                  | A key, argument or tag differs between `en.json` and `hi.json`                                                  |
+| The link check fails                            | Open the reported URL. If an external site is down, re-run the job and mention it in the PR                     |
+| Lighthouse fails                                | A score is below the limit in [.lighthouserc.json](../../.lighthouserc.json). Open the report linked in the log |
+| Dependency review fails                         | The license is not on the allowed list, or the package has a known vulnerability. Choose another package        |
+| The PR is labeled as having merge conflicts     | Rebase on `upstream/main`, resolve the conflicts and push with `--force-with-lease`                             |
+
+Fix the cause instead of lowering a threshold or skipping a check. If a check is wrong, raise it with a maintainer.
+
+## Changing a workflow
+
+- Pin third-party actions to a full commit SHA, with the version in a comment.
+- Give each job only the permissions it needs.
+- Never check out or run PR code in a `pull_request_target` workflow. It runs with write access to this repository.
