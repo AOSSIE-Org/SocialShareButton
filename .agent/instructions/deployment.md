@@ -19,6 +19,7 @@ The website always runs the library code from the current commit, but its instal
    - `@version` in `src/social-share-button.js`
    - The `@vX.Y.Z` CDN links in `README.md`, `index.html` and `.github/copilot/integrate-social-share-button.prompt.md`
    - `landing-page/public/llms.txt`, by running `npm run sync-library` in `landing-page/`
+   - For a major version, the package range in `registry.json`
 3. Run the checks in [testing.md](testing.md), and check the package contents with `npm pack --dry-run`.
 4. Optional: write release notes in a draft GitHub release with `vX.Y.Z` in its name. Without a draft, GitHub generates the notes from the merged PRs.
 5. Merge the PR. The change to `VERSION` starts `version-release.yml`, which:

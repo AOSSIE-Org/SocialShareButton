@@ -6,7 +6,7 @@ info:
     There is no server-side API; these endpoints are plain files served from GitHub Pages.
   version: "1.0.0"
   license:
-    name: GPL-3.0
+    name: MIT
     url: https://github.com/AOSSIE-Org/SocialShareButton/blob/main/LICENSE
 servers:
   - url: https://social-share-button.aossie.org

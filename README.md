@@ -15,7 +15,7 @@
 [![Size, minified and gzipped](https://img.shields.io/bundlejs/size/%40aossie-org/social-share-button?label=min%2Bgzip&color=16a34a)](https://bundlejs.com/?q=@aossie-org/social-share-button)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-16a34a)](package.json)
 [![jsDelivr requests](https://img.shields.io/jsdelivr/gh/hm/AOSSIE-Org/SocialShareButton?color=2f5fd0)](https://www.jsdelivr.com/package/gh/AOSSIE-Org/SocialShareButton)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2f5fd0)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f5fd0)](LICENSE)
 [![Discord](https://img.shields.io/discord/1022871757289422898?label=Discord&logo=discord&logoColor=white&color=5865f2)](https://discord.gg/hjUhu33uAn)
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/AOSSIE-Org/SocialShareButton/ci.yml?branch=main&label=tests)](https://github.com/AOSSIE-Org/SocialShareButton/actions/workflows/ci.yml)
@@ -36,16 +36,16 @@
 Your visitors click **Share**, pick where to post, or copy the link. You don't need an account, an API key or a server, and it works with React, Next.js, Preact, Qwik, Vue, Angular and plain HTML.
 
 <div align="center">
-<img src="public/readme/share-dialog.png" alt="The share dialog in the light theme and the dark theme. Each has buttons for WhatsApp, Facebook, X, LinkedIn and Telegram, the page link, and a Copy button." width="860">
+<img src="public/readme/hero.webp" alt="A green Share button, and the share dialog it opens on two websites. On a travel journal, the light dialog shows the page's picture, description and link, with buttons for X, LinkedIn, Telegram, email and WhatsApp, and a Copy link button. On a phone, the dark dialog shows part of a chat answer, and its copy button says Copied!" width="860">
 <br>
-<sub>The share dialog in its light and dark themes.</sub>
+<sub>The <a href="#show-a-preview">preview dialog</a>, in light on a website and in dark on a phone. Turn it on with <code>modalStyle: "preview"</code>.</sub>
 </div>
 
 ## What you get
 
 <table>
 <tr>
-<td width="50%" valign="top"><b>Nothing else to load</b><br>Plain JavaScript and CSS with no dependencies, about 15 KB gzipped from the CDN.</td>
+<td width="50%" valign="top"><b>Nothing else to load</b><br>Plain JavaScript and CSS with no dependencies, about 21 KB gzipped from the CDN.</td>
 <td width="50%" valign="top"><b>Nine ways to share</b><br>WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Pinterest, Discord and email. A QR code is optional.</td>
 </tr>
 <tr>
@@ -506,6 +506,24 @@ export default function App() {
 
 The framework components are published as JSX and TSX source. In a React app, Vite compiles it for you. If your bundler doesn't compile JSX inside `node_modules`, copy the file from [`src/`](src/) into your project.
 
+### shadcn/ui
+
+In a project that uses [shadcn/ui](https://ui.shadcn.com), one command adds a `ShareButton` and installs the library:
+
+```bash
+npx shadcn@latest add AOSSIE-Org/SocialShareButton/share-button
+```
+
+```tsx
+import { ShareButton } from "@/components/share-button";
+
+export default function Page() {
+  return <ShareButton variant="outline" share={{ platforms: ["whatsapp", "linkedin", "email"] }} />;
+}
+```
+
+It uses your project's own `Button`, so it takes the same props, such as `variant` and `size`. The dialog follows your light or dark theme. Without `share`, it shares the current page.
+
 ## Configuration
 
 `container` is the only option you have to set.
@@ -565,17 +583,25 @@ The built-in messages are in English and can't be changed yet.
 
 > The `default`, `compact` and `icon-only` styles have white text on a see-through background, so they suit dark pages. On a light page, use `primary` or set `buttonColor`.
 
-| Option             | Type    | Default     | Description                                                   |
-| ------------------ | ------- | ----------- | ------------------------------------------------------------- |
-| `buttonStyle`      | string  | `"default"` | `default`, `primary`, `compact` or `icon-only`                |
-| `buttonText`       | string  | `"Share"`   | Text on the button                                            |
-| `buttonColor`      | string  | `""`        | Background color, such as `"#16a34a"`                         |
-| `buttonHoverColor` | string  | `""`        | Background color on hover                                     |
-| `customClass`      | string  | `""`        | Extra CSS class for the button                                |
-| `theme`            | string  | `"dark"`    | Theme of the share dialog: `dark` or `light`                  |
-| `modalPosition`    | string  | `"center"`  | Where the dialog opens: `center` or `bottom`                  |
-| `labels`           | object  | English     | [Translated text](#translate-it)                              |
-| `showButton`       | boolean | `true`      | Set to `false` to [use your own button](#use-your-own-button) |
+<div align="center">
+<img src="public/readme/share-dialog.png" alt="The share dialog in the light theme and the dark theme. Each has buttons for WhatsApp, Facebook, X, LinkedIn and Telegram, the page link, and a Copy button." width="860">
+<br>
+<sub>The default dialog in its light and dark themes.</sub>
+</div>
+
+| Option             | Type    | Default     | Description                                                     |
+| ------------------ | ------- | ----------- | --------------------------------------------------------------- |
+| `buttonStyle`      | string  | `"default"` | `default`, `primary`, `compact` or `icon-only`                  |
+| `buttonText`       | string  | `"Share"`   | Text on the button                                              |
+| `buttonColor`      | string  | `""`        | Background color, such as `"#16a34a"`                           |
+| `buttonHoverColor` | string  | `""`        | Background color on hover                                       |
+| `customClass`      | string  | `""`        | Extra CSS class for the button                                  |
+| `theme`            | string  | `"dark"`    | Theme of the share dialog: `dark` or `light`                    |
+| `modalPosition`    | string  | `"center"`  | Where the dialog opens: `center` or `bottom`                    |
+| `modalStyle`       | string  | `"default"` | Design of the dialog: `default` or [`preview`](#show-a-preview) |
+| `preview`          | object  | `{}`        | [What the preview shows](#show-a-preview)                       |
+| `labels`           | object  | English     | [Translated text](#translate-it)                                |
+| `showButton`       | boolean | `true`      | Set to `false` to [use your own button](#use-your-own-button)   |
 
 For full control, add a class and style it yourself:
 
@@ -583,6 +609,55 @@ For full control, add a class and style it yourself:
 /* customClass: "my-share" */
 .social-share-btn.my-share {
   background: linear-gradient(135deg, #16a34a, #15803d);
+}
+```
+
+### Show a preview
+
+<div align="center">
+<img src="public/readme/preview-dialog.png" alt="The preview dialog twice. In the light theme it shows a page's image and description. In the dark theme it shows part of a chat answer, fading out at the bottom. Below each are the link, round platform buttons and a Copy link button." width="860">
+</div>
+
+Let visitors see what they are about to share:
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  modalStyle: "preview",
+});
+```
+
+The dialog shows the page's title, its description and its [Open Graph](https://ogp.me) image. If `url` points to another page, pass its `title` too; otherwise the heading is this page's title. The dialog then has no description or image unless you pass them, because this page's would be the wrong ones.
+
+To share part of a page, such as one answer in a chat app, choose what the preview shows:
+
+```js
+new SocialShareButton({
+  container: "#share-answer",
+  modalStyle: "preview",
+  url: "https://example.com/share/42",
+  title: "Trip ideas for Kyoto",
+  preview: { element: "#answer-42" },
+});
+```
+
+| Key in `preview` | Type              | What it shows                                                                       |
+| ---------------- | ----------------- | ----------------------------------------------------------------------------------- |
+| `element`        | string or Element | A copy of an element on your page, made each time the dialog opens                  |
+| `text`           | string            | Plain text, used if there is no `element`                                           |
+| `image`          | string            | The address of an image to show at the top. Set it to `""` to hide the page's image |
+
+With `data-social-share`, use the attributes `data-modal-style="preview"`, `data-preview-element`, `data-preview-text` and `data-preview-image`.
+
+To match your brand, override the dialog's colors after the library's stylesheet:
+
+```css
+.social-share-modal-preview.dark {
+  --ssb-surface: #14122b; /* dialog */
+  --ssb-card: #0c0a1d; /* preview */
+  --ssb-control: #2b2752; /* round buttons */
+  --ssb-action: #a78bfa; /* Copy link button */
+  --ssb-action-text: #0c0a1d;
 }
 ```
 
@@ -597,10 +672,11 @@ new SocialShareButton({
   labels: {
     share: "शेयर करें", // dialog title (default "Share")
     close: "बंद करें", // close button, for screen readers (default "Close")
-    copy: "कॉपी करें", // copy button (default "Copy")
+    copy: "कॉपी करें", // copy button (default "Copy", or "Copy link" in the preview dialog)
     copied: "कॉपी हो गया!", // after copying (default "Copied!")
     copyFailed: "विफल", // if copying fails (default "Failed")
     urlLabel: "शेयर करने का URL", // link field, for screen readers (default "URL to share")
+    linkTitle: "यह लिंक शेयर करें", // above the link in the preview dialog (default "Share this link")
     qrcode: "क्यूआर कोड", // QR platform (default "QR Code")
     qrScanTitle: "क्यूआर कोड स्कैन करें", // QR panel title (default "Scan QR Code")
     qrDownload: "क्यूआर डाउनलोड करें", // QR download button (default "Download QR")
@@ -615,12 +691,12 @@ new SocialShareButton({
 | `onShare` | function | A visitor picks a platform: `(platform, url) => {}` |
 | `onCopy`  | function | A visitor copies the link: `(url) => {}`            |
 
-| Method                   | What it does                                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `openModal()`            | Opens the share dialog                                                                                                              |
-| `closeModal()`           | Closes it                                                                                                                           |
-| `updateOptions(options)` | Changes options such as `url` and `title`. To change `theme`, `buttonStyle` or `platforms`, destroy the button and create a new one |
-| `destroy()`              | Removes the button, the dialog and their event listeners                                                                            |
+| Method                   | What it does                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openModal()`            | Opens the share dialog                                                                                                                            |
+| `closeModal()`           | Closes it                                                                                                                                         |
+| `updateOptions(options)` | Changes options such as `url` and `title`. To change `theme`, `buttonStyle`, `modalStyle` or `platforms`, destroy the button and create a new one |
+| `destroy()`              | Removes the button, the dialog and their event listeners                                                                                          |
 
 #### Use your own button
 
@@ -747,7 +823,7 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-GNU General Public License v3.0. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
+MIT License. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
 
 <div align="center">
 <br>

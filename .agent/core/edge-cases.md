@@ -11,7 +11,7 @@ Behavior that has surprised contributors or that is easy to break. Check the rel
 
 ## Options
 
-- **`updateOptions()` does not redraw.** Changing `theme`, `platforms`, `buttonText`, `buttonStyle`, `customClass`, `modalPosition` or `showButton` updates `options` but not the page. Only the URL field, `labels`, `buttonColor` and `buttonHoverColor` refresh.
+- **`updateOptions()` does not redraw.** Changing `theme`, `platforms`, `buttonText`, `buttonStyle`, `customClass`, `modalPosition`, `modalStyle` or `showButton` updates `options` but not the page. Only the URL field, `labels`, `buttonColor`, `buttonHoverColor` and an open preview refresh.
 - **Passing `url` or `title` turns off route tracking for that field.** An instance follows client-side navigation only for fields that were left out.
 - **`updateOptions({ url: undefined })` turns route tracking back on** and shares the current page. The same works for `title`. The wrappers rely on this, so they pass `undefined` for an unset `url` or `title`, never `window.location.href`.
 - **`updateOptions({ url: "" })` shares an empty URL** until the next route change turns tracking back on.
@@ -25,6 +25,16 @@ Behavior that has surprised contributors or that is easy to break. Check the rel
 - **Release the scroll lock once per instance.** `ownsBodyLock` ensures this. Any new way to close the modal must respect it, or scrolling stays locked for the whole page.
 - **Async work can finish after `destroy()`.** Check `isDestroyed` in promise callbacks, and clear every timer in `destroy()`.
 - **The modal uses `z-index: 99999` on `document.body`.** It appears underneath a native `<dialog>` opened with `showModal()`.
+
+## Preview modal
+
+- **The page's meta tags describe only this page.** They fill the preview when the shared URL is the current page or its canonical address. Otherwise the image and description of the wrong page would appear.
+- **A copied element loses its ids, `name` attributes and anything that runs.** Duplicate ids break lookups, a second radio button with the same name unchecks the original, and a copied `[data-social-share]` would create another button. Styles that rely on an id or on a parent element do not reach the copy.
+- **A copied `<canvas>` is blank.** Pass an `image` for charts drawn on a canvas.
+- **Prefix every class with `social-share-`.** The preview modal once used `center`, and Wikipedia's own `.center` rule rearranged it. The default modal still uses the plain names `center` and `bottom`, which sites may rely on.
+- **Render the preview before showing the overlay.** An invalid `preview.element` selector throws, and must not leave an invisible overlay on top of the page.
+- **Wrappers call `updateOptions()` on every render.** An open preview is redrawn only if a value inside `preview`, the URL or the description changed. Otherwise its image would flicker. The instance keeps its own copy of `preview`, so a caller that changes the same object is noticed.
+- **Two dialogs can be open at once.** Both hear every key press, so only the topmost one may keep Tab inside itself.
 
 ## Sharing
 

@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  // `next dev` would otherwise create landing-page/AGENTS.md. The root AGENTS.md already covers it.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   env: {
     NEXT_PUBLIC_LIBRARY_VERSION: libraryPackage.version,
     NEXT_PUBLIC_LIBRARY_GZIP_KB: String(Math.round(gzippedBytes / 1024)),

@@ -530,3 +530,573 @@
 .social-share-modal-overlay.light .social-share-qr-download:hover {
   background: #e4e4e4;
 }
+
+/* -----------------------------------------------------------------------------
+   PREVIEW MODAL (modalStyle: "preview")
+
+   Shows what is being shared above the actions. Every color is a --ssb-* variable,
+   so a site can match its brand by overriding them on .social-share-modal-preview.
+   ----------------------------------------------------------------------------- */
+
+.social-share-modal-preview {
+  --ssb-surface: #2a2a2a;
+  --ssb-card: #171717;
+  --ssb-line: rgba(255, 255, 255, 0.1);
+  --ssb-text: #f5f5f5;
+  --ssb-muted: #b4b4b4;
+  --ssb-control: #3d3d3d;
+  --ssb-action: #ffffff;
+  --ssb-action-text: #0d0d0d;
+  --ssb-focus: #7cc0ff;
+  background-color: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.social-share-modal-preview.light {
+  --ssb-surface: #ffffff;
+  --ssb-card: #f5f5f5;
+  --ssb-line: rgba(0, 0, 0, 0.09);
+  --ssb-text: #0d0d0d;
+  --ssb-muted: #5d5d5d;
+  --ssb-control: #ededed;
+  --ssb-action: #0d0d0d;
+  --ssb-action-text: #ffffff;
+  --ssb-focus: #0b63ce;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Theme rules above are more specific than one class, hence the doubled selectors below */
+.social-share-modal-overlay.social-share-modal-preview .social-share-modal-content {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 560px;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--ssb-surface);
+  color: var(--ssb-text);
+  text-align: start;
+  box-shadow:
+    0 0 0 1px var(--ssb-line),
+    0 24px 64px -12px rgba(0, 0, 0, 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ssb-control) transparent;
+  transform: translateY(16px) scale(0.97);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+  outline: none;
+}
+
+.social-share-modal-overlay.social-share-modal-preview.active .social-share-modal-content {
+  transform: none;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 1.2, 0.3, 1),
+    opacity 0.2s ease;
+}
+
+.social-share-modal-overlay.social-share-position-bottom .social-share-modal-content {
+  align-self: flex-end;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Many sites and CSS frameworks style every button, heading and input. Undo what would show here. */
+.social-share-modal-preview .social-share-modal-close,
+.social-share-modal-preview .social-share-platform-btn,
+.social-share-modal-preview .social-share-copy-btn {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Header: the title of what is being shared */
+.social-share-modal-preview .social-share-modal-header {
+  gap: 16px;
+  padding: 0 0 20px;
+  border: none;
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-modal-header h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  padding: 0;
+  color: var(--ssb-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-modal-close {
+  flex: none;
+  align-self: flex-start;
+  width: 36px;
+  height: 36px;
+  margin: -5px -8px -5px 0;
+  color: var(--ssb-muted);
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-modal-close:hover {
+  background-color: var(--ssb-control);
+  color: var(--ssb-text);
+}
+
+.social-share-modal-preview .social-share-modal-close svg,
+.social-share-modal-preview .social-share-link-container > svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+/* Card: image, text or a copy of a page element, cut off with a fade when it is long */
+.social-share-preview {
+  position: relative;
+  max-height: clamp(120px, calc(90vh - 320px), 340px); /* 320px is everything around it */
+  margin-bottom: 20px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--ssb-card);
+  box-shadow: inset 0 0 0 1px var(--ssb-line);
+}
+
+.social-share-preview[hidden] {
+  display: none;
+}
+
+.social-share-clipped::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 72px;
+  background: linear-gradient(to bottom, transparent, var(--ssb-card));
+  pointer-events: none;
+}
+
+.social-share-preview-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.91;
+  object-fit: cover;
+}
+
+.social-share-preview-body {
+  padding: 18px 20px;
+  color: var(--ssb-text);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: start;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.social-share-preview-image + .social-share-preview-body {
+  padding: 14px 20px 16px;
+  color: var(--ssb-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* A cloned element brings its own line breaks and must not react to the pointer */
+.social-share-preview-body[inert] {
+  white-space: normal;
+  pointer-events: none;
+}
+
+.social-share-preview-body[inert] > *,
+.social-share-preview-body[inert] > * > :first-child {
+  margin-top: 0;
+}
+
+/* Link: what will be copied */
+.social-share-modal-preview .social-share-link-container {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+  color: var(--ssb-text);
+}
+
+.social-share-modal-preview .social-share-link-container > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.social-share-link-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.social-share-link-title {
+  margin: 0;
+  color: var(--ssb-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: start;
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-link-input {
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-link-input input {
+  display: block;
+  box-sizing: border-box;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  color: var(--ssb-muted);
+  font-family: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+/* Actions: neutral round icons that take their brand color on hover, then the main button */
+.social-share-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.social-share-modal-preview .social-share-platforms {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0;
+  overflow: visible;
+}
+
+.social-share-footer-stacked {
+  gap: 18px;
+}
+
+.social-share-footer-stacked .social-share-platforms {
+  flex: 1 0 100%;
+  justify-content: space-between;
+}
+
+.social-share-footer-stacked .social-share-copy-btn {
+  flex: 1 0 100%;
+}
+
+.social-share-modal-preview .social-share-platform-btn {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-family: inherit;
+}
+
+.social-share-modal-preview .social-share-platform-btn:hover,
+.social-share-modal-preview .social-share-platform-btn:focus {
+  background: none;
+  box-shadow: none;
+}
+
+.social-share-modal-preview .social-share-platform-btn:hover {
+  transform: translateY(-2px);
+}
+
+.social-share-modal-preview .social-share-platform-icon {
+  width: 44px;
+  height: 44px;
+  background-color: var(--ssb-control);
+  color: var(--ssb-text);
+  box-shadow: none;
+}
+
+.social-share-modal-preview .social-share-platform-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.social-share-modal-preview .social-share-platform-btn:hover .social-share-platform-icon,
+.social-share-modal-preview .social-share-platform-btn:focus-visible .social-share-platform-icon {
+  transform: none;
+  background-color: var(--platform-color);
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--ssb-line);
+}
+
+/* The platform name doubles as a tooltip; it always names the button for screen readers */
+.social-share-modal-overlay.social-share-modal-preview .social-share-platform-btn span {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 1;
+  max-width: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ssb-action);
+  color: var(--ssb-action-text);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+  pointer-events: none;
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-platform-btn:hover span,
+.social-share-modal-overlay.social-share-modal-preview
+  .social-share-platform-btn:focus-visible
+  span {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.social-share-modal-preview .social-share-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 136px; /* Keeps the icons still when "Copy link" becomes "Copied!" */
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ssb-action);
+  color: var(--ssb-action-text);
+  font-family: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.social-share-modal-preview .social-share-copy-btn:hover {
+  background: var(--ssb-action);
+  box-shadow: none;
+  opacity: 0.88;
+}
+
+.social-share-modal-preview .social-share-copy-btn.copied,
+.social-share-modal-preview .social-share-copy-btn.copied:hover {
+  background: #0a7d3f;
+  color: #fff;
+  opacity: 1;
+}
+
+/* A link icon that turns into a check. Drawn as a mask, so it follows the text color and
+   survives the library replacing the button's text. */
+.social-share-modal-preview .social-share-copy-btn::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--ssb-copy-icon) center / contain no-repeat;
+  mask: var(--ssb-copy-icon) center / contain no-repeat;
+  --ssb-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E");
+}
+
+.social-share-modal-preview .social-share-copy-btn.copied::before {
+  --ssb-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  animation: social-share-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes social-share-pop {
+  from {
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
+
+/* Icons rise in one after another */
+.social-share-modal-preview.active .social-share-platform-btn {
+  animation: social-share-rise 0.4s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+
+.social-share-modal-preview .social-share-platform-btn:nth-child(2) {
+  animation-delay: 0.03s;
+}
+.social-share-modal-preview .social-share-platform-btn:nth-child(3) {
+  animation-delay: 0.06s;
+}
+.social-share-modal-preview .social-share-platform-btn:nth-child(4) {
+  animation-delay: 0.09s;
+}
+.social-share-modal-preview .social-share-platform-btn:nth-child(n + 5) {
+  animation-delay: 0.12s;
+}
+
+@keyframes social-share-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.social-share-modal-preview .social-share-modal-close:focus-visible,
+.social-share-modal-preview .social-share-platform-btn:focus-visible,
+.social-share-modal-preview .social-share-copy-btn:focus-visible,
+.social-share-modal-preview .social-share-link-input input:focus-visible {
+  outline: 2px solid var(--ssb-focus);
+  outline-offset: 2px;
+}
+
+/* The QR panel is inserted between the icons and the copy button. Show it above both, in place
+   of the preview card, so that the whole code fits on a laptop screen. */
+.social-share-modal-preview
+  .social-share-modal-content:has(.social-share-qr-panel)
+  .social-share-preview {
+  display: none;
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-qr-panel {
+  order: -1;
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 20px;
+  border: none;
+  border-radius: 16px;
+  background: var(--ssb-card);
+  box-shadow: inset 0 0 0 1px var(--ssb-line);
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-qr-panel h4 {
+  color: var(--ssb-text);
+  font-family: inherit;
+}
+
+.social-share-modal-overlay.social-share-modal-preview .social-share-qr-download {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ssb-control);
+  color: var(--ssb-text);
+  font-family: inherit;
+}
+
+/* On phones it is a bottom sheet with one scrolling row of labelled icons */
+@media (max-width: 600px) {
+  .social-share-modal-overlay.social-share-modal-preview .social-share-modal-content {
+    align-self: flex-end;
+    width: 100%;
+    max-width: none;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-radius: 28px 28px 0 0;
+    transform: translateY(48px);
+  }
+
+  .social-share-preview {
+    max-height: clamp(120px, calc(90vh - 350px), 300px);
+  }
+
+  .social-share-modal-preview .social-share-platforms,
+  .social-share-footer-stacked .social-share-platforms {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: calc(100% + 40px);
+    margin: 0 -20px;
+    padding: 4px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .social-share-modal-preview .social-share-platforms::-webkit-scrollbar {
+    display: none;
+  }
+
+  .social-share-modal-preview .social-share-platform-btn {
+    flex: none;
+    gap: 6px;
+    width: 68px;
+    border-radius: 12px;
+  }
+
+  .social-share-modal-preview .social-share-platform-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .social-share-modal-preview .social-share-platform-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .social-share-modal-overlay.social-share-modal-preview .social-share-platform-btn span,
+  .social-share-modal-overlay.social-share-modal-preview .social-share-platform-btn:hover span,
+  .social-share-modal-overlay.social-share-modal-preview
+    .social-share-platform-btn:focus-visible
+    span {
+    position: static;
+    padding: 0;
+    background: none;
+    color: var(--ssb-muted);
+    opacity: 1;
+    transform: none;
+  }
+
+  .social-share-modal-preview .social-share-copy-btn {
+    flex: 1 0 100%;
+    min-height: 48px;
+  }
+}
+
+/* In a short window, such as on a small laptop, the image moves beside the text */
+@media (min-width: 601px) and (min-height: 481px) and (max-height: 730px) {
+  .social-share-preview:not([hidden]) {
+    display: flex;
+  }
+
+  .social-share-preview-image:not(:only-child) {
+    flex: none;
+    align-self: center;
+    width: 210px;
+  }
+
+  .social-share-preview-body {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* On a phone held sideways, the actions matter more than the preview */
+@media (max-height: 480px) {
+  .social-share-preview {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-share-modal-overlay.social-share-modal-preview .social-share-modal-content,
+  .social-share-modal-overlay.social-share-modal-preview.active .social-share-modal-content {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .social-share-modal-preview.active .social-share-platform-btn,
+  .social-share-modal-preview .social-share-copy-btn.copied::before {
+    animation: none;
+  }
+}

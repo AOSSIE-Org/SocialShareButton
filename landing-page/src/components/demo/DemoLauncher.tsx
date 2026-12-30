@@ -6,12 +6,14 @@ import { useTheme } from "next-themes";
 import { useLenis } from "lenis/react";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { CloseIcon, PlayIcon } from "@/components/ui/Icons";
-import { useSocialShareButton } from "@/lib/social-share-button";
+import { useShareLabels, useSocialShareButton } from "@/lib/social-share-button";
 import {
   buttonStyles,
+  modalStyles,
   platformIds,
   platformLabels,
   type ButtonStyle,
+  type ModalStyle,
   type PlatformId,
 } from "@/lib/platforms";
 import { localeUrl } from "@/config/site";
@@ -78,21 +80,25 @@ function DemoDialog({ onClose }: { onClose: () => void }) {
 
   const [theme, setTheme] = useState<"light" | "dark">(resolvedTheme === "light" ? "light" : "dark");
   const [buttonStyle, setButtonStyle] = useState<ButtonStyle>("primary");
+  const [modalStyle, setModalStyle] = useState<ModalStyle>("preview");
   const [platforms, setPlatforms] = useState<PlatformId[]>(defaultPlatforms);
   const [color, setColor] = useState<string>("");
   const [buttonText, setButtonText] = useState("Share");
   const [tab, setTab] = useState<"preview" | "code">("preview");
 
   const config = useMemo(() => {
-    const snippet: Record<string, unknown> = { container: "#share-button", theme, buttonStyle, platforms };
+    const snippet: Record<string, unknown> = { container: "#share-button", theme, buttonStyle };
+    if (modalStyle !== "default") snippet.modalStyle = modalStyle;
+    snippet.platforms = platforms;
     if (buttonText.trim() && buttonText.trim() !== "Share") snippet.buttonText = buttonText.trim();
     if (color) {
       snippet.buttonColor = color;
       snippet.buttonHoverColor = darken(color);
     }
     return snippet;
-  }, [theme, buttonStyle, platforms, color, buttonText]);
+  }, [theme, buttonStyle, modalStyle, platforms, color, buttonText]);
 
+  const labels = useShareLabels(modalStyle);
   const options = useMemo(
     () =>
       platforms.length === 0
@@ -105,12 +111,14 @@ function DemoDialog({ onClose }: { onClose: () => void }) {
             via: "aossie_org",
             theme,
             buttonStyle,
+            modalStyle,
+            labels,
             platforms,
             buttonText: buttonText.trim() || "Share",
             buttonColor: color,
             buttonHoverColor: color ? darken(color) : "",
           },
-    [locale, t, theme, buttonStyle, platforms, buttonText, color]
+    [locale, t, theme, buttonStyle, modalStyle, labels, platforms, buttonText, color]
   );
 
   const { containerRef, ready } = useSocialShareButton(tab === "preview" ? options : null);
@@ -254,6 +262,12 @@ function DemoDialog({ onClose }: { onClose: () => void }) {
               value={buttonStyle}
               onChange={setButtonStyle}
               options={buttonStyles.map((style) => ({ value: style, label: t(`styles.${style}`) }))}
+            />
+            <Segmented
+              label={t("modalStyle")}
+              value={modalStyle}
+              onChange={setModalStyle}
+              options={modalStyles.map((style) => ({ value: style, label: t(`modalStyles.${style}`) }))}
             />
 
             <fieldset>

@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
 import { BrandMark, CloseIcon, GitHubIcon, MenuIcon, ShareIcon } from "@/components/ui/Icons";
-import { useSocialShareButton } from "@/lib/social-share-button";
+import { useShareLabels, useSocialShareButton } from "@/lib/social-share-button";
 import { platformIds } from "@/lib/platforms";
 import { docsUrl, libraryVersion, localeUrl, repoUrl } from "@/config/site";
 import { getPathname, usePathname } from "@/i18n/navigation";
@@ -63,6 +63,7 @@ function useSiteShare() {
   const t = useTranslations("Share");
   const locale = useLocale();
   const { resolvedTheme } = useTheme();
+  const labels = useShareLabels("preview");
 
   const options = useMemo(
     () => ({
@@ -73,9 +74,11 @@ function useSiteShare() {
       via: "aossie_org",
       platforms: [...platformIds],
       theme: resolvedTheme === "light" ? ("light" as const) : ("dark" as const),
+      modalStyle: "preview" as const,
+      labels,
       showButton: false,
     }),
-    [locale, resolvedTheme, t]
+    [locale, resolvedTheme, t, labels]
   );
 
   const { containerRef, instanceRef, ready } = useSocialShareButton(options);

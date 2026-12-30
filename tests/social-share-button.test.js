@@ -90,6 +90,47 @@ describe("getShareURL", () => {
     expect(btn.getShareURL("twitter")).not.toContain("&via=");
   });
 
+  // WhatsApp has no parameter for the link: it has to be part of the message
+  describe("whatsapp", () => {
+    /** The message a visitor would send, after checking that nothing else is in the link. */
+    const messageFor = (options) => {
+      const btn = create({ container: null, ...options }); // no container, so no dialog to build
+      const shareUrl = new URL(btn.getShareURL("whatsapp"));
+      btn.destroy();
+      expect(shareUrl.origin + shareUrl.pathname).toBe("https://wa.me/");
+      expect([...shareUrl.searchParams.keys()]).toEqual(["text"]);
+      return shareUrl.searchParams.get("text");
+    };
+
+    it("sends the title, description, hashtags and link in one message", () => {
+      const message = messageFor({ description: "50% off & more", hashtags: ["oss", "gsoc"] });
+      expect(message).toContain("Hello & welcome\n\n50% off & more\n\n#oss #gsoc\n");
+      expect(message).toMatch(/ https:\/\/example\.org\/page\?a=1&b=2$/);
+    });
+
+    it("leaves no gap when there is no description or hashtag", () => {
+      const message = messageFor();
+      expect(message).toContain("Hello & welcome\n\n");
+      expect(message).not.toMatch(/undefined|#|\n{3}/);
+    });
+
+    it("property: any title, description and link arrive unchanged", () => {
+      fc.assert(
+        fc.property(
+          fc.webUrl({ withQueryParameters: true, withFragments: true }),
+          fc.string({ unit: "binary", minLength: 1 }),
+          fc.string({ unit: "binary" }),
+          (url, title, description) => {
+            const message = messageFor({ url, title, description });
+            expect(message).toContain(description ? `${title}\n\n${description}` : title);
+            expect(message.endsWith(` ${url}`)).toBe(true); // the space keeps the link clickable
+          }
+        ),
+        { numRuns: 60 }
+      );
+    });
+  });
+
   it("property: the shared page URL survives encoding round-trip on every http platform", () => {
     fc.assert(
       fc.property(
@@ -866,5 +907,434 @@ describe("edge cases", () => {
     wrapper.remove();
     await vi.advanceTimersByTimeAsync(20);
     expect(SocialShareButton.instances.has(instance)).toBe(false);
+  });
+});
+
+describe("preview modal", () => {
+  const createPreview = (options = {}) => create({ modalStyle: "preview", ...options });
+  /** A second instance needs its own container; the shared one would return the first instance. */
+  const ownContainer = () => document.body.appendChild(document.createElement("div"));
+  const query = (selector) => document.querySelector(`.social-share-modal-overlay ${selector}`);
+  const card = () => query(".social-share-preview");
+  const cardText = () => card().textContent;
+  const cardImage = () => query(".social-share-preview-image");
+  const dialog = () => query(".social-share-modal-content");
+  const thisPage = () => window.location.href;
+
+  /** Adds tags to <head>, removed again after the test. */
+  const addToHead = (html) => {
+    document.head.insertAdjacentHTML("beforeend", html);
+    headNodes.push(document.head.lastElementChild);
+  };
+  let headNodes = [];
+  afterEach(() => {
+    headNodes.forEach((node) => node.remove());
+    headNodes = [];
+  });
+
+  const press = (key, shiftKey = false) => {
+    const event = new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true });
+    document.dispatchEvent(event);
+    return event;
+  };
+
+  it("leaves the default modal as it was", () => {
+    const btn = create({ description: "Not shown", preview: { text: "Not shown" } });
+    btn.openModal();
+    expect(btn.modal.classList.contains("social-share-modal-preview")).toBe(false);
+    expect(card()).toBeNull();
+    expect(query("h3").textContent).toBe("Share");
+    expect(query(".social-share-copy-btn").textContent).toBe("Copy");
+    expect(query(".social-share-platform-icon").getAttribute("style")).toContain(
+      "background-color"
+    );
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("falls back to the default modal for an unknown modalStyle", () => {
+    create({ modalStyle: '"><img src=x>' }).openModal();
+    expect(card()).toBeNull();
+    expect(query("img")).toBeNull();
+  });
+
+  it("is headed by the title and shows the description, link and actions", () => {
+    createPreview({ description: "What the page is about" }).openModal();
+    expect(query("h3").textContent).toBe("Hello & welcome");
+    expect(dialog().getAttribute("role")).toBe("dialog");
+    expect(dialog().getAttribute("aria-label")).toBe("Share: Hello & welcome");
+    expect(cardText()).toBe("What the page is about");
+    expect(query(".social-share-link-title").textContent).toBe("Share this link");
+    expect(query(".social-share-link-input input").value).toBe("https://example.org/page?a=1&b=2");
+    expect(query(".social-share-copy-btn").textContent).toBe("Copy link");
+    expect(query(".social-share-platform-icon").hasAttribute("style")).toBe(false);
+  });
+
+  it("uses only prefixed class names, so the page's own .center or .bottom rules cannot match", () => {
+    const btn = createPreview({ modalPosition: "bottom", platforms: PLATFORMS });
+    expect(btn.modal.classList.contains("social-share-position-bottom")).toBe(true);
+    for (const node of btn.modal.querySelectorAll("[class]")) {
+      for (const name of node.classList) expect(name).toMatch(/^social-share-/);
+    }
+    btn.destroy();
+    createPreview();
+    expect(document.querySelector(".social-share-position-bottom")).toBeNull();
+  });
+
+  it("uses the share label as the heading when there is no title", () => {
+    const btn = createPreview();
+    btn.updateOptions({ title: "" });
+    btn.openModal();
+    expect(query("h3").textContent).toBe("Share");
+    expect(dialog().getAttribute("aria-label")).toBe("Share");
+  });
+
+  it("gives the icons a row of their own only when there are too many", () => {
+    const stacked = (platforms) => {
+      const btn = createPreview({ platforms });
+      const result = query(".social-share-footer").classList.contains(
+        "social-share-footer-stacked"
+      );
+      btn.destroy();
+      return result;
+    };
+    expect(stacked(PLATFORMS.slice(0, 6))).toBe(false);
+    expect(stacked([...PLATFORMS.slice(0, 6), "myspace"])).toBe(false);
+    expect(stacked(PLATFORMS.slice(0, 7))).toBe(true);
+  });
+
+  it("translates its labels and lets a caller replace the copy label", () => {
+    const btn = createPreview({ labels: { copy: "कॉपी करें", linkTitle: "यह लिंक शेयर करें" } });
+    expect(query(".social-share-copy-btn").textContent).toBe("कॉपी करें");
+    expect(query(".social-share-link-title").textContent).toBe("यह लिंक शेयर करें");
+    btn.updateOptions({ labels: { linkTitle: "Diesen Link teilen" } });
+    expect(query(".social-share-link-title").textContent).toBe("Diesen Link teilen");
+  });
+
+  it("property: title and text are shown as text, never as HTML", () => {
+    fc.assert(
+      fc.property(fc.string({ minLength: 1 }), fc.string({ minLength: 1 }), (title, text) => {
+        const btn = createPreview({
+          title: `<b>${title}</b>`,
+          preview: { text: `<i>${text}</i>` },
+        });
+        btn.openModal();
+        expect(query("h3").textContent).toBe(`<b>${title}</b>`);
+        expect(cardText()).toBe(`<i>${text}</i>`);
+        expect(query("b, i")).toBeNull();
+        btn.destroy();
+      }),
+      { numRuns: 40 }
+    );
+  });
+
+  describe("page meta tags", () => {
+    beforeEach(() => {
+      addToHead('<meta property="og:image" content="https://example.org/og.png">');
+      addToHead('<meta name="description" content="Meta description">');
+    });
+
+    it("describe the card when this page is shared", () => {
+      createPreview({ url: undefined }).openModal();
+      expect(cardImage().src).toBe("https://example.org/og.png");
+      expect(cardImage().alt).toBe("");
+      expect(cardText()).toBe("Meta description");
+    });
+
+    it("prefer og:description, and an explicit description over both", () => {
+      addToHead('<meta property="og:description" content="Social description">');
+      const btn = createPreview({ url: undefined });
+      btn.openModal();
+      expect(cardText()).toBe("Social description");
+      btn.updateOptions({ description: "Mine" });
+      expect(cardText()).toBe("Mine");
+    });
+
+    it("are used when the URL is given but is this page or its canonical address", () => {
+      const btn = createPreview({ url: `${thisPage()}#section` });
+      btn.openModal();
+      expect(cardImage()).not.toBeNull();
+      btn.destroy();
+
+      addToHead('<link rel="canonical" href="https://prod.example.org/post/">');
+      createPreview({ url: "https://prod.example.org/post" }).openModal();
+      expect(cardImage()).not.toBeNull();
+    });
+
+    it("are ignored when another page is shared, or the URL cannot be read", () => {
+      for (const url of ["https://example.org/other", `${thisPage()}?id=2`, "http://["]) {
+        const btn = createPreview({ url });
+        btn.openModal();
+        expect(cardImage()).toBeNull();
+        expect(card().hidden).toBe(true);
+        btn.destroy();
+      }
+    });
+
+    it("do not illustrate custom content, and image can be set or turned off", () => {
+      const imageFor = (preview) => {
+        const btn = createPreview({ url: undefined, preview });
+        btn.openModal();
+        const src = cardImage() && cardImage().src;
+        btn.destroy();
+        return src;
+      };
+      expect(imageFor({ text: "An answer" })).toBeNull();
+      expect(imageFor({ image: "" })).toBeNull();
+      expect(imageFor({ text: "An answer", image: "https://example.org/own.png" })).toBe(
+        "https://example.org/own.png"
+      );
+    });
+  });
+
+  it("removes an image that fails to load, and hides a card left empty", () => {
+    const btn = createPreview({ preview: { image: "https://example.org/404.png" } });
+    btn.openModal();
+    expect(card().hidden).toBe(false);
+    cardImage().dispatchEvent(new Event("error"));
+    expect(cardImage()).toBeNull();
+    expect(card().hidden).toBe(true);
+    btn.destroy();
+
+    createPreview({
+      description: "Kept",
+      preview: { image: "https://example.org/404.png" },
+    }).openModal();
+    const image = cardImage();
+    SocialShareButton.instances.forEach((instance) => instance.destroy());
+    expect(() => image.dispatchEvent(new Event("error"))).not.toThrow();
+  });
+
+  describe("element", () => {
+    const addAnswer = (html) => {
+      const answer = document.createElement("article");
+      answer.id = "answer";
+      answer.innerHTML = html;
+      document.body.appendChild(answer);
+      return answer;
+    };
+
+    it("shows a copy of an element or selector, as it is when the modal opens", () => {
+      const answer = addAnswer("<p>First <strong>draft</strong></p>");
+      const btn = createPreview({ preview: { element: "#answer", text: "Unused" } });
+      btn.openModal();
+      expect(query(".social-share-preview strong").textContent).toBe("draft");
+      expect(answer.isConnected).toBe(true);
+      btn.closeModal();
+      vi.advanceTimersByTime(200);
+
+      answer.innerHTML = "<p>Final</p>";
+      btn.openModal();
+      expect(cardText()).toBe("Final");
+      btn.destroy();
+
+      createPreview({ preview: { element: answer } }).openModal();
+      expect(cardText()).toBe("Final");
+    });
+
+    it("falls back to text when the element does not exist", () => {
+      createPreview({ preview: { element: "#missing", text: "Fallback" } }).openModal();
+      expect(cardText()).toBe("Fallback");
+    });
+
+    it("does not cover the page when the selector is invalid", () => {
+      const btn = createPreview({ preview: { element: "###" } });
+      expect(() => btn.openModal()).toThrow();
+      expect(btn.modal.style.display).toBe("none");
+      expect(document.body.style.overflow).toBe("");
+    });
+
+    it("keeps the copy inert and does not disturb the page", async () => {
+      addAnswer(`
+        <input type="radio" name="size" id="small" checked><label for="small">Small</label>
+        <button>Regenerate</button>
+        <script>window.previewScriptRan = true</script>
+        <iframe></iframe><video autoplay></video>
+        <div data-social-share></div>`);
+      await vi.advanceTimersByTimeAsync(20); // auto-init creates the button inside the answer
+      const before = SocialShareButton.instances.size;
+
+      createPreview({ preview: { element: "#answer" } }).openModal();
+      await vi.advanceTimersByTimeAsync(20);
+
+      const body = query(".social-share-preview-body");
+      expect(body.hasAttribute("inert")).toBe(true);
+      expect(body.getAttribute("aria-hidden")).toBe("true");
+      expect(
+        body.querySelector("[id], [name], script, iframe, video, .social-share-btn")
+      ).toBeNull();
+      expect(document.querySelectorAll("#small")).toHaveLength(1);
+      expect(document.querySelector("#small").checked).toBe(true);
+      expect(SocialShareButton.instances.size).toBe(before + 1); // only the one created above
+    });
+  });
+
+  describe("fade", () => {
+    const setHeights = (scrollHeight, clientHeight) => {
+      Object.defineProperty(card(), "scrollHeight", { configurable: true, value: scrollHeight });
+      Object.defineProperty(card(), "clientHeight", { configurable: true, value: clientHeight });
+    };
+    const faded = () => card().classList.contains("social-share-clipped");
+
+    it("appears only while content is cut off, and is checked again when an image loads", () => {
+      const btn = createPreview({ preview: { text: "Long", image: "https://example.org/a.png" } });
+      setHeights(200, 200);
+      btn.openModal();
+      expect(faded()).toBe(false);
+      setHeights(600, 340);
+      cardImage().dispatchEvent(new Event("load"));
+      expect(faded()).toBe(true);
+    });
+  });
+
+  describe("updateOptions while open", () => {
+    it("redraws for new content but not for an equal preview object", () => {
+      const btn = createPreview({ preview: { text: "One" } });
+      btn.openModal();
+      const body = query(".social-share-preview-body");
+      // React and Preact call this on every render, often with a new object of the same content
+      btn.updateOptions({ preview: { text: "One" }, theme: "dark" });
+      expect(query(".social-share-preview-body")).toBe(body);
+      btn.updateOptions({ preview: { text: "Two" }, title: "New title" });
+      expect(cardText()).toBe("Two");
+      expect(query("h3").textContent).toBe("New title");
+      btn.updateOptions({ preview: undefined });
+      expect(card().hidden).toBe(true);
+    });
+
+    it("notices when the caller changes its own preview object", () => {
+      const preview = { text: "One" };
+      const btn = createPreview({ preview });
+      btn.openModal();
+      for (const text of ["Two", "Three"]) {
+        preview.text = text;
+        btn.updateOptions({ preview });
+        expect(cardText()).toBe(text);
+      }
+    });
+
+    it("waits for the next opening while closed", () => {
+      const btn = createPreview({ preview: { text: "One" } });
+      btn.updateOptions({ preview: { text: "Two", image: "https://example.org/a.png" } });
+      expect(cardImage()).toBeNull(); // nothing is loaded before someone opens the modal
+      btn.openModal();
+      expect(cardText()).toBe("Two");
+    });
+  });
+
+  describe("focus", () => {
+    it("moves into the dialog and returns to the trigger on close", () => {
+      const btn = createPreview();
+      btn.button.focus();
+      btn.openModal();
+      expect(document.activeElement).toBe(dialog());
+      btn.openModal(); // opening twice must not forget where focus came from
+      btn.closeModal();
+      expect(document.activeElement).toBe(btn.button);
+    });
+
+    it("stays inside the dialog while tabbing, skipping the copied content", () => {
+      const answer = document.createElement("div");
+      answer.innerHTML = "<button>Inside the copy</button>";
+      const btn = createPreview({ platforms: ["whatsapp"], preview: { element: answer } });
+      btn.openModal();
+      vi.advanceTimersByTime(10);
+      const close = query(".social-share-modal-close");
+      const copy = query(".social-share-copy-btn");
+
+      expect(press("Tab").defaultPrevented).toBe(true); // from the dialog itself
+      expect(document.activeElement).toBe(close);
+      press("Tab", true);
+      expect(document.activeElement).toBe(copy);
+      press("Tab");
+      expect(document.activeElement).toBe(close);
+
+      query('[data-platform="whatsapp"]').focus();
+      expect(press("Tab").defaultPrevented).toBe(false); // the browser moves focus as usual
+      btn.button.focus();
+      press("Tab");
+      expect(document.activeElement).toBe(close);
+    });
+
+    it("belongs to the topmost dialog when two are open", () => {
+      const below = createPreview();
+      const above = createPreview({ container: ownContainer() });
+      below.openModal();
+      above.openModal();
+      vi.advanceTimersByTime(10);
+
+      press("Tab"); // from the dialog itself
+      expect(document.activeElement).toBe(above.modal.querySelector(".social-share-modal-close"));
+      const icon = above.modal.querySelector(".social-share-platform-btn");
+      icon.focus();
+      expect(press("Tab").defaultPrevented).toBe(false); // the browser moves focus as usual
+      expect(document.activeElement).toBe(icon);
+
+      above.closeModal();
+      press("Tab");
+      expect(below.modal.contains(document.activeElement)).toBe(true);
+    });
+
+    it("is not pulled out of a default dialog that covers the preview", () => {
+      const preview = createPreview();
+      const above = create({ container: ownContainer() });
+      preview.openModal();
+      above.openModal();
+      vi.advanceTimersByTime(10);
+      const copy = above.modal.querySelector(".social-share-copy-btn");
+      copy.focus();
+      expect(press("Tab").defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(copy);
+    });
+
+    it("returns to an outside trigger when destroyed while open, unless it is elsewhere", () => {
+      const trigger = document.createElement("button");
+      const other = document.createElement("button");
+      document.body.append(trigger, other);
+
+      trigger.focus();
+      let btn = createPreview({ showButton: false });
+      btn.openModal();
+      btn.destroy();
+      expect(document.activeElement).toBe(trigger);
+
+      btn = createPreview({ showButton: false });
+      btn.openModal();
+      other.focus();
+      btn.destroy();
+      expect(document.activeElement).toBe(other);
+    });
+
+    it("leaves Tab alone when closed and in the default modal", () => {
+      const btn = createPreview();
+      expect(press("Tab").defaultPrevented).toBe(false);
+      btn.destroy();
+      create().openModal();
+      vi.advanceTimersByTime(10);
+      expect(press("Tab").defaultPrevented).toBe(false);
+    });
+  });
+
+  it("copies the link and restores its own copy label", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockResolvedValue() } });
+    createPreview().openModal();
+    const copy = query(".social-share-copy-btn");
+    copy.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(copy.textContent).toBe("Copied!");
+    vi.advanceTimersByTime(2000);
+    expect(copy.textContent).toBe("Copy link");
+  });
+
+  it("can be set up with data attributes", async () => {
+    const el = document.createElement("div");
+    el.setAttribute("data-social-share", "");
+    el.setAttribute("data-modal-style", "preview");
+    el.setAttribute("data-preview-text", "<b>From an attribute</b>");
+    el.setAttribute("data-preview-image", "https://example.org/a.png");
+    document.body.appendChild(el);
+    await vi.advanceTimersByTimeAsync(20);
+    el._socialShareButtonInstance.openModal();
+    expect(cardText()).toBe("<b>From an attribute</b>");
+    expect(cardImage().src).toBe("https://example.org/a.png");
   });
 });
