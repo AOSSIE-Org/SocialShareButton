@@ -110,6 +110,11 @@ export interface SocialShareButtonOptions {
   hashtags?: readonly string[];
   /** Your X username, without the "@" */
   via?: string;
+  /**
+   * Replaces the default share text, which is the title, description and hashtags. Use an object
+   * for a different text on each platform. The link is always added.
+   */
+  message?: string | Partial<Record<SocialSharePlatform, string>> | undefined;
   /** Which platforms to show, in any order. Default: all but "email" and "qrcode" */
   platforms?: readonly SocialSharePlatform[];
 

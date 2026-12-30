@@ -97,7 +97,8 @@ describe("package entry points", () => {
 
 // What the types accept is tested in tests/types, with the TypeScript compiler
 describe("type declarations", () => {
-  const read = (file) => readFileSync(`${root}/src/${file}`, "utf8");
+  // Git can check files out with Windows line endings
+  const read = (file) => readFileSync(`${root}/src/${file}`, "utf8").replace(/\r\n/g, "\n");
   const members = (name) => {
     const [, body] = read("social-share-types.d.ts").match(
       new RegExp(`interface ${name} \\{\\n(.*?)\\n\\}`, "s")

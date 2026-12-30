@@ -6,6 +6,8 @@ interface Props {
   description?: string;
   hashtags?: string[];
   via?: string;
+  /** Replaces the default share text: one string for every platform, or one per platform. */
+  message?: string | Record<string, string>;
   platforms?: string[];
   theme?: 'dark' | 'light';
   buttonText?: string;
@@ -37,6 +39,7 @@ export const SocialShareButton = component$<Props>((props) => {
         description: props.description || '',
         hashtags: props.hashtags || [],
         via: props.via || '',
+        message: props.message,
         platforms: props.platforms || ['whatsapp', 'facebook', 'twitter', 'linkedin', 'telegram', 'reddit', 'discord'],
         theme: props.theme || 'dark',
         buttonText: props.buttonText || 'Share',
@@ -59,10 +62,11 @@ export const SocialShareButton = component$<Props>((props) => {
     }
   });
 
-  // A changed preview goes to the existing instance: recreating it would close an open popup
+  // A changed preview or message goes to the existing instance: recreating it would close an open popup
   useVisibleTask$(({ track }) => {
     const preview = track(() => props.preview);
-    (containerRef.value as any)?._socialShareButtonInstance?.updateOptions({ preview });
+    const message = track(() => props.message);
+    (containerRef.value as any)?._socialShareButtonInstance?.updateOptions({ preview, message });
   });
 
   return <div ref={containerRef} class="qwik-social-share-wrapper"></div>;

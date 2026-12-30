@@ -167,6 +167,16 @@ describe.each([
     expect(card.textContent).toBe("Second answer");
   });
 
+  it("passes the message on, and updates it on the same button", async () => {
+    await render({ message: "First" });
+    const button = instance();
+    expect(button.options.message).toBe("First");
+
+    await render({ message: { email: "Second" } });
+    expect(instance()).toBe(button);
+    expect(button.options.message).toEqual({ email: "Second" });
+  });
+
   it("removes the button, the popup and the scroll lock on unmount", async () => {
     await render();
     instance().openModal();
