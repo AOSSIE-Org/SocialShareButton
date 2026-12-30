@@ -52,4 +52,3 @@ Check whether these are fixed before you build on the affected code:
 | [#234](https://github.com/AOSSIE-Org/SocialShareButton/issues/234) | `import SocialShareButton from "@aossie-org/social-share-button"` fails: nothing is exported |
 | [#266](https://github.com/AOSSIE-Org/SocialShareButton/issues/266) | The wrappers always pass a URL, so they keep sharing the first page after navigation         |
 | [#161](https://github.com/AOSSIE-Org/SocialShareButton/issues/161) | Discord reports success even if copying the link failed                                      |
-| [#274](https://github.com/AOSSIE-Org/SocialShareButton/issues/274) | The QR extension can show an old code after a URL change, and hides load errors              |
