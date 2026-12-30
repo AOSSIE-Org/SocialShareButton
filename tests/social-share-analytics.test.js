@@ -10,7 +10,17 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
-  for (const key of ["gtag", "mixpanel", "analytics", "plausible", "posthog"]) delete window[key];
+  for (const key of [
+    "gtag",
+    "dataLayer",
+    "customDataLayer",
+    "mixpanel",
+    "analytics",
+    "plausible",
+    "posthog",
+  ]) {
+    delete window[key];
+  }
 });
 
 const payload = {
@@ -50,6 +60,46 @@ describe("analytics adapters", () => {
     });
   });
 
+  it("GoogleTagManagerAdapter pushes event objects into window.dataLayer", () => {
+    window.dataLayer = [];
+    new A.GoogleTagManagerAdapter().track(payload);
+    expect(window.dataLayer).toEqual([
+      {
+        event: "social_share_click",
+        platform: "linkedin",
+        url: "https://example.org",
+        title: "Example",
+        interaction_type: "share",
+        component_id: "hero",
+        timestamp: 1700000000000,
+      },
+    ]);
+  });
+
+  it("GoogleTagManagerAdapter supports custom dataLayerName, blank fallback, and errorMessage", () => {
+    window.customDataLayer = [];
+    new A.GoogleTagManagerAdapter({ dataLayerName: " customDataLayer " }).track({
+      ...payload,
+      errorMessage: "boom",
+    });
+    expect(window.customDataLayer).toHaveLength(1);
+    expect(window.customDataLayer[0]).toMatchObject({
+      event: "social_share_click",
+      error_message: "boom",
+    });
+
+    window.dataLayer = [];
+    new A.GoogleTagManagerAdapter({ dataLayerName: "   " }).track(payload);
+    new A.GoogleTagManagerAdapter(null).track(payload);
+    expect(window.dataLayer).toHaveLength(2);
+  });
+
+  it("GoogleTagManagerAdapter is a silent no-op when dataLayer is missing or not pushable", () => {
+    expect(() => new A.GoogleTagManagerAdapter().track(payload)).not.toThrow();
+    window.dataLayer = {};
+    expect(() => new A.GoogleTagManagerAdapter().track(payload)).not.toThrow();
+  });
+
   it.each([
     ["MixpanelAdapter", "mixpanel", "track"],
     ["SegmentAdapter", "analytics", "track"],
@@ -82,6 +132,7 @@ describe("analytics adapters", () => {
   it("every adapter is a silent no-op when its analytics tool is not loaded", () => {
     for (const name of [
       "GoogleAnalyticsAdapter",
+      "GoogleTagManagerAdapter",
       "MixpanelAdapter",
       "SegmentAdapter",
       "PlausibleAdapter",
@@ -101,12 +152,14 @@ describe("analytics adapters", () => {
 
   it("property: adapters never mutate the payload they receive", () => {
     window.gtag = vi.fn();
+    window.dataLayer = [];
     window.posthog = { capture: vi.fn() };
     fc.assert(
       fc.property(fc.string(), fc.option(fc.string(), { nil: null }), (eventName, platform) => {
         const p = { ...payload, eventName, platform };
         const snapshot = structuredClone(p);
         new A.GoogleAnalyticsAdapter().track(p);
+        new A.GoogleTagManagerAdapter().track(p);
         new A.PostHogAdapter().track(p);
         expect(p).toEqual(snapshot);
       })

@@ -650,7 +650,7 @@ The extension loads [`qrcode-generator`](https://www.npmjs.com/package/qrcode-ge
 
 ## Analytics
 
-The library sends nothing anywhere. It tells your page what happened, and you decide what to do with it. Adapters are included for Google Analytics 4, Mixpanel, Segment, Plausible and PostHog, and use the analytics script already on your page:
+The library sends nothing anywhere. It tells your page what happened, and you decide what to do with it. Adapters are included for Google Analytics 4, Google Tag Manager, Mixpanel, Segment, Plausible and PostHog, and use the analytics script already on your page:
 
 ```js
 import SocialShareButton from "@aossie-org/social-share-button";

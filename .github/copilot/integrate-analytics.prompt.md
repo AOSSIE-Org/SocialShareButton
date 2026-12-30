@@ -2,8 +2,8 @@
 agent: agent
 description: >
   Connect SocialShareButton analytics events to any analytics provider:
-  Google Analytics 4, Mixpanel, Segment, Plausible, PostHog, or a custom
-  system. Use this skill whenever a developer asks how to track share
+  Google Analytics 4, Google Tag Manager, Mixpanel, Segment, Plausible, PostHog,
+  or a custom system. Use this skill whenever a developer asks how to track share
   interactions or wire up analytics.
 ---
 
@@ -133,6 +133,27 @@ Custom event category (optional):
 
 ```js
 new GoogleAnalyticsAdapter({ eventCategory: "engagement" });
+```
+
+### Google Tag Manager
+
+Prerequisite: `window.dataLayer` initialized by the GTM snippet (or a custom `dataLayerName`).
+
+```js
+const { GoogleTagManagerAdapter } = window.SocialShareAnalytics;
+
+new SocialShareButton({
+  container: "#share-button",
+  analyticsPlugins: [new GoogleTagManagerAdapter()],
+});
+
+// Calls: dataLayer.push({ event: payload.eventName, platform, url, ... })
+```
+
+Custom data layer global (optional):
+
+```js
+new GoogleTagManagerAdapter({ dataLayerName: "myDataLayer" });
 ```
 
 ### Mixpanel

@@ -144,6 +144,46 @@ class GoogleAnalyticsAdapter extends SocialShareAnalyticsPlugin {
 }
 
 // -----------------------------------------------------------------------------
+// Google Tag Manager (GTM)
+// Requires: window.dataLayer (or custom dataLayerName) initialized by the host.
+// Docs: https://developers.google.com/tag-platform/tag-manager/datalayer
+// -----------------------------------------------------------------------------
+class GoogleTagManagerAdapter extends SocialShareAnalyticsPlugin {
+  /**
+   * @param {Object} [config]
+   * @param {string} [config.dataLayerName='dataLayer'] - Global dataLayer variable name on window.
+   */
+  constructor(config = {}) {
+    super();
+    const opts = config && typeof config === "object" ? config : {};
+    this.dataLayerName =
+      typeof opts.dataLayerName === "string" && opts.dataLayerName.trim()
+        ? opts.dataLayerName.trim()
+        : "dataLayer";
+  }
+
+  track(payload) {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const dataLayer = window[this.dataLayerName];
+    if (!dataLayer || typeof dataLayer.push !== "function") {
+      return;
+    }
+    dataLayer.push({
+      event: payload.eventName,
+      platform: payload.platform,
+      url: payload.url,
+      title: payload.title,
+      interaction_type: payload.interactionType,
+      component_id: payload.componentId,
+      timestamp: payload.timestamp,
+      ...(payload.errorMessage ? { error_message: payload.errorMessage } : {}),
+    });
+  }
+}
+
+// -----------------------------------------------------------------------------
 // Mixpanel
 // Requires: window.mixpanel loaded by the host.
 // Docs: https://developer.mixpanel.com/docs/javascript
@@ -274,6 +314,7 @@ class CustomAdapter extends SocialShareAnalyticsPlugin {
 const adapters = {
   SocialShareAnalyticsPlugin,
   GoogleAnalyticsAdapter,
+  GoogleTagManagerAdapter,
   MixpanelAdapter,
   SegmentAdapter,
   PlausibleAdapter,
