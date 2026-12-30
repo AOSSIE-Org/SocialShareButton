@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { qwikVite } from "@builder.io/qwik/optimizer";
 
@@ -13,12 +14,22 @@ const preactJsx = {
       : null,
 };
 
+const file = (path) => fileURLToPath(new URL(path, import.meta.url));
+
+/** What the registry component imports, once it is installed in someone's project. */
+const registryAliases = [
+  { find: "@/registry/default/ui/button", replacement: file("./tests/stubs/button.jsx") },
+  { find: /^@aossie-org\/social-share-button$/, replacement: file("./src/social-share-button.js") },
+  { find: /^@aossie-org\/social-share-button\/src\//, replacement: file("./src/") },
+];
+
 export default defineConfig({
   test: {
     projects: [
       {
         plugins: [preactJsx],
         esbuild: { jsx: "automatic" },
+        resolve: { alias: registryAliases },
         test: {
           name: "library",
           environment: "jsdom",

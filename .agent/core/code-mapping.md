@@ -16,6 +16,9 @@ This guide shows where things are, and lists the files that must change together
 │   ├── social-share-analytics.js        # Optional analytics adapters (.mjs is its npm entry point)
 │   ├── social-share-button-qr.js        # Optional QR code extension
 │   └── social-share-button-{react,preact,qwik}.*  # Optional framework wrappers
+├── registry/share-button.tsx    # React component that `npx shadcn add` copies into a project
+├── registry.json                # Describes that component to the shadcn CLI
+├── context7.json                # What Context7 indexes for AI coding agents: the README and new files in docs/
 ├── index.html                   # Local demo page for the library
 ├── docs/                        # Roadmap and guides
 ├── public/readme/               # Images used in README.md
@@ -71,6 +74,7 @@ This guide shows where things are, and lists the files that must change together
 3. `tests/social-share-button.test.js`: cover the default, a custom value and invalid input. If the wrappers do more than pass the option on, cover that in `tests/social-share-button-wrappers.test.js`.
 4. Docs: the options tables under "Configuration" and "Analytics" in `README.md`, `landing-page/public/llms.txt`, and `landing-page/src/content/install.ts` if a snippet changes.
 5. `landing-page/src/lib/social-share-button.ts`: extend the types if the website uses the option.
+6. `registry/share-button.tsx`: add it to `ShareOptions` after it is released. The component runs the version on npm, not the code in `src/`.
 
 The wrappers do not support every option today. React has no `showButton`. Qwik has no `showButton`, custom colors or analytics options.
 

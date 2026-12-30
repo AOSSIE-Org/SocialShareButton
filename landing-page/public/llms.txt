@@ -34,6 +34,16 @@ Add a container and initialize once the DOM is ready:
 
 In React, Next.js, Preact, Vue or Angular: add the container to an existing layout/header component and call `new window.SocialShareButton({ container: "#share-button" })` inside `useEffect`, `mounted()` or `ngAfterViewInit()`. Do not create a new wrapper file. In the Next.js App Router the component must be a Client Component (`"use client"`).
 
+## Install (shadcn/ui)
+
+In a project that uses shadcn/ui, add a `ShareButton` that uses the project's own `Button`:
+
+```bash
+npx shadcn@latest add AOSSIE-Org/SocialShareButton/share-button
+```
+
+Then render `<ShareButton share={{ url, title, platforms }} />`. Without `share`, it shares the current page.
+
 ## Options
 
 | Option | Type | Default | Notes |

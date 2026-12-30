@@ -506,6 +506,24 @@ export default function App() {
 
 The framework components are published as JSX and TSX source. In a React app, Vite compiles it for you. If your bundler doesn't compile JSX inside `node_modules`, copy the file from [`src/`](src/) into your project.
 
+### shadcn/ui
+
+In a project that uses [shadcn/ui](https://ui.shadcn.com), one command adds a `ShareButton` and installs the library:
+
+```bash
+npx shadcn@latest add AOSSIE-Org/SocialShareButton/share-button
+```
+
+```tsx
+import { ShareButton } from "@/components/share-button";
+
+export default function Page() {
+  return <ShareButton variant="outline" share={{ platforms: ["whatsapp", "linkedin", "email"] }} />;
+}
+```
+
+It uses your project's own `Button`, so it takes the same props, such as `variant` and `size`. The dialog follows your light or dark theme. Without `share`, it shares the current page.
+
 ## Configuration
 
 `container` is the only option you have to set.
