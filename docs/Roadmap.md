@@ -138,7 +138,7 @@ social-share-button/               ← Turborepo monorepo root
   ```
 - [ ] Write and publish TypeScript declaration file (`social-share-button.d.ts`) covering all config options, `updateOptions()`, `onShare`, `onCopy` ([#233](https://github.com/AOSSIE-Org/SocialShareButton/issues/233))
 - [x] Fill README gaps — every option listed with its type, default and purpose
-- [ ] Write integration tests for every platform. Only the WhatsApp URL format is still untested
+- [x] Write integration tests for every platform (WhatsApp URL format, Twitter `via` param, etc.)
 - [x] Write regression tests for `updateOptions()` in SPA mode
 - [ ] Create `BACKWARD_COMPAT.md` — the locked API surface that must not change across versions
 
