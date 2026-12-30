@@ -166,6 +166,7 @@ describe("Header share button", () => {
       description: message("en", "Share.description"),
       platforms: [...platformIds],
       theme: "dark",
+      modalStyle: "preview",
       showButton: false,
       via: "aossie_org",
     });

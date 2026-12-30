@@ -82,10 +82,15 @@ describe("Qwik wrapper", () => {
       customClass: "mine",
       buttonStyle: "primary",
       modalPosition: "bottom",
+      modalStyle: "preview",
+      preview: { text: "One answer" },
     };
     await mount(props);
     expect(instance().options).toMatchObject(props);
     expect(button().textContent.trim()).toBe("Send");
+
+    instance().openModal();
+    expect(document.querySelector(".social-share-preview").textContent).toBe("One answer");
   });
 
   it("removes the button and the popup on unmount", async () => {

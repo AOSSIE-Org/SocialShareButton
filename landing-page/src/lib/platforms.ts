@@ -16,6 +16,9 @@ export type PlatformId = (typeof platformIds)[number];
 export const buttonStyles = ["default", "primary", "compact", "icon-only"] as const;
 export type ButtonStyle = (typeof buttonStyles)[number];
 
+export const modalStyles = ["default", "preview"] as const;
+export type ModalStyle = (typeof modalStyles)[number];
+
 export const platformLabels: Record<PlatformId, string> = {
   whatsapp: "WhatsApp",
   facebook: "Facebook",

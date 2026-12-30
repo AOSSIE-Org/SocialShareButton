@@ -45,7 +45,7 @@ Your visitors click **Share**, pick where to post, or copy the link. You don't n
 
 <table>
 <tr>
-<td width="50%" valign="top"><b>Nothing else to load</b><br>Plain JavaScript and CSS with no dependencies, about 15 KB gzipped from the CDN.</td>
+<td width="50%" valign="top"><b>Nothing else to load</b><br>Plain JavaScript and CSS with no dependencies, about 21 KB gzipped from the CDN.</td>
 <td width="50%" valign="top"><b>Nine ways to share</b><br>WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Pinterest, Discord and email. A QR code is optional.</td>
 </tr>
 <tr>
@@ -565,17 +565,19 @@ The built-in messages are in English and can't be changed yet.
 
 > The `default`, `compact` and `icon-only` styles have white text on a see-through background, so they suit dark pages. On a light page, use `primary` or set `buttonColor`.
 
-| Option             | Type    | Default     | Description                                                   |
-| ------------------ | ------- | ----------- | ------------------------------------------------------------- |
-| `buttonStyle`      | string  | `"default"` | `default`, `primary`, `compact` or `icon-only`                |
-| `buttonText`       | string  | `"Share"`   | Text on the button                                            |
-| `buttonColor`      | string  | `""`        | Background color, such as `"#16a34a"`                         |
-| `buttonHoverColor` | string  | `""`        | Background color on hover                                     |
-| `customClass`      | string  | `""`        | Extra CSS class for the button                                |
-| `theme`            | string  | `"dark"`    | Theme of the share dialog: `dark` or `light`                  |
-| `modalPosition`    | string  | `"center"`  | Where the dialog opens: `center` or `bottom`                  |
-| `labels`           | object  | English     | [Translated text](#translate-it)                              |
-| `showButton`       | boolean | `true`      | Set to `false` to [use your own button](#use-your-own-button) |
+| Option             | Type    | Default     | Description                                                     |
+| ------------------ | ------- | ----------- | --------------------------------------------------------------- |
+| `buttonStyle`      | string  | `"default"` | `default`, `primary`, `compact` or `icon-only`                  |
+| `buttonText`       | string  | `"Share"`   | Text on the button                                              |
+| `buttonColor`      | string  | `""`        | Background color, such as `"#16a34a"`                           |
+| `buttonHoverColor` | string  | `""`        | Background color on hover                                       |
+| `customClass`      | string  | `""`        | Extra CSS class for the button                                  |
+| `theme`            | string  | `"dark"`    | Theme of the share dialog: `dark` or `light`                    |
+| `modalPosition`    | string  | `"center"`  | Where the dialog opens: `center` or `bottom`                    |
+| `modalStyle`       | string  | `"default"` | Design of the dialog: `default` or [`preview`](#show-a-preview) |
+| `preview`          | object  | `{}`        | [What the preview shows](#show-a-preview)                       |
+| `labels`           | object  | English     | [Translated text](#translate-it)                                |
+| `showButton`       | boolean | `true`      | Set to `false` to [use your own button](#use-your-own-button)   |
 
 For full control, add a class and style it yourself:
 
@@ -583,6 +585,55 @@ For full control, add a class and style it yourself:
 /* customClass: "my-share" */
 .social-share-btn.my-share {
   background: linear-gradient(135deg, #16a34a, #15803d);
+}
+```
+
+### Show a preview
+
+<div align="center">
+<img src="public/readme/preview-dialog.png" alt="The preview dialog twice. In the light theme it shows a page's image and description. In the dark theme it shows part of a chat answer, fading out at the bottom. Below each are the link, round platform buttons and a Copy link button." width="860">
+</div>
+
+Let visitors see what they are about to share:
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  modalStyle: "preview",
+});
+```
+
+The dialog shows the page's title, its description and its [Open Graph](https://ogp.me) image. If `url` points to another page, it shows only what you pass, because this page's image would be the wrong one.
+
+To share part of a page, such as one answer in a chat app, choose what the preview shows:
+
+```js
+new SocialShareButton({
+  container: "#share-answer",
+  modalStyle: "preview",
+  url: "https://example.com/share/42",
+  title: "Trip ideas for Kyoto",
+  preview: { element: "#answer-42" },
+});
+```
+
+| Key in `preview` | Type              | What it shows                                                                       |
+| ---------------- | ----------------- | ----------------------------------------------------------------------------------- |
+| `element`        | string or Element | A copy of an element on your page, made each time the dialog opens                  |
+| `text`           | string            | Plain text, used if there is no `element`                                           |
+| `image`          | string            | The address of an image to show at the top. Set it to `""` to hide the page's image |
+
+With `data-social-share`, use the attributes `data-modal-style="preview"`, `data-preview-element`, `data-preview-text` and `data-preview-image`.
+
+To match your brand, override the dialog's colors after the library's stylesheet:
+
+```css
+.social-share-modal-preview.dark {
+  --ssb-surface: #14122b; /* dialog */
+  --ssb-card: #0c0a1d; /* preview */
+  --ssb-control: #2b2752; /* round buttons */
+  --ssb-action: #a78bfa; /* Copy link button */
+  --ssb-action-text: #0c0a1d;
 }
 ```
 
@@ -597,10 +648,11 @@ new SocialShareButton({
   labels: {
     share: "शेयर करें", // dialog title (default "Share")
     close: "बंद करें", // close button, for screen readers (default "Close")
-    copy: "कॉपी करें", // copy button (default "Copy")
+    copy: "कॉपी करें", // copy button (default "Copy", or "Copy link" in the preview dialog)
     copied: "कॉपी हो गया!", // after copying (default "Copied!")
     copyFailed: "विफल", // if copying fails (default "Failed")
     urlLabel: "शेयर करने का URL", // link field, for screen readers (default "URL to share")
+    linkTitle: "यह लिंक शेयर करें", // above the link in the preview dialog (default "Share this link")
     qrcode: "क्यूआर कोड", // QR platform (default "QR Code")
     qrScanTitle: "क्यूआर कोड स्कैन करें", // QR panel title (default "Scan QR Code")
     qrDownload: "क्यूआर डाउनलोड करें", // QR download button (default "Download QR")
@@ -615,12 +667,12 @@ new SocialShareButton({
 | `onShare` | function | A visitor picks a platform: `(platform, url) => {}` |
 | `onCopy`  | function | A visitor copies the link: `(url) => {}`            |
 
-| Method                   | What it does                                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `openModal()`            | Opens the share dialog                                                                                                              |
-| `closeModal()`           | Closes it                                                                                                                           |
-| `updateOptions(options)` | Changes options such as `url` and `title`. To change `theme`, `buttonStyle` or `platforms`, destroy the button and create a new one |
-| `destroy()`              | Removes the button, the dialog and their event listeners                                                                            |
+| Method                   | What it does                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openModal()`            | Opens the share dialog                                                                                                                            |
+| `closeModal()`           | Closes it                                                                                                                                         |
+| `updateOptions(options)` | Changes options such as `url` and `title`. To change `theme`, `buttonStyle`, `modalStyle` or `platforms`, destroy the button and create a new one |
+| `destroy()`              | Removes the button, the dialog and their event listeners                                                                                          |
 
 #### Use your own button
 

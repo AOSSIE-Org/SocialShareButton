@@ -318,6 +318,11 @@
       "primary": "प्राइमरी",
       "compact": "कॉम्पैक्ट",
       "icon-only": "केवल आइकन"
+    },
+    "modalStyle": "शेयर डायलॉग",
+    "modalStyles": {
+      "default": "डिफ़ॉल्ट",
+      "preview": "प्रीव्यू के साथ"
     }
   },
   "Error": {

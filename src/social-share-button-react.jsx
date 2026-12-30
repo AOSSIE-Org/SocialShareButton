@@ -33,6 +33,8 @@ export const SocialShareButton = ({
   onCopy = null,
   buttonStyle = "default",
   modalPosition = "center",
+  modalStyle = "default", // "preview" shows what is being shared above the share buttons
+  preview, // Preview content: { text, image, element }
 
   // Analytics: library emits events but never collects data
   analytics = true,
@@ -79,6 +81,8 @@ export const SocialShareButton = ({
           onCopy,
           buttonStyle,
           modalPosition,
+          modalStyle,
+          preview,
           analytics,
           onAnalytics,
           analyticsPlugins,
@@ -123,6 +127,8 @@ export const SocialShareButton = ({
         onCopy,
         buttonStyle,
         modalPosition,
+        modalStyle,
+        preview,
         analytics,
         onAnalytics,
         analyticsPlugins,
@@ -149,6 +155,8 @@ export const SocialShareButton = ({
     onCopy,
     buttonStyle,
     modalPosition,
+    modalStyle,
+    preview,
     analytics,
     onAnalytics,
     analyticsPlugins,

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DemoLauncher } from "@/components/demo/DemoLauncher";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { localeUrl } from "@/config/site";
-import { buttonStyles, platformIds, platformLabels, type PlatformId } from "@/lib/platforms";
+import { buttonStyles, modalStyles, platformIds, platformLabels, type PlatformId } from "@/lib/platforms";
 import { FakeShareButton, lenis, loadShareLibrary, message, renderWithIntl, translate } from "./helpers";
 
 const defaultPlatforms: PlatformId[] = ["whatsapp", "facebook", "twitter", "linkedin", "telegram", "reddit"];
@@ -123,6 +123,7 @@ describe("DemoLauncher live preview", () => {
       description: message("en", "Demo.shareDescription"),
       theme: "dark",
       buttonStyle: "primary",
+      modalStyle: "preview",
       platforms: defaultPlatforms,
       buttonText: "Share",
       buttonColor: "",
@@ -151,6 +152,13 @@ describe("DemoLauncher live preview", () => {
     for (const style of buttonStyles) expect(group("style").getByRole("button", { name: message("en", `Demo.styles.${style}`) })).toBeTruthy();
     fireEvent.click(group("style").getByRole("button", { name: message("en", "Demo.styles.compact") }));
     expect(live().options.buttonStyle).toBe("compact");
+
+    for (const style of modalStyles) {
+      const option = group("modalStyle").getByRole("button", { name: message("en", `Demo.modalStyles.${style}`) });
+      fireEvent.click(option);
+      expect(option.getAttribute("aria-pressed")).toBe("true");
+      expect(live().options.modalStyle).toBe(style);
+    }
 
     fireEvent.click(screen.getByRole("button", { name: translate("en", "Demo.colorLabel", { color: "#2563eb" }) }));
     expect(live().options).toMatchObject({ buttonColor: "#2563eb", buttonHoverColor: "#1f54c8" });
@@ -217,18 +225,21 @@ describe("DemoLauncher code tab", () => {
         '  container: "#share-button",',
         '  theme: "dark",',
         '  buttonStyle: "primary",',
+        '  modalStyle: "preview",',
         `  platforms: ${JSON.stringify(defaultPlatforms)},`,
         "});",
       ].join("\n"),
     );
   });
 
-  it("adds custom text and colors to the snippet only when they differ from the defaults", () => {
+  it("adds custom text, colors and dialog to the snippet only when they differ from the defaults", () => {
     openDemo();
+    fireEvent.click(group("modalStyle").getByRole("button", { name: message("en", "Demo.modalStyles.default") }));
     fireEvent.change(screen.getByLabelText(message("en", "Demo.buttonText")), { target: { value: "Spread it" } });
     fireEvent.click(screen.getByRole("button", { name: translate("en", "Demo.colorLabel", { color: "#030712" }) }));
     fireEvent.click(screen.getByRole("tab", { name: message("en", "Demo.code") }));
     expect(codeText()).toContain('  buttonText: "Spread it",\n  buttonColor: "#030712",\n  buttonHoverColor: "#03060f",');
+    expect(codeText()).not.toContain("modalStyle");
 
     fireEvent.click(screen.getByRole("tab", { name: message("en", "Demo.preview") }));
     fireEvent.change(screen.getByLabelText(message("en", "Demo.buttonText")), { target: { value: "Share" } });

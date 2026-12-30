@@ -38,6 +38,8 @@ destroy()               removes listeners, timers, DOM, the scroll lock and the 
 ```
 
 - The button goes inside the container. The modal is appended to `document.body`.
+- `modalStyle` picks the modal's markup once, in `createModal()`. `previewCard` is set only for `"preview"`, so test that field rather than the option, which `updateOptions()` can change later.
+- The preview card is filled by `_renderPreview()` each time the modal opens, so nothing is copied or loaded before then.
 - `SocialShareButton.instances` holds every live instance.
 - `openModalCount` and `originalBodyOverflow` are shared by all instances, so page scrolling returns only when the last open modal closes.
 

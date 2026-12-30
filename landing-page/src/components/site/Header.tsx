@@ -73,6 +73,7 @@ function useSiteShare() {
       via: "aossie_org",
       platforms: [...platformIds],
       theme: resolvedTheme === "light" ? ("light" as const) : ("dark" as const),
+      modalStyle: "preview" as const,
       showButton: false,
     }),
     [locale, resolvedTheme, t]

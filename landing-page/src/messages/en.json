@@ -318,6 +318,11 @@
       "primary": "Primary",
       "compact": "Compact",
       "icon-only": "Icon only"
+    },
+    "modalStyle": "Share dialog",
+    "modalStyles": {
+      "default": "Default",
+      "preview": "With preview"
     }
   },
   "Error": {

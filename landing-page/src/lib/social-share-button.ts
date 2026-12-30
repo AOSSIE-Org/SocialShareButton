@@ -1,6 +1,6 @@
 /** React bindings for the SocialShareButton library. Import only from Client Components. */
 import { useEffect, useRef, useState } from "react";
-import type { ButtonStyle, PlatformId } from "./platforms";
+import type { ButtonStyle, ModalStyle, PlatformId } from "./platforms";
 
 /** Subset of the library's options used by this site (see repository README for all options). */
 export interface SocialShareButtonOptions {
@@ -14,6 +14,7 @@ export interface SocialShareButtonOptions {
   theme?: "dark" | "light";
   buttonText?: string;
   buttonStyle?: ButtonStyle;
+  modalStyle?: ModalStyle;
   buttonColor?: string;
   buttonHoverColor?: string;
   showButton?: boolean;
