@@ -9,6 +9,7 @@ import SocialShareButton, {
 import {
   CustomAdapter,
   GoogleAnalyticsAdapter,
+  GoogleTagManagerAdapter,
   MixpanelAdapter,
   PlausibleAdapter,
   PostHogAdapter,
@@ -32,6 +33,7 @@ const everyOption: Required<SocialShareButtonOptions> = {
   description: "Open source",
   hashtags: ["opensource"],
   via: "aossie_org",
+  message: { twitter: "For X", email: "For email" },
   platforms: [
     "whatsapp",
     "facebook",
@@ -62,6 +64,8 @@ const everyOption: Required<SocialShareButtonOptions> = {
   analyticsPlugins: [
     new GoogleAnalyticsAdapter(),
     new GoogleAnalyticsAdapter({ eventCategory: "share" }),
+    new GoogleTagManagerAdapter(),
+    new GoogleTagManagerAdapter({ dataLayerName: "myDataLayer" }),
     new MixpanelAdapter(),
     new SegmentAdapter(),
     new PlausibleAdapter(),
@@ -78,6 +82,8 @@ const share: Named = new SocialShareButton(everyOption);
 share.openModal();
 share.closeModal();
 share.updateOptions({ url: undefined, title: "New title" });
+share.updateOptions({ message: "Same text everywhere" });
+share.updateOptions({ message: undefined });
 share.share("whatsapp");
 share.copyLink();
 share.getShareURL("twitter").startsWith("https://");
@@ -100,6 +106,8 @@ document.body.addEventListener("social-share", (event) => console.log(event.deta
 new SocialShareButton({ theme: "drak" });
 // @ts-expect-error a misspelled platform
 new SocialShareButton({ platforms: ["whatsap"] });
+// @ts-expect-error a misspelled platform
+new SocialShareButton({ message: { whatsap: "Hello" } });
 // @ts-expect-error the dialog has no "top" position
 new SocialShareButton({ modalPosition: "top" });
 // @ts-expect-error a misspelled option
@@ -112,3 +120,5 @@ new SocialShareButton({ hashtags: "opensource" });
 new CustomAdapter();
 // @ts-expect-error the category goes in an object
 new GoogleAnalyticsAdapter("share");
+// @ts-expect-error the name goes in an object
+new GoogleTagManagerAdapter("myDataLayer");

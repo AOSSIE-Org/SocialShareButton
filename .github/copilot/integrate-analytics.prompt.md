@@ -2,8 +2,8 @@
 agent: agent
 description: >
   Connect SocialShareButton analytics events to any analytics provider:
-  Google Analytics 4, Mixpanel, Segment, Plausible, PostHog, or a custom
-  system. Use this skill whenever a developer asks how to track share
+  Google Analytics 4, Google Tag Manager, Mixpanel, Segment, Plausible, PostHog,
+  or a custom system. Use this skill whenever a developer asks how to track share
   interactions or wire up analytics.
 ---
 
@@ -53,6 +53,15 @@ forwards to whatever tool they choose.
 ---
 
 ## 3 — Three delivery paths (choose one or combine freely)
+
+> **Add options to the call that already creates the button.** The snippets in this guide show a
+> full `new SocialShareButton({ ... })` call only for context. A second call for the same container
+> returns the existing button and ignores the new options: the callback or adapter never runs, and
+> no error shows. In React and Preact, pass the options as props instead. The Qwik component has no
+> analytics props, so use Path A there.
+>
+> To add an adapter to a running button, call `button.updateOptions({ analyticsPlugins: [...] })`
+> with every adapter it should use. The new array replaces the old one.
 
 ### Path A — DOM CustomEvent (best for CDN / vanilla / any framework)
 
@@ -133,6 +142,29 @@ Custom event category (optional):
 
 ```js
 new GoogleAnalyticsAdapter({ eventCategory: "engagement" });
+```
+
+### Google Tag Manager
+
+Prerequisite: `window.dataLayer` initialized by the GTM snippet (or a custom `dataLayerName`).
+
+```js
+const { GoogleTagManagerAdapter } = window.SocialShareAnalytics;
+
+new SocialShareButton({
+  container: "#share-button",
+  analyticsPlugins: [new GoogleTagManagerAdapter()],
+});
+
+// Calls: dataLayer.push({ event: payload.eventName, social_share: { platform, url, ... } })
+```
+
+In GTM, add a Custom Event trigger for an event such as `social_share_click`, and read the values with Data Layer Variables such as `social_share.platform` and `social_share.url`.
+
+Custom data layer global (optional):
+
+```js
+new GoogleTagManagerAdapter({ dataLayerName: "myDataLayer" });
 ```
 
 ### Mixpanel

@@ -71,7 +71,7 @@
     },
     "analytics": {
       "title": "Privacy-first analytics",
-      "description": "The library never sends data anywhere. It emits share events you can forward to Google Analytics, Mixpanel, Segment, Plausible or PostHog."
+      "description": "The library never sends data anywhere. It emits share events you can forward to Google Analytics, Google Tag Manager, Mixpanel, Segment, Plausible or PostHog."
     }
   },
   "Install": {

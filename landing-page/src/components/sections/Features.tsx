@@ -17,7 +17,7 @@ const platformColors: Record<PlatformId, string> = {
   discord: "#5865F2",
 };
 
-const adapters = ["Google Analytics 4", "Mixpanel", "Segment", "Plausible", "PostHog"];
+const adapters = ["Google Analytics 4", "Google Tag Manager", "Mixpanel", "Segment", "Plausible", "PostHog"];
 
 function Cell({ title, description, children, className = "" }: {
   title: string;

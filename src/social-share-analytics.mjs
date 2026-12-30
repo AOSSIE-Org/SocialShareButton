@@ -10,6 +10,7 @@ export default adapters;
 export const {
   SocialShareAnalyticsPlugin,
   GoogleAnalyticsAdapter,
+  GoogleTagManagerAdapter,
   MixpanelAdapter,
   SegmentAdapter,
   PlausibleAdapter,

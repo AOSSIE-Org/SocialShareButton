@@ -104,14 +104,13 @@ describe("getShareURL", () => {
 
     it("sends the title, description, hashtags and link in one message", () => {
       const message = messageFor({ description: "50% off & more", hashtags: ["oss", "gsoc"] });
-      expect(message).toContain("Hello & welcome\n\n50% off & more\n\n#oss #gsoc\n");
-      expect(message).toMatch(/ https:\/\/example\.org\/page\?a=1&b=2$/);
+      expect(message).toBe(
+        "Hello & welcome\n\n50% off & more\n\n#oss #gsoc\n\nhttps://example.org/page?a=1&b=2"
+      );
     });
 
     it("leaves no gap when there is no description or hashtag", () => {
-      const message = messageFor();
-      expect(message).toContain("Hello & welcome\n\n");
-      expect(message).not.toMatch(/undefined|#|\n{3}/);
+      expect(messageFor()).toBe("Hello & welcome\n\nhttps://example.org/page?a=1&b=2");
     });
 
     it("property: any title, description and link arrive unchanged", () => {
@@ -122,10 +121,105 @@ describe("getShareURL", () => {
           fc.string({ unit: "binary" }),
           (url, title, description) => {
             const message = messageFor({ url, title, description });
-            expect(message).toContain(description ? `${title}\n\n${description}` : title);
-            expect(message.endsWith(` ${url}`)).toBe(true); // the space keeps the link clickable
+            // The line break before the link keeps it clickable
+            expect(message).toBe([title, description, url].filter(Boolean).join("\n\n"));
           }
         ),
+        { numRuns: 60 }
+      );
+    });
+  });
+
+  describe("share text", () => {
+    // Where each platform's share link carries the text. LinkedIn and Discord take none.
+    const TEXT_PARAMS = {
+      whatsapp: "text",
+      facebook: "quote",
+      twitter: "text",
+      telegram: "text",
+      reddit: "title",
+      email: "body",
+      pinterest: "description",
+    };
+    const LINK = "https://example.org/page?a=1&b=2";
+    const withLink = (platform, text) =>
+      ["whatsapp", "email"].includes(platform) ? `${text}\n\n${LINK}` : text;
+    const textOf = (btn, platform) =>
+      new URL(btn.getShareURL(platform)).searchParams.get(TEXT_PARAMS[platform]);
+
+    it("contains only the title, description, hashtags and link", () => {
+      const btn = create({ description: "About it", hashtags: ["oss", "gsoc"] });
+      const texts = Object.keys(TEXT_PARAMS).map((platform) => [platform, textOf(btn, platform)]);
+      expect(Object.fromEntries(texts)).toEqual({
+        whatsapp: `Hello & welcome\n\nAbout it\n\n#oss #gsoc\n\n${LINK}`,
+        facebook: "Hello & welcome\n\nAbout it\n\n#oss #gsoc",
+        twitter: "Hello & welcome\n\nAbout it\n#oss #gsoc",
+        telegram: "Hello & welcome\n\nAbout it\n\n#oss #gsoc",
+        reddit: "Hello & welcome - About it",
+        email: `Hello & welcome\n\nAbout it\n\n${LINK}`,
+        pinterest: "Hello & welcome - About it",
+      });
+    });
+
+    it.each(Object.keys(TEXT_PARAMS))("a message string replaces the text on %s", (platform) => {
+      const btn = create({
+        message: "Read this & reply",
+        description: "About it",
+        hashtags: ["oss"],
+      });
+      expect(textOf(btn, platform)).toBe(withLink(platform, "Read this & reply"));
+    });
+
+    it("a message object replaces the text only on the platforms it names", () => {
+      const btn = create({ message: { twitter: "For X", email: "For email" } });
+      expect(textOf(btn, "twitter")).toBe("For X");
+      expect(textOf(btn, "email")).toBe(`For email\n\n${LINK}`);
+      expect(textOf(btn, "telegram")).toBe("Hello & welcome");
+    });
+
+    it("keeps the link, the email subject and via when there is a message", () => {
+      const btn = create({ message: "Mine", via: "aossie_org" });
+      const params = (platform) => new URL(btn.getShareURL(platform)).searchParams;
+      expect(params("email").get("subject")).toBe("Hello & welcome");
+      expect(params("twitter").get("url")).toBe(LINK);
+      expect(params("twitter").get("via")).toBe("aossie_org");
+    });
+
+    it("a message does not change the platforms that take only a link", () => {
+      const plain = create();
+      const urls = ["linkedin", "discord"].map((platform) => plain.getShareURL(platform));
+      plain.updateOptions({ message: "Mine" });
+      expect(["linkedin", "discord"].map((platform) => plain.getShareURL(platform))).toEqual(urls);
+    });
+
+    it.each([[undefined], [null], [""], [{}], [{ twitter: "" }], [42]])(
+      "uses the default text when message is %j",
+      (message) => {
+        const btn = create({ message });
+        expect(textOf(btn, "twitter")).toBe("Hello & welcome");
+        btn.updateOptions({ message });
+        expect(textOf(btn, "twitter")).toBe("Hello & welcome");
+      }
+    );
+
+    it("updateOptions changes the message of an existing button", () => {
+      const btn = create({ message: "Before" });
+      btn.updateOptions({ message: "After" });
+      expect(textOf(btn, "whatsapp")).toBe(`After\n\n${LINK}`);
+    });
+
+    it("property: a message arrives unchanged and cannot add query parameters", () => {
+      const btn = create();
+      fc.assert(
+        fc.property(fc.string({ unit: "binary", minLength: 1 }), (message) => {
+          btn.updateOptions({ message });
+          for (const platform of Object.keys(TEXT_PARAMS)) {
+            expect(textOf(btn, platform)).toBe(withLink(platform, message));
+            expect([...new URL(btn.getShareURL(platform)).searchParams]).toHaveLength(
+              platform === "whatsapp" ? 1 : 2
+            );
+          }
+        }),
         { numRuns: 60 }
       );
     });
@@ -654,6 +748,7 @@ describe("auto-init from data attributes", () => {
     el.setAttribute("data-url", "https://auto.example.org");
     el.setAttribute("data-platforms", "whatsapp, reddit");
     el.setAttribute("data-hashtags", "a, b");
+    el.setAttribute("data-message", "Worth reading");
     el.setAttribute("data-show-button", "true");
     document.body.appendChild(el);
 
@@ -664,6 +759,7 @@ describe("auto-init from data attributes", () => {
       url: "https://auto.example.org",
       platforms: ["whatsapp", "reddit"],
       hashtags: ["a", "b"],
+      message: "Worth reading",
       showButton: true,
     });
   });
@@ -744,7 +840,7 @@ describe("edge cases", () => {
     const btn = create({ title: "", description: "Just a description" });
     btn.options.title = "";
     expect(new URL(btn.getShareURL("pinterest")).searchParams.get("description")).toBe(
-      " - Just a description"
+      "Just a description"
     );
   });
 

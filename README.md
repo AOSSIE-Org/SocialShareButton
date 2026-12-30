@@ -548,14 +548,15 @@ new SocialShareButton({
 
 ### What gets shared
 
-| Option        | Type   | Default                  | Description                           |
-| ------------- | ------ | ------------------------ | ------------------------------------- |
-| `url`         | string | The current page's URL   | Link to share                         |
-| `title`       | string | The current page's title | Headline                              |
-| `description` | string | `""`                     | Text after the headline               |
-| `hashtags`    | array  | `[]`                     | Hashtags without the `#`              |
-| `via`         | string | `""`                     | Your X username, without the `@`      |
-| `platforms`   | array  | All but email and QR     | Which platforms to show, in any order |
+| Option        | Type             | Default                  | Description                                       |
+| ------------- | ---------------- | ------------------------ | ------------------------------------------------- |
+| `url`         | string           | The current page's URL   | Link to share                                     |
+| `title`       | string           | The current page's title | Headline                                          |
+| `description` | string           | `""`                     | Text after the headline                           |
+| `hashtags`    | array            | `[]`                     | Hashtags without the `#`                          |
+| `via`         | string           | `""`                     | Your X username, without the `@`                  |
+| `message`     | string or object | `""`                     | [Your own share text](#write-your-own-share-text) |
+| `platforms`   | array            | All but email and QR     | Which platforms to show, in any order             |
 
 Platforms are `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit`, `pinterest`, `discord`, `email` and `qrcode`. The last one needs the [QR code extension](#qr-code).
 
@@ -563,23 +564,46 @@ Platforms are `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit
 <summary><b>What each platform receives</b></summary>
 <br>
 
-| Platform  | What is sent                                                                     |
-| --------- | -------------------------------------------------------------------------------- |
-| WhatsApp  | Title, description, hashtags and link, plus a short built-in message             |
-| Facebook  | Link, with the title, description and hashtags as a quote Facebook may not show  |
-| X         | Title, description, hashtags, link and `via`                                     |
-| LinkedIn  | Link only. LinkedIn builds the preview from your page's Open Graph tags          |
-| Telegram  | Title, description, hashtags and link, plus a short built-in message             |
-| Reddit    | Link, with the title and description as the post title                           |
-| Pinterest | Link, with the title and description as the pin's description                    |
-| Discord   | Nothing. The link is copied, and Discord opens so your visitor can paste it      |
-| Email     | Title as the subject. Title, description and link, plus a short built-in message |
+| Platform  | What is sent                                                                    |
+| --------- | ------------------------------------------------------------------------------- |
+| WhatsApp  | Title, description, hashtags and link                                           |
+| Facebook  | Link, with the title, description and hashtags as a quote Facebook may not show |
+| X         | Title, description, hashtags, link and `via`                                    |
+| LinkedIn  | Link only. LinkedIn builds the preview from your page's Open Graph tags         |
+| Telegram  | Title, description, hashtags and link                                           |
+| Reddit    | Link, with the title and description as the post title                          |
+| Pinterest | Link, with the title and description as the pin's description                   |
+| Discord   | Nothing. The link is copied, and Discord opens so your visitor can paste it     |
+| Email     | Title as the subject. Title, description and link                               |
 
 Facebook builds the link preview from your page's [Open Graph tags](https://developers.facebook.com/documentation/sharing/webmasters), so set them to control what people see.
 
-The built-in messages are in English and can't be changed yet.
-
 </details>
+
+#### Write your own share text
+
+By default, a share contains your title, description and hashtags. Set `message` to replace them with your own words. The link is always added.
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  message: "I thought you might like this:",
+});
+```
+
+To write a different text for each platform, pass an object. Platforms you leave out keep the default text.
+
+```js
+new SocialShareButton({
+  container: "#share-button",
+  message: {
+    twitter: "We just launched! #opensource",
+    email: "Hi,\n\nI thought you might like this:",
+  },
+});
+```
+
+On Reddit, the message becomes the title of the post. LinkedIn and Discord take only the link, so `message` has no effect there.
 
 ### How it looks
 
@@ -703,6 +727,18 @@ new SocialShareButton({
 | `closeModal()`           | Closes it                                                                                                                                         |
 | `updateOptions(options)` | Changes options such as `url` and `title`. To change `theme`, `buttonStyle`, `modalStyle` or `platforms`, destroy the button and create a new one |
 | `destroy()`              | Removes the button, the dialog and their event listeners                                                                                          |
+| `share(platform)`        | Shares on one platform, such as `"whatsapp"`, without opening the dialog. For `"qrcode"`, open the dialog first: the code appears inside it       |
+| `copyLink()`             | Copies the link. The button needs a `container`                                                                                                   |
+| `getShareURL(platform)`  | Returns the address that `share()` opens, such as `https://wa.me/?text=…`. For Discord, this is its home page. For `"qrcode"`, it is `""`         |
+
+Call `share()` and `copyLink()` when the visitor clicks something. Otherwise, browsers may block the new window or the copy.
+
+Two more belong to the class, not to one button:
+
+| Member                                  | What it does                                                                                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SocialShareButton.instances`           | A `Set` of every button on the page, including those made with `data-social-share`                                                                                                         |
+| `SocialShareButton.updateCurrentPage()` | Updates the `url` and `title` of every button to the current page, except those you set yourself. This happens by itself when the route changes. Call it if the page's title changes later |
 
 #### Use your own button
 
@@ -710,6 +746,11 @@ new SocialShareButton({
 const share = new SocialShareButton({ container: "#share-button", showButton: false });
 
 document.querySelector("#my-button").addEventListener("click", () => share.openModal());
+
+// Or skip the dialog and share on one platform
+document
+  .querySelector("#my-whatsapp-button")
+  .addEventListener("click", () => share.share("whatsapp"));
 ```
 
 ## QR code
@@ -732,7 +773,7 @@ The extension loads [`qrcode-generator`](https://www.npmjs.com/package/qrcode-ge
 
 ## Analytics
 
-The library sends nothing anywhere. It tells your page what happened, and you decide what to do with it. Adapters are included for Google Analytics 4, Mixpanel, Segment, Plausible and PostHog, and use the analytics script already on your page:
+The library sends nothing anywhere. It tells your page what happened, and you decide what to do with it. Adapters are included for Google Analytics 4, Google Tag Manager, Mixpanel, Segment, Plausible and PostHog, and use the analytics script already on your page:
 
 ```js
 import SocialShareButton from "@aossie-org/social-share-button";
@@ -743,6 +784,8 @@ new SocialShareButton({
   analyticsPlugins: [new PlausibleAdapter()],
 });
 ```
+
+In Google Tag Manager, trigger on an event such as `social_share_click`, and read the values with Data Layer Variables such as `social_share.platform`.
 
 For anything else, listen for the event:
 

@@ -54,6 +54,7 @@ Then render `<ShareButton share={{ url, title, platforms }} />`. Without `share`
 | `description` | string | `""` | |
 | `hashtags` | string[] | `[]` | |
 | `via` | string | `""` | X/Twitter handle without `@`. |
+| `message` | string \| object | `""` | Replaces the default share text (title, description and hashtags). A string applies to every platform; an object such as `{ twitter: "...", email: "..." }` sets it per platform. The link is always added. No effect on LinkedIn and Discord, which take only the link. |
 | `platforms` | string[] | all | `whatsapp`, `facebook`, `twitter`, `linkedin`, `telegram`, `reddit`, `email`, `pinterest`, `discord`, `qrcode` (requires `social-share-button-qr.js` extension) |
 | `buttonText` | string | `"Share"` | |
 | `labels` | object | English | Translated UI text: `share`, `close`, `copy`, `copied`, `copyFailed`, `urlLabel`, `linkTitle`, `qrcode`, `qrScanTitle`, `qrDownload`. Missing keys keep the English defaults. |
@@ -67,11 +68,13 @@ Then render `<ShareButton share={{ url, title, platforms }} />`. Without `share`
 | `onShare` / `onCopy` | function | `null` | `(platform, url)` / `(url)` |
 | `analytics`, `onAnalytics`, `analyticsPlugins` | | | Privacy-first events; the library never sends data itself. |
 
-Instance methods: `openModal()`, `closeModal()`, `updateOptions(options)`, `destroy()`.
+Instance methods: `openModal()`, `closeModal()`, `updateOptions(options)`, `destroy()`, `share(platform)` (no dialog), `copyLink()` (needs a `container`), `getShareURL(platform)`. Call `share()` and `copyLink()` from a click.
+
+Static members: `SocialShareButton.instances` (a `Set` of all buttons) and `SocialShareButton.updateCurrentPage()` (runs by itself on route changes; call it if `document.title` changes later).
 
 ## Analytics
 
-Events are emitted three ways: a bubbling `social-share` DOM `CustomEvent`, the `onAnalytics(payload)` callback, and `analyticsPlugins` adapters (Google Analytics 4, Mixpanel, Segment, Plausible, PostHog, custom) from `src/social-share-analytics.js`.
+Events are emitted three ways: a bubbling `social-share` DOM `CustomEvent`, the `onAnalytics(payload)` callback, and `analyticsPlugins` adapters (Google Analytics 4, Google Tag Manager, Mixpanel, Segment, Plausible, PostHog, custom) from `src/social-share-analytics.js`.
 
 ---
 

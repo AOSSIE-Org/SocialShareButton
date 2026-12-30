@@ -29,10 +29,11 @@ Last checked on 2026-12-30. The latest release is v1.2.0.
 - The MIT license. npm versions up to 1.2.0 are GPL-3.0.
 - The preview dialog, `modalStyle: "preview"`
 - TypeScript types for the library, the React and Preact components, and the adapters
+- The Google Tag Manager adapter
+- The `message` option, and default share text without promotional wording. Shares from 1.2.0 and earlier still include it.
 
 **Known gaps**
 
-- WhatsApp, Telegram and email shares include a built-in promotional message that site owners can't change.
 - The React and Preact components are JSX source, so they fail in bundlers that don't compile JSX inside `node_modules`.
 - There is no Vue component.
 - The default dialog lacks a dialog role and focus handling. The preview dialog has both.
@@ -45,10 +46,10 @@ Last checked on 2026-12-30. The latest release is v1.2.0.
 
 **Goal:** anyone can use the library, and it shares only what the site owner wants to say.
 
-- [ ] Remove the promotional text from the default messages
-- [ ] Add a `message` option to set the text, for all platforms or for each one
+- [x] Remove the promotional text from the default messages
+- [x] Add a `message` option to set the text, for all platforms or for each one
 - [ ] Link to jsDelivr's minified files in the README, the website and the integration prompt. For the current code, this cuts JS and CSS from about 22 KB to 14 KB gzipped.
-- [ ] Add a Google Tag Manager adapter ([#270](https://github.com/AOSSIE-Org/SocialShareButton/issues/270))
+- [x] Add a Google Tag Manager adapter ([#270](https://github.com/AOSSIE-Org/SocialShareButton/issues/270))
 - [ ] Publish to npm under MIT
 
 **Done when:** npm shows the MIT license, and a share contains no text that the site owner didn't choose.
