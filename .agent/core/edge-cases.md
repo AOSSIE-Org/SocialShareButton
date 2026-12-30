@@ -47,8 +47,7 @@ Behavior that has surprised contributors or that is easy to break. Check the rel
 
 Check whether these are fixed before you build on the affected code:
 
-| Issue                                                              | Effect                                                                                       |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [#234](https://github.com/AOSSIE-Org/SocialShareButton/issues/234) | `import SocialShareButton from "@aossie-org/social-share-button"` fails: nothing is exported |
-| [#266](https://github.com/AOSSIE-Org/SocialShareButton/issues/266) | The wrappers always pass a URL, so they keep sharing the first page after navigation         |
-| [#161](https://github.com/AOSSIE-Org/SocialShareButton/issues/161) | Discord reports success even if copying the link failed                                      |
+| Issue                                                              | Effect                                                                               |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| [#266](https://github.com/AOSSIE-Org/SocialShareButton/issues/266) | The wrappers always pass a URL, so they keep sharing the first page after navigation |
+| [#161](https://github.com/AOSSIE-Org/SocialShareButton/issues/161) | Discord reports success even if copying the link failed                              |

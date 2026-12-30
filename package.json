@@ -15,6 +15,7 @@
       "require": "./src/social-share-analytics.js",
       "default": "./src/social-share-analytics.mjs"
     },
+    "./qr": "./src/social-share-button-qr.js",
     "./react": "./src/social-share-button-react.jsx",
     "./preact": "./src/social-share-button-preact.jsx",
     "./qwik": "./src/social-share-button-qwik.tsx",

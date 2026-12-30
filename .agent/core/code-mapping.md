@@ -40,7 +40,7 @@ The wrappers do not support every option today. React has no `showButton`. Qwik 
 
 ## Adding a file to `src/`
 
-- Add it to `files` in `package.json`, or npm will not ship it.
+- Add it to `files` in `package.json`, or npm will not ship it. If users import it, add it to `exports` too.
 - Add it to `coverage.include` in `vitest.config.js`, or the 90% gate will not measure it.
 - If the website needs it, add it to `landing-page/scripts/sync-library.mjs`, which copies only the core JS and CSS.
 

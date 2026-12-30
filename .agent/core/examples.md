@@ -2,18 +2,20 @@
 
 Patterns to follow in `src/` and `tests/`. The [README](../../README.md#-quick-start-guide) has full integration examples for each framework.
 
-## Load the library through its side effect
+## Load the library
 
-The core sets `window.SocialShareButton` and exports nothing.
+With npm, import the class. With a `<script>` tag, use the global. Loading the core sets `window.SocialShareButton` in both cases.
 
 ```javascript
-// Good
-import "@aossie-org/social-share-button";
-const button = new window.SocialShareButton({ container: "#share-button" });
-
-// Bad: there is no default export, so this fails
+// npm
 import SocialShareButton from "@aossie-org/social-share-button";
+const button = new SocialShareButton({ container: "#share-button" });
+
+// <script> tag
+const button = new window.SocialShareButton({ container: "#share-button" });
 ```
+
+The wrappers and the QR extension read the global, so load the core before them.
 
 ## Destroy what you mount
 
