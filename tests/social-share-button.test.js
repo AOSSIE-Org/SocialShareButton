@@ -478,6 +478,19 @@ describe("updateOptions and SPA routing", () => {
     expect(btn.options.title).toBe("Hello & welcome");
   });
 
+  it("clears url and title instead of throwing when they are updated to undefined without a DOM", () => {
+    const btn = new SocialShareButton({ url: "https://example.org", title: "Title" });
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    try {
+      btn.updateOptions({ url: undefined, title: undefined });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(btn.options.url).toBe("");
+    expect(btn.options.title).toBe("");
+  });
+
   it("does not change the options object passed to updateOptions", () => {
     const options = { url: undefined, title: undefined };
     create().updateOptions(options);

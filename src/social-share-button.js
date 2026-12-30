@@ -664,11 +664,15 @@ class SocialShareButton {
       // An explicit `undefined` means "not set", as in the constructor: share the current page again
       if ("url" in options) {
         this._dynamicUrl = !options.url;
-        if (options.url === undefined) options.url = window.location.href;
+        if (options.url === undefined) {
+          options.url = typeof window !== "undefined" ? window.location.href : "";
+        }
       }
       if ("title" in options) {
         this._dynamicTitle = !options.title;
-        if (options.title === undefined) options.title = document.title;
+        if (options.title === undefined) {
+          options.title = typeof document !== "undefined" ? document.title : "";
+        }
       }
     }
 
