@@ -22,7 +22,8 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            // workflow_run lists no pull requests for forks, so find the PR by its head branch
+            // workflow_run lists no pull requests for forks, so take the number from the run title.
+            // A PR can change that title: accept only a PR that comes from the same head branch.
             const run = context.payload.workflow_run;
             const owner = run.head_repository?.owner?.login;
             const { data: prs } = owner
@@ -33,7 +34,8 @@ jobs:
                   head: `${owner}:${run.head_branch}`
                 })
               : { data: [] };
-            const pr = prs.find(pr => pr.head.sha === run.head_sha) || prs[0];
+            const number = Number(run.display_title.split(' ')[1]);
+            const pr = prs.find(pr => pr.number === number);
 
             if (!pr) {
               core.notice('No open PR found for this run. Nothing to label.');
@@ -449,7 +451,7 @@ jobs:
 
       # STEP 5: Review status
       - name: Add needs review label
-        if: steps.pr-details.outputs.number != '' && github.event.workflow_run.display_title != 'PR edited'
+        if: steps.pr-details.outputs.number != '' && !endsWith(github.event.workflow_run.display_title, ' edited')
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         env:
           PR_NUMBER: ${{ steps.pr-details.outputs.number }}

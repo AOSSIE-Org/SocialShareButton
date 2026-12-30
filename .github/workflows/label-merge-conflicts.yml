@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   label-conflicts:
-    if: ${{ github.event_name == 'push' || github.event.workflow_run.display_title != 'PR edited' }}
+    if: ${{ github.event_name == 'push' || !endsWith(github.event.workflow_run.display_title, ' edited') }}
     runs-on: ubuntu-latest
     steps:
       - name: Label PRs with merge conflicts

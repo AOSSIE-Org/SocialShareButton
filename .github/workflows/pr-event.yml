@@ -4,7 +4,8 @@ name: PR Event
 # workflow through workflow_run. They cannot listen to PRs directly: GitHub blocks
 # pull_request_target in public repositories, and pull_request has no write access
 # for PRs from forks. This workflow needs no access at all.
-run-name: PR ${{ github.event.action }}
+# The label workflows read the PR number and the action from this title
+run-name: PR ${{ github.event.number }} ${{ github.event.action }}
 
 on:
   pull_request:

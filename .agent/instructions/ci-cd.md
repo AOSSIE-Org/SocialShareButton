@@ -12,7 +12,7 @@ All workflows are in [.github/workflows/](../../.github/workflows/).
 | `seo-audit.yml`                | Broken links, Lighthouse scores, canonical tag, single `<h1>`, JSON-LD | In `landing-page/`: `npm run build && npx serve -s out`                                |
 | `dependency-review-action.yml` | License and known vulnerabilities of new dependencies                  | Compare the package's license with the list in the workflow                            |
 
-`sync-pr-labels.yml` and `label-merge-conflicts.yml` only add labels and comments. They start after `pr-event.yml` completes and always run the version on `main`, so a PR that changes them shows no effect until it is merged.
+`sync-pr-labels.yml` and `label-merge-conflicts.yml` only add labels and comments. For a PR, they start after `pr-event.yml` completes and run the version on `main`, so changes to them take effect only after the merge. `label-merge-conflicts.yml` also runs on every push, with the version of the pushed commit.
 
 ## Other automation
 
