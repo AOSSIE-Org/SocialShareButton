@@ -1434,3 +1434,36 @@ describe("preview modal", () => {
     expect(cardImage().src).toBe("https://example.org/a.png");
   });
 });
+
+describe.each([false, true])("defensive handling (debug=%s)", (debug) => {
+  it("leaves a malformed container inert and warns only in debug mode", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const button = create({ container: "[", debug });
+    expect(button.modal).toBeNull();
+    expect(SocialShareButton.instances.has(button)).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(debug ? 1 : 0);
+    if (debug) {
+      expect(warn).toHaveBeenCalledWith(
+        expect.any(String),
+        "Invalid selector",
+        expect.objectContaining({ name: "SyntaxError" })
+      );
+    }
+  });
+
+  it("preserves copy failure feedback and logs the original error only in debug mode", () => {
+    const button = create({ debug });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = new Error("Copy denied");
+    document.execCommand = vi.fn(() => {
+      throw error;
+    });
+    const copy = document.createElement("button");
+    button.fallbackCopy(document.createElement("input"), copy);
+    expect(copy.textContent).toBe("Failed");
+    expect(warn).toHaveBeenCalledTimes(debug ? 1 : 0);
+    if (debug) expect(warn).toHaveBeenCalledWith(expect.any(String), "Fallback copy failed", error);
+    vi.advanceTimersByTime(2000);
+    expect(copy.textContent).toBe("Copy");
+  });
+});

@@ -37,7 +37,14 @@ const PREVIEW_LABELS = { copy: "Copy link" };
 class SocialShareButton {
   constructor(options = {}) {
     // Resolve container element early to prevent duplicate instances
-    const containerEl = SocialShareButton._resolveContainer(options.container);
+    let containerEl = null;
+    let selectorError;
+    try {
+      containerEl = SocialShareButton._resolveContainer(options.container);
+    } catch (error) {
+      if (error?.name !== "SyntaxError") throw error;
+      selectorError = error;
+    }
 
     if (containerEl && containerEl._socialShareButtonInstance) {
       return containerEl._socialShareButtonInstance;
@@ -112,6 +119,7 @@ class SocialShareButton {
     // If a container was specified but could not be resolved (e.g. SSR or missing DOM node),
     // abort registration and initialization to prevent orphan instances and DOM errors.
     if (this.options.container && !this._containerEl) {
+      if (selectorError) this._debugWarn("Invalid selector", selectorError);
       return;
     }
 
@@ -739,7 +747,8 @@ class SocialShareButton {
         copyBtn.classList.remove("copied");
         this.feedbackTimeout = null;
       }, 2000);
-    } catch (_err) {
+    } catch (error) {
+      this._debugWarn("Fallback copy failed", error);
       copyBtn.textContent = this.options.labels.copyFailed;
 
       // Clear any existing feedback timeout

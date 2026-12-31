@@ -805,7 +805,7 @@ document.addEventListener("social-share", (event) => {
 | `onAnalytics`      | function | `null`  | Called with every event: `(payload) => {}`    |
 | `analyticsPlugins` | array    | `[]`    | Adapters, each with a `track(payload)` method |
 | `componentId`      | string   | `null`  | Name that tells several buttons apart         |
-| `debug`            | boolean  | `false` | Logs every event to the browser console       |
+| `debug`            | boolean  | `false` | Logs events and warnings to the console       |
 
 | Event                      | When                           |
 | -------------------------- | ------------------------------ |
