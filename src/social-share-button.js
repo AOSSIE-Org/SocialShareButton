@@ -521,7 +521,7 @@ class SocialShareButton {
   _keepFocusInPreview(e) {
     if (!this.previewCard) return;
     // Every open modal hears the key, but only the one on top of the others may move the focus
-    const openModals = document.querySelectorAll(".social-share-modal-overlay.active");
+    const openModals = document.querySelectorAll('.social-share-modal-overlay[data-open="true"]');
     if (openModals[openModals.length - 1] !== this.modal) return;
     const dialog = this.modal.querySelector(".social-share-modal-content");
     const focusable = [...dialog.querySelectorAll("button:not([disabled]), input")].filter(
@@ -546,6 +546,7 @@ class SocialShareButton {
 
     this.isModalOpen = true;
     this.modal.style.display = "flex";
+    this.modal.dataset.open = "true";
     if (this.previewCard) {
       this._updatePreviewFade(); // Needs layout, so only now that the modal is displayed
       if (!this.modal.contains(document.activeElement)) {
@@ -593,6 +594,7 @@ class SocialShareButton {
     if (!this.modal) return; // Safety check
 
     this.modal.classList.remove("active");
+    delete this.modal.dataset.open;
     if (this.returnFocusTo) {
       this.returnFocusTo.focus({ preventScroll: true });
       this.returnFocusTo = null;
