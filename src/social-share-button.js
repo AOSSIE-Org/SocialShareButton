@@ -717,7 +717,10 @@ class SocialShareButton {
     try {
       input.select();
       input.setSelectionRange(0, 99999); // For mobile devices
-      document.execCommand("copy");
+      const copied = document.execCommand("copy");
+      if (!copied) {
+        throw new Error("Copy command returned false");
+      }
 
       copyBtn.textContent = this.options.labels.copied;
       copyBtn.classList.add("copied");
@@ -741,6 +744,7 @@ class SocialShareButton {
       }, 2000);
     } catch (_err) {
       copyBtn.textContent = this.options.labels.copyFailed;
+      copyBtn.classList.remove("copied");
 
       // Clear any existing feedback timeout
       if (this.feedbackTimeout) {

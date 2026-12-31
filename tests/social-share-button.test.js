@@ -499,6 +499,26 @@ describe("copyLink", () => {
     vi.advanceTimersByTime(2000);
     expect(copyBtn.textContent).toBe("Copy");
   });
+
+  it("shows Failed and does not fire copy callbacks when execCommand returns false", () => {
+    vi.stubGlobal("navigator", {});
+    document.execCommand = vi.fn(() => false);
+    const onCopy = vi.fn();
+    const onAnalytics = vi.fn();
+    const btn = create({ onCopy, onAnalytics });
+    const copyBtn = btn.modal.querySelector(".social-share-copy-btn");
+    copyBtn.classList.add("copied");
+
+    btn.copyLink();
+
+    expect(document.execCommand).toHaveBeenCalledWith("copy");
+    expect(copyBtn.textContent).toBe("Failed");
+    expect(copyBtn.classList.contains("copied")).toBe(false);
+    expect(onCopy).not.toHaveBeenCalled();
+    expect(onAnalytics).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(2000);
+    expect(copyBtn.textContent).toBe("Copy");
+  });
 });
 
 describe("analytics", () => {
