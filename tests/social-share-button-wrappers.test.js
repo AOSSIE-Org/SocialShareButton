@@ -193,6 +193,13 @@ describe.each([
     await render();
     expect(host.querySelector(".social-share-btn")).toBeNull();
   });
+
+  it("hides the default trigger button when showButton is false", async () => {
+    await render({ showButton: false });
+    expect(instance().options.showButton).toBe(false);
+    expect(host.querySelector(".social-share-btn")).toBeNull();
+    expect(document.querySelector(".social-share-modal-overlay")).not.toBeNull();
+  });
 });
 
 describe("Preact wrapper, library loaded after mount", () => {
