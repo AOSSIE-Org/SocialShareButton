@@ -1328,6 +1328,14 @@ describe("preview modal", () => {
       expect(document.activeElement).toBe(btn.button);
     });
 
+    it("traps focus immediately after openModal before the active animation timer fires", () => {
+      const btn = createPreview({ platforms: ["whatsapp"] });
+      btn.openModal();
+
+      expect(press("Tab").defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(query(".social-share-modal-close"));
+    });
+
     it("stays inside the dialog while tabbing, skipping the copied content", () => {
       const answer = document.createElement("div");
       answer.innerHTML = "<button>Inside the copy</button>";
