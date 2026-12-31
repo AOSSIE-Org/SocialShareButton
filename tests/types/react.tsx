@@ -26,5 +26,4 @@ export const Valid = () => (
 export const WrongStyle = () => <SocialShareButton buttonStyle="primry" />;
 // @ts-expect-error the component creates its own container
 export const WithContainer = () => <SocialShareButton container="#share-button" />;
-// @ts-expect-error the React component always shows its button
 export const WithoutButton = () => <SocialShareButton showButton={false} />;
