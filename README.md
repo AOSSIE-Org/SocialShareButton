@@ -731,6 +731,8 @@ new SocialShareButton({
 | `copyLink()`             | Copies the link. The button needs a `container`                                                                                                   |
 | `getShareURL(platform)`  | Returns the address that `share()` opens, such as `https://wa.me/?text=…`. For Discord, this is its home page. For `"qrcode"`, it is `""`         |
 
+The React and Preact wrappers recreate the button when the `platforms` list changes, including its order. This closes an open popup. Passing the same platforms in the same order keeps the popup open.
+
 Call `share()` and `copyLink()` when the visitor clicks something. Otherwise, browsers may block the new window or the copy.
 
 Two more belong to the class, not to one button:

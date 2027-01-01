@@ -81,6 +81,10 @@ export default function SocialShareButton({
     debug,
   };
 
+  // The core builds platform buttons only at initialization. Compare ordered
+  // values so equivalent arrays keep the existing instance and open popup.
+  const platformsDep = JSON.stringify(platforms);
+
   /**
    * Initialization Effect
    *
@@ -136,7 +140,7 @@ export default function SocialShareButton({
         shareButtonRef.current = null;
       }
     };
-  }, []);
+  }, [platformsDep]);
 
   /**
    * Update Effect
@@ -148,7 +152,6 @@ export default function SocialShareButton({
   // Stringify array dependencies to prevent unnecessary re-runs when
   // parent components pass fresh array literals on every render.
   const hashtagsDep = JSON.stringify(hashtags);
-  const platformsDep = JSON.stringify(platforms);
 
   useEffect(() => {
     if (shareButtonRef.current) {
