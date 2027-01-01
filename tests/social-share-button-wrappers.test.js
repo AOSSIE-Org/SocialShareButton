@@ -75,6 +75,37 @@ describe.each([
     vi.useRealTimers();
   });
 
+  const renderedPlatforms = () =>
+    Array.from(
+      instance().modal.querySelectorAll("[data-platform]"),
+      (node) => node.dataset.platform
+    );
+
+  it("replaces the rendered platform list and cleans up the old modal", async () => {
+    await render({ platforms: ["email"] });
+    const old = instance();
+    const modal = old.modal;
+    old.openModal();
+    await render({ platforms: ["linkedin", "twitter"], ...FIXED });
+    expect(renderedPlatforms()).toEqual(["linkedin", "twitter"]);
+    expect(shared()).toEqual(FIXED);
+    expect(modal.isConnected).toBe(false);
+    expect(SocialShareButton.instances.has(old)).toBe(false);
+    expect(document.body.style.overflow).toBe("");
+    expect(host.querySelectorAll(".social-share-btn")).toHaveLength(1);
+  });
+
+  it("keeps the popup for equivalent arrays and respects platform order", async () => {
+    await render({ platforms: ["email", "linkedin"] });
+    const old = instance();
+    old.openModal();
+    await render({ platforms: ["email", "linkedin"], title: "New title" });
+    expect(instance()).toBe(old);
+    expect(instance().isModalOpen).toBe(true);
+    await render({ platforms: ["linkedin", "email"] });
+    expect(renderedPlatforms()).toEqual(["linkedin", "email"]);
+  });
+
   it("follows navigation when url and title are not set", async () => {
     await render();
     expect(shared()).toEqual(currentPage());

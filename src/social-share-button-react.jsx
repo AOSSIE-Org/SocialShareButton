@@ -55,6 +55,10 @@ export const SocialShareButton = ({
   const currentUrl = url || (typeof window !== "undefined" ? window.location.href : "");
   const currentTitle = title || (typeof document !== "undefined" ? document.title : "");
 
+  // The core builds platform buttons only at initialization. Compare ordered
+  // values so equivalent arrays keep the existing instance and open popup.
+  const platformsDep = JSON.stringify(platforms);
+
   /**
    * Initialization Effect
    *
@@ -100,7 +104,7 @@ export const SocialShareButton = ({
         shareButtonRef.current = null;
       }
     };
-  }, []);
+  }, [platformsDep]);
 
   /**
    * Update Effect
