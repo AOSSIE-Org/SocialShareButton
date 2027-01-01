@@ -731,6 +731,8 @@ new SocialShareButton({
 | `copyLink()`             | Copies the link. The button needs a `container`                                                                                                   |
 | `getShareURL(platform)`  | Returns the address that `share()` opens, such as `https://wa.me/?text=…`. For Discord, this is its home page. For `"qrcode"`, it is `""`         |
 
+If the page changes during a clipboard write, `onCopy` and the copy event report the original URL. If the write fails after navigation, the button skips the fallback so it cannot copy the new URL. A thrown `onCopy` error does not retry the copy.
+
 Call `share()` and `copyLink()` when the visitor clicks something. Otherwise, browsers may block the new window or the copy.
 
 Two more belong to the class, not to one button:
