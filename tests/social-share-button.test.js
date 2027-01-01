@@ -1434,3 +1434,72 @@ describe("preview modal", () => {
     expect(cardImage().src).toBe("https://example.org/a.png");
   });
 });
+
+describe("copy operation consistency", () => {
+  it("reports the original page after navigation without marking the new link copied", async () => {
+    let finish;
+    const writeText = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    const onCopy = vi.fn();
+    const onAnalytics = vi.fn();
+    const btn = create({ url: "https://example.org/a", title: "A", onCopy, onAnalytics });
+    btn.copyLink();
+    btn.updateOptions({ url: "https://example.org/b", title: "B" });
+    finish();
+    await Promise.resolve();
+    expect(writeText).toHaveBeenCalledWith("https://example.org/a");
+    expect(onCopy).toHaveBeenCalledWith("https://example.org/a");
+    expect(onAnalytics).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventName: "social_share_copy",
+        url: "https://example.org/a",
+        title: "A",
+      })
+    );
+    expect(btn.modal.querySelector(".social-share-copy-btn").textContent).toBe("Copy");
+  });
+
+  it("never falls back to copying a different page", async () => {
+    vi.stubGlobal("navigator", {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+    document.execCommand = vi.fn(() => true);
+    const btn = create();
+    btn.copyLink();
+    btn.updateOptions({ url: "https://example.org/b" });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.execCommand).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    "isolates throwing callbacks with clipboard API available=%s",
+    async (modern) => {
+      vi.stubGlobal(
+        "navigator",
+        modern ? { clipboard: { writeText: vi.fn().mockResolvedValue() } } : {}
+      );
+      document.execCommand = vi.fn(() => true);
+      const onCopy = vi.fn(() => {
+        throw new Error("consumer error");
+      });
+      const onAnalytics = vi.fn();
+      const btn = create({ onCopy, onAnalytics });
+      btn.copyLink();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(document.execCommand).toHaveBeenCalledTimes(modern ? 0 : 1);
+      expect(onCopy).toHaveBeenCalledTimes(1);
+      expect(onAnalytics).toHaveBeenCalledTimes(1);
+      const copy = btn.modal.querySelector(".social-share-copy-btn");
+      expect(copy.textContent).toBe("Copied!");
+      vi.advanceTimersByTime(2000);
+      expect(copy.textContent).toBe("Copy");
+    }
+  );
+});

@@ -671,74 +671,56 @@ class SocialShareButton {
     const input = this.modal.querySelector(".social-share-link-input input");
     const copyBtn = this.modal.querySelector(".social-share-copy-btn");
 
-    // Check if clipboard API is available
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(this.options.url)
-        .then(() => {
-          // Guard against async callback after destroy
-          if (this.isDestroyed) return;
+    const { url, title, componentId } = this.options;
+    const page = { url, title, componentId };
+    const fallback = () => {
+      // Navigation may have replaced the input while the write was pending.
+      if (!this.isDestroyed && this.options.url === url && input.value === url) {
+        this.fallbackCopy(input, copyBtn);
+      }
+    };
 
-          copyBtn.textContent = this.options.labels.copied;
-          copyBtn.classList.add("copied");
-          this._emit("social_share_copy", "copy");
-
-          if (this.options.onCopy) {
-            this.options.onCopy(this.options.url);
-          }
-
-          // Clear any existing feedback timeout
-          if (this.feedbackTimeout) {
-            clearTimeout(this.feedbackTimeout);
-          }
-
-          // Track feedback timeout to prevent callback after destroy
-          this.feedbackTimeout = setTimeout(() => {
-            if (this.isDestroyed || !copyBtn) return; // Safety check
-            copyBtn.textContent = this.options.labels.copy;
-            copyBtn.classList.remove("copied");
-            this.feedbackTimeout = null;
-          }, 2000);
-        })
-        .catch(() => {
-          // Fallback to manual selection
-          this.fallbackCopy(input, copyBtn);
-        });
-    } else {
-      // Fallback for browsers without clipboard API
-      this.fallbackCopy(input, copyBtn);
+    if (!navigator.clipboard?.writeText) {
+      fallback();
+      return;
     }
+
+    // Only a rejected clipboard write should trigger a second copy attempt.
+    navigator.clipboard.writeText(url).then(() => this._copySucceeded(copyBtn, page), fallback);
   }
 
-  fallbackCopy(input, copyBtn) {
-    // Guard against execution after destroy
+  _copySucceeded(copyBtn, page) {
     if (this.isDestroyed) return;
 
-    try {
-      input.select();
-      input.setSelectionRange(0, 99999); // For mobile devices
-      document.execCommand("copy");
-
+    if (this.options.url === page.url) {
       copyBtn.textContent = this.options.labels.copied;
       copyBtn.classList.add("copied");
-      this._emit("social_share_copy", "copy");
-
-      if (this.options.onCopy) {
-        this.options.onCopy(this.options.url);
-      }
-
-      // Clear any existing feedback timeout
-      if (this.feedbackTimeout) {
-        clearTimeout(this.feedbackTimeout);
-      }
-
-      // Track feedback timeout to prevent callback after destroy
+      clearTimeout(this.feedbackTimeout);
       this.feedbackTimeout = setTimeout(() => {
-        if (this.isDestroyed || !copyBtn) return; // Safety check
+        if (this.isDestroyed) return;
         copyBtn.textContent = this.options.labels.copy;
         copyBtn.classList.remove("copied");
         this.feedbackTimeout = null;
       }, 2000);
+    }
+
+    this._emit("social_share_copy", "copy", page);
+    if (this.options.onCopy) {
+      try {
+        this.options.onCopy(page.url);
+      } catch (error) {
+        this._debugWarn("onCopy callback failed", error);
+      }
+    }
+  }
+
+  fallbackCopy(input, copyBtn) {
+    if (this.isDestroyed) return;
+    const { url, title, componentId } = this.options;
+    try {
+      input.select();
+      input.setSelectionRange(0, 99999); // For mobile devices
+      document.execCommand("copy");
     } catch (_err) {
       copyBtn.textContent = this.options.labels.copyFailed;
 
@@ -753,7 +735,9 @@ class SocialShareButton {
         copyBtn.textContent = this.options.labels.copy;
         this.feedbackTimeout = null;
       }, 2000);
+      return;
     }
+    this._copySucceeded(copyBtn, { url, title, componentId });
   }
 
   destroy() {
@@ -1060,10 +1044,10 @@ class SocialShareButton {
       eventName,
       interactionType,
       platform: extra.platform || null,
-      url: this.options.url,
-      title: this.options.title,
+      url: extra.url ?? this.options.url,
+      title: extra.title ?? this.options.title,
       timestamp: Date.now(),
-      componentId: this.options.componentId,
+      componentId: extra.componentId ?? this.options.componentId,
     };
 
     if (extra.errorMessage) {
