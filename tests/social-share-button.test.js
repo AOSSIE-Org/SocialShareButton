@@ -282,6 +282,12 @@ describe("rendering", () => {
     );
   });
 
+  it("marks the trigger button with its theme for theme-aware styling", () => {
+    const btn = create({ theme: "light", buttonStyle: "compact" });
+    expect(btn.button.classList.contains("light")).toBe(true);
+    expect(btn.button.classList.contains("compact")).toBe(true);
+  });
+
   it("skips the trigger button when showButton is false", () => {
     create({ showButton: false });
     expect(container.querySelector(".social-share-btn")).toBeNull();
@@ -308,6 +314,28 @@ describe("rendering", () => {
     expect(btn.button.style.backgroundColor).toBe("rgb(4, 5, 6)");
     btn.button.dispatchEvent(new Event("mouseleave"));
     expect(btn.button.style.backgroundColor).toBe("rgb(1, 2, 3)");
+  });
+
+  it("uses contrasting inline text colors for custom backgrounds and updates", () => {
+    const btn = create({
+      theme: "light",
+      buttonColor: "#030712",
+      buttonHoverColor: "#1f2937",
+    });
+
+    expect(btn.button.style.color).toBe("rgb(255, 255, 255)");
+    btn.button.dispatchEvent(new Event("mouseenter"));
+    expect(btn.button.style.color).toBe("rgb(255, 255, 255)");
+    btn.button.dispatchEvent(new Event("mouseleave"));
+
+    btn.updateOptions({ buttonColor: "#ffffff", buttonHoverColor: "#f8fafc" });
+    expect(btn.button.style.color).toBe("rgb(0, 0, 0)");
+    btn.button.dispatchEvent(new Event("mouseenter"));
+    expect(btn.button.style.color).toBe("rgb(0, 0, 0)");
+    btn.button.dispatchEvent(new Event("mouseleave"));
+
+    btn.updateOptions({ buttonColor: "", buttonHoverColor: "" });
+    expect(btn.button.style.color).toBe("");
   });
 
   it("renders buttonText as text, never as HTML", () => {

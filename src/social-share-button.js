@@ -139,7 +139,7 @@ class SocialShareButton {
 
   createButton() {
     const button = document.createElement("button");
-    button.className = `social-share-btn ${this.options.buttonStyle} ${this.options.customClass}`;
+    button.className = `social-share-btn ${this.options.theme} ${this.options.buttonStyle} ${this.options.customClass}`;
     button.setAttribute("aria-label", this.options.labels.share);
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="share-icon">
@@ -930,6 +930,51 @@ class SocialShareButton {
     this.modal.querySelector(".social-share-link-title").textContent = labels.linkTitle;
   }
 
+
+  getContrastingTextColor(color, theme) {
+    const probe = document.createElement("span");
+    probe.style.color = color;
+    if (!probe.style.color) return null;
+
+    probe.style.position = "fixed";
+    probe.style.visibility = "hidden";
+    document.documentElement.appendChild(probe);
+
+    let computedColor;
+    try {
+      computedColor = window.getComputedStyle(probe).color;
+    } finally {
+      probe.remove();
+    }
+
+    const match = computedColor.match(/^rgba?\((.+)\)$/i);
+    const components = match?.[1].match(/[\d.]+%?/g);
+    if (!components || components.length < 3) return null;
+
+    const toChannel = (value) => {
+      const number = Number.parseFloat(value);
+      return value.endsWith("%") ? (number * 255) / 100 : number;
+    };
+    const channels = components.slice(0, 3).map(toChannel);
+    if (!channels.every(Number.isFinite)) return null;
+
+    const alphaValue = components[3];
+    const alpha = alphaValue
+      ? Number.parseFloat(alphaValue) / (alphaValue.endsWith("%") ? 100 : 1)
+      : 1;
+    const surface = theme === "light" ? 255 : 3;
+    const blended = channels.map((channel) => (channel * alpha + surface * (1 - alpha)) / 255);
+    const luminance = blended.reduce((total, channel, index) => {
+      const linear =
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      return total + linear * [0.2126, 0.7152, 0.0722][index];
+    }, 0);
+
+    const darkContrast = (luminance + 0.05) / 0.05;
+    const lightContrast = 1.05 / (luminance + 0.05);
+    return darkContrast >= lightContrast ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)";
+  }
+
   applyCustomColors() {
     if (!this.button) return;
 
@@ -951,6 +996,7 @@ class SocialShareButton {
     this.button.style.removeProperty("background-color");
     this.button.style.removeProperty("background-image");
     this.button.style.removeProperty("border-color");
+    this.button.style.removeProperty("color");
 
     const baseColor = this.options.buttonColor || "";
     const hoverColor = this.options.buttonHoverColor || baseColor;
@@ -961,6 +1007,7 @@ class SocialShareButton {
       this.button.style.backgroundImage = "none";
       this.button.style.backgroundColor = baseColor;
       this.button.style.borderColor = baseColor;
+      this.button.style.color = this.getContrastingTextColor(baseColor, this.options.theme) || "";
     }
 
     this.customColorMouseEnterHandler = () => {
@@ -968,6 +1015,7 @@ class SocialShareButton {
         this.button.style.backgroundImage = "none";
         this.button.style.backgroundColor = hoverColor;
         this.button.style.borderColor = hoverColor;
+        this.button.style.color = this.getContrastingTextColor(hoverColor, this.options.theme) || "";
       }
     };
 
@@ -976,10 +1024,12 @@ class SocialShareButton {
         this.button.style.backgroundImage = "none";
         this.button.style.backgroundColor = baseColor;
         this.button.style.borderColor = baseColor;
+        this.button.style.color = this.getContrastingTextColor(baseColor, this.options.theme) || "";
       } else {
         this.button.style.removeProperty("background-color");
         this.button.style.removeProperty("background-image");
         this.button.style.removeProperty("border-color");
+        this.button.style.removeProperty("color");
       }
     };
 

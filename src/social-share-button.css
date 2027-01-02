@@ -61,14 +61,13 @@
   background: linear-gradient(135deg, #7c8ff0 0%, #8a5bb5 100%);
 }
 
-/* Light: Clean white style for dark backgrounds */
-.social-share-btn.light {
+.social-share-btn:where(.light:not(.primary)) {
   background: #fff;
   color: #333;
   border-color: #ddd;
 }
 
-.social-share-btn.light:hover {
+.social-share-btn:where(.light:not(.primary)):hover {
   background: #f5f5f5;
   border-color: #ccc;
 }
