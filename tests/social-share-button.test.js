@@ -316,6 +316,28 @@ describe("rendering", () => {
     expect(btn.button.style.backgroundColor).toBe("rgb(1, 2, 3)");
   });
 
+  it("uses contrasting inline text colors for custom backgrounds and updates", () => {
+    const btn = create({
+      theme: "light",
+      buttonColor: "#030712",
+      buttonHoverColor: "#1f2937",
+    });
+
+    expect(btn.button.style.color).toBe("rgb(255, 255, 255)");
+    btn.button.dispatchEvent(new Event("mouseenter"));
+    expect(btn.button.style.color).toBe("rgb(255, 255, 255)");
+    btn.button.dispatchEvent(new Event("mouseleave"));
+
+    btn.updateOptions({ buttonColor: "#ffffff", buttonHoverColor: "#f8fafc" });
+    expect(btn.button.style.color).toBe("rgb(0, 0, 0)");
+    btn.button.dispatchEvent(new Event("mouseenter"));
+    expect(btn.button.style.color).toBe("rgb(0, 0, 0)");
+    btn.button.dispatchEvent(new Event("mouseleave"));
+
+    btn.updateOptions({ buttonColor: "", buttonHoverColor: "" });
+    expect(btn.button.style.color).toBe("");
+  });
+
   it("renders buttonText as text, never as HTML", () => {
     const payload = '<img src=x onerror="window.__xss = true">';
     const btn = create({ buttonText: payload });
