@@ -282,6 +282,12 @@ describe("rendering", () => {
     );
   });
 
+  it("marks the trigger button with its theme for theme-aware styling", () => {
+    const btn = create({ theme: "light", buttonStyle: "compact" });
+    expect(btn.button.classList.contains("light")).toBe(true);
+    expect(btn.button.classList.contains("compact")).toBe(true);
+  });
+
   it("skips the trigger button when showButton is false", () => {
     create({ showButton: false });
     expect(container.querySelector(".social-share-btn")).toBeNull();

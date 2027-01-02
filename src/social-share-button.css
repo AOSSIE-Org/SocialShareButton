@@ -62,7 +62,7 @@
 }
 
 /* Light: Clean white style for dark backgrounds */
-.social-share-btn.light {
+.social-share-btn.light:not(.primary) {
   background: #fff;
   color: #333;
   border-color: #ddd;

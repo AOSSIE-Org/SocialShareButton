@@ -139,7 +139,7 @@ class SocialShareButton {
 
   createButton() {
     const button = document.createElement("button");
-    button.className = `social-share-btn ${this.options.buttonStyle} ${this.options.customClass}`;
+    button.className = `social-share-btn ${this.options.theme} ${this.options.buttonStyle} ${this.options.customClass}`;
     button.setAttribute("aria-label", this.options.labels.share);
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="share-icon">
